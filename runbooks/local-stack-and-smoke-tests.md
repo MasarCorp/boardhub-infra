@@ -253,6 +253,17 @@ docker compose -f docker-compose.dev.yml down
 docker compose -f docker-compose.dev.yml down -v
 ```
 
+Permission modes (authorisation step 5, wave 1): AUDIT, ROLES, SETTINGS and USERS run in
+`ENFORCE`, every other module in `SHADOW` (see the comment on the `api` service in
+`docker-compose.dev.yml`). To roll one back, no rebuild:
+
+```bash
+APP_AUTHZ_MODULES_USERS=SHADOW docker compose -f docker-compose.dev.yml up -d api
+docker logs boardhub-api 2>&1 | grep AUTHZ_MODES        # what the running API enforces
+docker logs boardhub-api 2>&1 | grep -E 'AUTHZ_(DENY|SHADOW_DENY|SHADOW_ERROR)'
+python3 scripts/authz-soak.py --help                    # live permission soak
+```
+
 ---
 
 ## 6. Troubleshooting
