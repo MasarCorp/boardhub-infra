@@ -127,6 +127,17 @@ services:
       APP_TENANCY_HOST_SUFFIXES: "magales.app,magales.local,magales.test"
       APP_TENANCY_SIGNUP_DEV_HINT: "true"
       APP_TENANCY_VERIFICATION_BASE_URL: "http://localhost:4200/verify-email"
+      # ── Role permissions on writes (F41/F43, authorisation step 4) ──
+      # Every module ships in SHADOW: a would-be denial logs one AUTHZ_SHADOW_DENY line
+      # (logger tech.platform.authz) and nothing is refused. Switch one module to test it:
+      #   APP_AUTHZ_MODULES_<MODULE>: "OFF" | "SHADOW" | "ENFORCE"   e.g. APP_AUTHZ_MODULES_DECISIONS
+      # Modules: MEETINGS AGENDA MINUTES DECISIONS TASKS DOCUMENTS VOTING COMMITTEES BOARDS USERS
+      # ROLES SETTINGS REPORTS AUDIT. A misspelled module stops the API from booting.
+      # APP_AUTHZ_DEFAULT_MODE: "SHADOW"    # every module without its own override
+      # APP_AUTHZ_CACHE_TTL: "30s"          # effective-permission cache per (tenant, user)
+      # Marks would-be denials by the ai-services login as serviceAccount=true. In dev that login is
+      # `admin`, a platform admin, so assistant writes are never denied and the marker never shows.
+      APP_AUTHZ_SERVICE_ACCOUNT_USERNAMES: "${MAGALES_SERVICE_USERNAME:-}"
       # ── Bootstrap SUPER_ADMIN ──
       BOOTSTRAP_SUPER_ADMIN_EMAIL: "${BOOTSTRAP_SUPER_ADMIN_EMAIL:-}"
       BOOTSTRAP_SUPER_ADMIN_PASSWORD: "${BOOTSTRAP_SUPER_ADMIN_PASSWORD:-}"
