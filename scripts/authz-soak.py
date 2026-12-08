@@ -25,7 +25,7 @@ What it does:
   5. Checks, per request that reached the gate: a line exists exactly when the user is neither a
      platform admin nor holds any anyOf code (record rules cannot match a random id). ENFORCE modules
      must answer 403 code PERMISSION_DENIED for such a request; URL-rule refusals (403 without a
-     `code`) must log nothing.
+     `code`) must log nothing. Any 5xx fails the run: a malformed request is owed a 4xx.
   6. Classifies each deny of a single-role user against the reviewed baseline
      (../boardhub/src/test/resources/authz/divergence-baseline.tsv): INTENDED, PER_RECORD,
      OPEN_QUESTION, or UNCLASSIFIED. Handlers with a record rule (minutes approve, sign-delegation
@@ -33,10 +33,10 @@ What it does:
      counted as rrule, not classified. Multi-role users (admin, test8) are only checked by rule 5; their
      denies are informational.
   7. Prints a per-module table and a verdict: QUIET (every would-be refusal is INTENDED, no mismatch,
-     no side effect, no shadow error, no 5xx on an ENFORCE module) or BLOCKED (with the reason).
+     no side effect, no shadow error, no 5xx) or BLOCKED (with the reason).
 
 Exit code: 0 when nothing FAILs (BLOCKED modules alone do not fail the run; they are the answer),
-1 on any drift, mismatch, SIDE_EFFECT, UNCLASSIFIED deny, AUTHZ_SHADOW_ERROR or ENFORCE 5xx, 2 on a
+1 on any drift, mismatch, SIDE_EFFECT, UNCLASSIFIED deny, AUTHZ_SHADOW_ERROR or 5xx, 2 on a
 setup error (stack down, login refused, source not found).
 
 It never changes the tenant admin mode and runs no happy-path flows: the only requests it sends are
@@ -484,11 +484,11 @@ def main():
             st["side_effect"] += 1
             failures.append("SIDE_EFFECT %d %s" % (q["status"], where))
         if q["kind"] == "5XX":
-            if enforce:
-                st["err5xx"] += 1
-                failures.append("5XX on ENFORCE module (fails closed?) %d %s" % (q["status"], where))
-            else:
-                warnings.append("%d %s" % (q["status"], where))
+            # Every sweep request is malformed or names an unknown id, so the API owes a 4xx. Uploads with
+            # no file part answered 500 until batch 17 (now 400 MISSING_PART / BAD_MULTIPART).
+            st["err5xx"] += 1
+            failures.append("5XX %d %s%s" % (q["status"], where,
+                                             " (ENFORCE module: the gate fails closed?)" if enforce else ""))
         if q["kind"] == "GATE_DENY":
             st["gate_deny"] += 1
         if missing != bool(got):
