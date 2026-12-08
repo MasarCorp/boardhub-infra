@@ -52,7 +52,7 @@ spec:
               containerPort: 8080
           # Non-secret config (DB_HOST/PORT/NAME, S3_ENDPOINT/BUCKET,
           # SPRING_PROFILES_ACTIVE, MANAGEMENT_HEALTH_MAIL_ENABLED, AI_SERVICES_BASE_URL,
-          # APP_TENANCY_*). Unrelated keys in the ConfigMap are harmlessly ignored by Spring.
+          # APP_TENANCY_*, APP_AUTHZ_MODULES_*). Unrelated keys in the ConfigMap are harmlessly ignored by Spring.
           envFrom:
             - configMapRef:
                 name: boardhub-config
@@ -75,6 +75,11 @@ spec:
             - name: AI_SERVICE_HMAC_SECRET
               valueFrom:
                 secretKeyRef: { name: boardhub-secrets, key: AI_SERVICE_HMAC_SECRET }
+            # Marks would-be denials by the ai-services login as serviceAccount=true (F46). Optional, so
+            # a Secret created without the key does not stop the pod; empty means serviceAccounts=0.
+            - name: APP_AUTHZ_SERVICE_ACCOUNT_USERNAMES
+              valueFrom:
+                secretKeyRef: { name: boardhub-secrets, key: MAGALES_SERVICE_USERNAME, optional: true }
             - name: SAYNEE_WEBHOOK_SECRET
               valueFrom:
                 secretKeyRef: { name: boardhub-secrets, key: SAYNEE_WEBHOOK_SECRET }
