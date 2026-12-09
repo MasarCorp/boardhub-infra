@@ -42,7 +42,7 @@ data:
   # The default "_platform" slug cannot be a sub-domain, and the production UI sends no tenant
   # header. With this the operator signs in at platform.<host suffix>.
   BOOTSTRAP_PLATFORM_TENANT_SLUG: "platform"
-  # Role permissions on writes (authorisation step 5, wave 1). These four modules ENFORCE (403 code
+  # Role permissions on writes (authorisation step 5, waves 1–2). These six modules ENFORCE (403 code
   # PERMISSION_DENIED); every module not listed stays SHADOW, the API default. Modes are global for
   # the deployment (every tenant) and read once at boot. A misspelled module or value stops the boot.
   # ROLLBACK: set the value to "SHADOW", then
@@ -50,8 +50,10 @@ data:
   #   kubectl -n boardhub rollout restart deployment/api && kubectl -n boardhub rollout status deployment/api
   # Check every pod: kubectl -n boardhub logs -l app.kubernetes.io/name=api --prefix --tail=-1 | grep AUTHZ_MODES
   APP_AUTHZ_MODULES_AUDIT: "ENFORCE"
+  APP_AUTHZ_MODULES_DECISIONS: "ENFORCE"
   APP_AUTHZ_MODULES_ROLES: "ENFORCE"
   APP_AUTHZ_MODULES_SETTINGS: "ENFORCE"
+  APP_AUTHZ_MODULES_TASKS: "ENFORCE"
   APP_AUTHZ_MODULES_USERS: "ENFORCE"
 
   # ── ai-services (Python / FastAPI) ──

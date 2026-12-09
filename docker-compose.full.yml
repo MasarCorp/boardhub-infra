@@ -121,16 +121,18 @@ services:
       APP_TENANCY_HOST_SUFFIXES: "magales.app,magales.local,magales.test"
       APP_TENANCY_SIGNUP_DEV_HINT: "true"
       APP_TENANCY_VERIFICATION_BASE_URL: "http://localhost:4200/verify-email"
-      # ── Role permissions on writes (F41/F43, authorisation step 5, wave 1) ──
-      # Wave 1 enforces AUDIT, ROLES, SETTINGS and USERS (403 code PERMISSION_DENIED and an
+      # ── Role permissions on writes (F41/F43, authorisation step 5, waves 1–2) ──
+      # Waves 1–2 enforce AUDIT, DECISIONS, ROLES, SETTINGS, TASKS and USERS (403 code PERMISSION_DENIED and an
       # AUTHZ_DENY log line); every other module stays SHADOW, the API default. Only list modules
       # that differ from the default; a misspelled module or value stops the API from booting.
       # ROLLBACK: set the module back to SHADOW and restart the API, no rebuild, e.g.
       #   APP_AUTHZ_MODULES_USERS=SHADOW docker compose -f docker-compose.full.yml up -d api
       # Check: docker logs boardhub-api 2>&1 | grep AUTHZ_MODES
       APP_AUTHZ_MODULES_AUDIT: "${APP_AUTHZ_MODULES_AUDIT:-ENFORCE}"
+      APP_AUTHZ_MODULES_DECISIONS: "${APP_AUTHZ_MODULES_DECISIONS:-ENFORCE}"
       APP_AUTHZ_MODULES_ROLES: "${APP_AUTHZ_MODULES_ROLES:-ENFORCE}"
       APP_AUTHZ_MODULES_SETTINGS: "${APP_AUTHZ_MODULES_SETTINGS:-ENFORCE}"
+      APP_AUTHZ_MODULES_TASKS: "${APP_AUTHZ_MODULES_TASKS:-ENFORCE}"
       APP_AUTHZ_MODULES_USERS: "${APP_AUTHZ_MODULES_USERS:-ENFORCE}"
       # Marks would-be denials by the ai-services login as serviceAccount=true (F46).
       APP_AUTHZ_SERVICE_ACCOUNT_USERNAMES: "${MAGALES_SERVICE_USERNAME:-}"
