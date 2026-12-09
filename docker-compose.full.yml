@@ -213,17 +213,19 @@ services:
       # RAG ingest. Since F46 (batch 19) everything a person asks the assistant runs with that
       # person's delegated token (X-User-Token), never this login, and never falls back to it.
       #
-      # Defaults to `ai-service`, a no-role, non-admin user the dev seed (data-postgres.sql, loaded
-      # by this file) creates in acme and globex with the seed password. Those jobs only read, and
-      # reads need nothing but a login, so a published default no longer hands out SUPER_ADMIN
-      # (the reason the earlier "no default" rule existed, finding 1). The pair works only against
-      # the dev seed; anywhere else, create a dedicated no-role user and set both in .env.
-      # Never point this at `admin`, the platform admin humans use.
+      # The username defaults to `ai-service`, a no-role, non-admin user the dev seed
+      # (data-postgres.sql, loaded by this file) creates in acme and globex. The password has NO
+      # default here (batch 19 hunt): a published one is a published credential for whatever
+      # stack runs this file. Set MAGALES_SERVICE_PASSWORD in .env (.env.example has the dev-seed
+      # value); compose refuses to start without it, like JWT_SECRET. Anywhere but the dev seed,
+      # create a dedicated no-role user and set both. Never point this at `admin`, the platform
+      # admin humans use. The service account is refused every write it lacks a permission for,
+      # in every module mode, and cannot mint an assistant token.
       #
       # Wrong or unset, the worker's calls read as unauthenticated, which looks like empty insights
       # rather than a misconfiguration: check these first if insights come back empty.
       MAGALES_SERVICE_USERNAME: "${MAGALES_SERVICE_USERNAME:-ai-service}"
-      MAGALES_SERVICE_PASSWORD: "${MAGALES_SERVICE_PASSWORD:-P@ssw0rd}"
+      MAGALES_SERVICE_PASSWORD: "${MAGALES_SERVICE_PASSWORD:?set MAGALES_SERVICE_PASSWORD in .env, see .env.example}"
       # Must match the api service's AI_SERVICE_HMAC_SECRET (ADR-0004).
       AI_SERVICE_HMAC_SECRET: "${AI_SERVICE_HMAC_SECRET:-dev-ai-hmac-secret-change-me-32-chars-min}"
       DEFAULT_PROVIDER: "openrouter"
