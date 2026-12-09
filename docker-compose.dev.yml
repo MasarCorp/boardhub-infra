@@ -127,7 +127,7 @@ services:
       APP_TENANCY_HOST_SUFFIXES: "magales.app,magales.local,magales.test"
       APP_TENANCY_SIGNUP_DEV_HINT: "true"
       APP_TENANCY_VERIFICATION_BASE_URL: "http://localhost:4200/verify-email"
-      # ── Role permissions on writes (F41/F43, authorisation step 5, wave 1) ──
+      # ── Role permissions on writes (F41/F43, authorisation step 5, waves 1–2) ──
       # SHADOW: a would-be denial logs one AUTHZ_SHADOW_DENY line (logger tech.platform.authz) and
       # nothing is refused. ENFORCE: it logs AUTHZ_DENY and answers 403 code PERMISSION_DENIED.
       #   APP_AUTHZ_MODULES_<MODULE>: "OFF" | "SHADOW" | "ENFORCE"
@@ -135,16 +135,19 @@ services:
       # ROLES SETTINGS REPORTS AUDIT. A misspelled module or value stops the API from booting.
       # APP_AUTHZ_DEFAULT_MODE: "SHADOW"    # every module without its own override
       # APP_AUTHZ_CACHE_TTL: "30s"          # effective-permission cache per (tenant, user)
-      # Wave 1 enforces AUDIT, ROLES, SETTINGS and USERS; every other module stays SHADOW (the
-      # default). DECISIONS and TASKS wait for assignee record rules, DOCUMENTS for the knowledge-base
-      # upload question (Q1), and the six modules the assistant writes to for F46.
+      # Wave 1 enforces AUDIT, ROLES, SETTINGS and USERS; wave 2 (batch 18) adds DECISIONS and TASKS,
+      # now that assignee record rules exist (F119). Every other module stays SHADOW (the default):
+      # DOCUMENTS and the modules the assistant writes to wait for F46. The assistant's own writes to
+      # DECISIONS and TASKS stay unchecked until F46 (its dev login is a platform admin).
       # Only list modules that differ from the default. Modes are read once at boot.
       # ROLLBACK: set the module back to SHADOW and restart the API, no rebuild, e.g.
       #   APP_AUTHZ_MODULES_USERS=SHADOW docker compose -f docker-compose.dev.yml up -d api
       # (or put the key in .env). Check: docker logs boardhub-api 2>&1 | grep AUTHZ_MODES
       APP_AUTHZ_MODULES_AUDIT: "${APP_AUTHZ_MODULES_AUDIT:-ENFORCE}"
+      APP_AUTHZ_MODULES_DECISIONS: "${APP_AUTHZ_MODULES_DECISIONS:-ENFORCE}"
       APP_AUTHZ_MODULES_ROLES: "${APP_AUTHZ_MODULES_ROLES:-ENFORCE}"
       APP_AUTHZ_MODULES_SETTINGS: "${APP_AUTHZ_MODULES_SETTINGS:-ENFORCE}"
+      APP_AUTHZ_MODULES_TASKS: "${APP_AUTHZ_MODULES_TASKS:-ENFORCE}"
       APP_AUTHZ_MODULES_USERS: "${APP_AUTHZ_MODULES_USERS:-ENFORCE}"
       # Marks would-be denials by the ai-services login as serviceAccount=true. In dev that login is
       # `admin`, a platform admin, so assistant writes are never denied and the marker never shows.
