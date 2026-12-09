@@ -2201,8 +2201,11 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
     </article>
 
     <article class="test" data-id="G9-6">
-      <div class="test-top"><span class="tid">G9-6</span><span class="tname">Known bad data — seeded times read three hours early</span><input class="chk" type="checkbox" aria-label="G9-6 passed"></div>
-      <div class="gap"><b>Expected, and not a bug in this work — finding 27, still open.</b> <code>data-postgres.sql</code> inserts with raw SQL, which skips the <code>jdbc.time_zone</code> shift the application applies, so every <b>seeded</b> meeting, task and decision returns three hours earlier than the row suggests. <code>BOD-2026-013</code> is <code>10:00</code> in psql and <code>07:00</code> from the API. Records you create yourself are correct. Tick this once you have confirmed the discrepancy is confined to seeded rows — if something you created is also off by three hours, that <i>is</i> a bug in item 7.</div>
+      <div class="test-top"><span class="tid">G9-6</span><span class="tname">The database and the API agree</span><input class="chk" type="checkbox" aria-label="G9-6 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>psql</code> and <code>GET /api/meetings</code> report the <b>same</b> time for <code>BOD-2026-013</code> — 10:00 in both. Create a meeting at 09:00 and the row also says 09:00. <code>hibernate.jdbc.time_zone</code> is gone from all three profiles (findings 16 and 27).</p></div>
+        <div><p class="lbl fail">Fails if</p><p>They differ by three hours. That was the old behaviour: JPA round-trips were consistent, but raw SQL never took the shift, so every seeded record read three hours early.</p></div>
+      </div>
     </article>
 
     <article class="test" data-id="G9-7">
@@ -2292,8 +2295,1258 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
     </article>
   </section>
 
+  <!-- ══ G11 ════════════════════════════════════ -->
+  <section>
+    <div class="sec-head"><span class="sec-tag">G11</span><h2>One name per record</h2></div>
+    <p class="sec-note">Finding 33. A citation marker renders as the record's title, so a line that already named the record printed it twice — invisible until mentions became visible. Browser checks.</p>
+
+    <article class="test" data-id="G11-1">
+      <div class="test-top"><span class="tid">G11-1</span><span class="tname">A listed meeting is named once</span><input class="chk" type="checkbox" aria-label="G11-1 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Ask <span dir="rtl">ما هي اجتماعات مجلس الإدارة لدي؟</span>. Each bullet reads <i>title — CODE · status · date</i> with the title linked <b>once</b>, and no trailing repeat of the same title.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The title appears twice, or a bare <code>[3]</code> is left where the repeat was. Dropping the marker means dropping its text too.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G11-2">
+      <div class="test-top"><span class="tid">G11-2</span><span class="tname">A record not otherwise named still gets its mention</span><input class="chk" type="checkbox" aria-label="G11-2 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>In prose — "the board approved it [1]" — the marker still renders as the record's name and links. Only a marker whose record is <b>already linked on that line</b> is dropped.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Citations vanish from prose answers. That would trade one bug for a worse one: claims with nothing to click through to.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G11-3">
+      <div class="test-top"><span class="tid">G11-3</span><span class="tname">Each line judges itself</span><input class="chk" type="checkbox" aria-label="G11-3 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>A record named on several bullets links on each of them. "Already said" resets at every list item and paragraph.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Only the first bullet links. The scope is the block, not the answer.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G11-4">
+      <div class="test-top"><span class="tid">G11-4</span><span class="tname">The model's own words are never deleted</span><input class="chk" type="checkbox" aria-label="G11-4 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>A reference code the model wrote twice in one line still appears twice. Only the marker we inserted is removed.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any text the model wrote disappears. Removing our own footnote is one thing; editing the answer is another.</p></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ══ G12 ════════════════════════════════════ -->
+  <section>
+    <div class="sec-head"><span class="sec-tag">G12</span><h2>Standing, delegation, and a file that is really there</h2></div>
+    <p class="sec-note">Findings 36–39, plus the brief itself (roadmap item 5). Two of these check that a person <b>stops</b> seeing something — the hardest kind to notice by using the product normally, because nothing appears broken to whoever still has access. Set up by changing a membership's status directly in the database; there is no UI for resigning a member yet.</p>
+
+    <article class="test" data-id="G12-1">
+      <div class="test-top"><span class="tid">G12-1</span><span class="tname">A member gets their own brief</span><input class="chk" type="checkbox" aria-label="G12-1 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>On a meeting, <b>Brief me</b> opens the panel and answers with what you must decide, what you owe, and what changed since this board last sat. The role shown is your real membership role.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Two members see the same brief. The point of the feature is that the chair's page and an audit member's page differ.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G12-2">
+      <div class="test-top"><span class="tid">G12-2</span><span class="tname">A resigned director stops receiving briefs</span><input class="chk" type="checkbox" aria-label="G12-2 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>UPDATE memberships SET status='TERMINATED'</code> for a member, then request their brief → <b>403</b>. Set it back to ACTIVE → <b>200</b>. The membership row is still there both times.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The terminated member gets 200. Finding 37: the row is deliberately kept so history survives, so <code>isDeleted</code> is the wrong question — the status is the answer.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G12-3">
+      <div class="test-top"><span class="tid">G12-3</span><span class="tname">Resigning beats being on the invite list</span><input class="chk" type="checkbox" aria-label="G12-3 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>A terminated member who is <b>also</b> an attendee of the meeting still gets 403. An external advisor with an attendee row and <b>no</b> membership at all still gets 200.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The attendee row rescues the resigned member. Being on the invite list of a meeting you resigned before does not put you back on the board.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G12-4">
+      <div class="test-top"><span class="tid">G12-4</span><span class="tname">Delegated work reaches the person carrying it</span><input class="chk" type="checkbox" aria-label="G12-4 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Set <code>delegated_to_id</code> on a task to another member. It leaves the original assignee's brief and appears in the delegate's. The task's <code>assignee_id</code> is unchanged.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>It shows in both, or in neither. Finding 38: a delegated task keeps its original assignee, which is how the platform records who it was raised against.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G12-5">
+      <div class="test-top"><span class="tid">G12-5</span><span class="tname">The brief names nobody else</span><input class="chk" type="checkbox" aria-label="G12-5 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Search the JSON for any other member's name, task title or ballot choice — none. Readiness is counts only (attendees, voting members, confirmed), and a vote reports <b>whether</b> you voted, never what.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any of it appears. <code>SECRET_BALLOT</code> exists, and a brief must not become a way to read the attendance list of a meeting you were merely invited to.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G12-6">
+      <div class="test-top"><span class="tid">G12-6</span><span class="tname">Only an admin can ask for someone else's brief</span><input class="chk" type="checkbox" aria-label="G12-6 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>?userId=&lt;someone else&gt;</code> as an ordinary member returns <b>your own</b> brief, not theirs. As a TENANT_ADMIN it returns theirs. Unauthenticated → <b>401</b>.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>An ordinary member reads a colleague's brief — it carries their tasks, their obligations and whether they have voted.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G12-7">
+      <div class="test-top"><span class="tid">G12-7</span><span class="tname">An uploaded document has a file behind it</span><input class="chk" type="checkbox" aria-label="G12-7 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Upload a PDF or text file through the Library dialog. <code>GET /documents/{id}/content</code> returns <b>200</b> with the same bytes, and the object exists in MinIO under <code>&lt;tenant&gt;/documents/</code>.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The row appears and the download 404s. That was finding 36 — the dialog posted metadata with a <code>filePath</code> invented from the file's name.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G12-8">
+      <div class="test-top"><span class="tid">G12-8</span><span class="tname">Confidential means confidential</span><input class="chk" type="checkbox" aria-label="G12-8 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Tick <b>confidential</b> in the upload dialog. The created document comes back with <code>isConfidential: true</code>.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>It is false. Finding 39: the endpoint hardcoded false, so every paper uploaded as confidential was registered as public.</p></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ══ G13 ════════════════════════════════════ -->
+  <section>
+    <div class="sec-head"><span class="sec-tag">G13</span><h2>A token the backend has stopped accepting</h2></div>
+    <p class="sec-note">Finding 40. The service token is cached for six hours, which handles a token growing <b>old</b> but not one invalidated <b>early</b> — a backend restart, a rotated secret, a disabled account. In that window every read tool fails and the assistant answers "there is a technical problem with the system", so this reads to a user as the whole product being down. Restarting the container clears it, which is exactly why the cause stayed invisible. Set up by rotating the API's <code>JWT_SECRET</code> and restarting <code>api</code> only — do not restart <code>ai-services</code>, or you destroy the condition you are testing.</p>
+
+    <article class="test" data-id="G13-1">
+      <div class="test-top"><span class="tid">G13-1</span><span class="tname">The assistant recovers from a rejected token on its own</span><input class="chk" type="checkbox" aria-label="G13-1 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Rotate <code>JWT_SECRET</code> in the API's environment and restart <b>api</b> alone, so the token <code>ai-services</code> is holding is now invalid. Ask <span class="ar-inline">كم عدد الاجتماعات؟</span> The assistant answers with the real count, and <code>docker compose logs ai-services</code> shows <code>Magales rejected the service token … re-authenticating</code>.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>It apologises that there is a technical problem with the system, or keeps failing until <code>ai-services</code> is restarted. That is the reported bug: <code>invalidate_token</code> existed for exactly this and was called from nowhere.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G13-2">
+      <div class="test-top"><span class="tid">G13-2</span><span class="tname">Recovery is once per call, not a login loop</span><input class="chk" type="checkbox" aria-label="G13-2 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Point <code>MAGALES_SERVICE_PASSWORD</code> at a wrong value and restart <b>ai-services</b>, then ask any question that reads data. It fails cleanly, and the logs show <b>one</b> re-authentication for that call — not a stream of login attempts against the API.</p></div>
+        <div><p class="lbl fail">Fails if</p><p><code>/auth/login</code> is hit repeatedly. A second 401 means the credentials themselves are wrong, and retrying that turns a misconfiguration into a login flood. Restore the password afterwards.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G13-3">
+      <div class="test-top"><span class="tid">G13-3</span><span class="tname">The scheduled snapshot recovers too, not just the chat</span><input class="chk" type="checkbox" aria-label="G13-3 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>With the token invalidated the same way as G13-1, call the insights endpoint for the tenant → <b>200</b> with real figures. The Insights page loads.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Insights 500s while the chat works. <code>compute_insights</code> runs on a schedule as well as on demand, so a stale token there fails unattended where nobody is watching for it — both call sites go through <code>request_with_auth</code> for this reason.</p></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ══ G14 ════════════════════════════════════ -->
+  <section>
+    <div class="sec-head"><span class="sec-tag">G14</span><h2>A recording you can lose, and a log that says so</h2></div>
+    <p class="sec-note">Findings 50–53. All but the first are about <b>evidence</b> rather than behaviour: a 12-minute recording was lost and the only trace anywhere was the user noticing it missing from the list. Read the logs with <code>docker compose -f docker-compose.dev.yml logs ai-services</code> and <code>… api</code>. G14-1 is the one that must be re-run after any change to <code>nginx.conf</code> or the UI Dockerfile.</p>
+
+    <article class="test" data-id="G14-1">
+      <div class="test-top"><span class="tid">G14-1</span><span class="tname">A long recording survives transcription</span><input class="chk" type="checkbox" aria-label="G14-1 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Record <b>at least 3 minutes</b> through the app on <code>:4200</code> (the nginx-served build, not <code>ng serve</code> — the bug only exists there) and stop. Transcription takes well over 60s, the notes are generated, and the app navigates to the new note.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The browser reports a failure while <code>docker compose logs ai-services</code> shows <code>POST /v1/transcribe … 200 OK</code>. That mismatch <i>is</i> finding 50: nginx cut the caller at its 60s default while the work completed. Check <code>proxy_read_timeout</code> is present in <code>location /api/</code>.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G14-2">
+      <div class="test-top"><span class="tid">G14-2</span><span class="tname">The audio is logged before the work starts</span><input class="chk" type="checkbox" aria-label="G14-2 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Every recording logs <code>received &lt;file&gt; (&lt;type&gt;) for tenant &lt;t&gt;: N KB, language=…, provider=…</code> <b>before</b> transcription runs, then <code>transcribed …: N KB audio -&gt; C chars / W words (D distinct) in Ts via &lt;engine&gt;</code>.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Either line is missing. The browser holds the only copy of the audio until the pipeline succeeds, so the first line is the sole evidence it arrived and how much of it.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G14-3">
+      <div class="test-top"><span class="tid">G14-3</span><span class="tname">A repetition loop is named, not just stored</span><input class="chk" type="checkbox" aria-label="G14-3 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Record 3+ minutes with the microphone <b>muted</b>. The log carries <code>DEGENERATE TRANSCRIPT … N words but only D distinct</code>, naming a silent or wrong microphone as the likely cause.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A note is saved with no warning logged. Finding 52: 54,612 words from a vocabulary of five were stored and summarised like a real meeting. <b>Known gap</b> — the note is still saved; only the warning exists today.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G14-4">
+      <div class="test-top"><span class="tid">G14-4</span><span class="tname">Ordinary minutes are never flagged</span><input class="chk" type="checkbox" aria-label="G14-4 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>A normal recording of real speech, in Arabic or English, logs its counts and <b>no</b> <code>DEGENERATE</code> line. <code>uv run pytest tests/test_transcript_health.py</code> passes — it covers the real lost transcript, Arabic minutes, English prose, a short repetitive answer and empty input.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A real transcript trips the warning. A guard that cries wolf on genuine minutes gets ignored, and then the real loop passes unnoticed too.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G14-5">
+      <div class="test-top"><span class="tid">G14-5</span><span class="tname">A failed transcription is no longer silent</span><input class="chk" type="checkbox" aria-label="G14-5 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Post a non-audio file to <code>/v1/transcribe</code>. Within a second the log carries <code>received &lt;file&gt; …</code> and <code>openrouter transcription failed after Xs (…); falling back to whisper</code>. <b>Abort the request there</b> — see G14-8. If you let it run to completion the final failure logs the exception with tenant, filename and size, and returns <b>502</b> <code>asr_error</code>.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Nothing is logged. That was the old behaviour: the browser showed "could not process the notes" and the server said nothing at all — no line for the request, the failure, or the fallback.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G14-6">
+      <div class="test-top"><span class="tid">G14-6</span><span class="tname">The browser says which step failed</span><input class="chk" type="checkbox" aria-label="G14-6 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Force a failure (stop <code>ai-services</code>, then stop a recording). The console shows <code>[meeting-recording] failed during "transcribing"</code> with the HTTP status, and a cut connection during transcription offers the paste-transcript route rather than the generic message.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Nothing reaches the console. Finding 51: the bare <code>catch</code> is why the first lost recording left no trace a user could hand over.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G14-7">
+      <div class="test-top"><span class="tid">G14-7</span><span class="tname">A rejected credential does not read as boot noise</span><input class="chk" type="checkbox" aria-label="G14-7 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>On a normal boot, ai-services logs <code>Magales not reachable yet … expected during startup</code>. Set <code>MAGALES_SERVICE_PASSWORD</code> wrong and restart: it logs <code>Magales REJECTED the service account … HTTP 401</code> at <b>ERROR</b>, saying it will not retry its way out. Restore the password afterwards.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Both cases print the same sentence. Finding 53: the insights job fires before the API is reachable on every boot, so that line is permanent noise — and a real credential failure hid inside it, which is finding 40 one layer down.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G14-8">
+      <div class="test-top"><span class="tid">G14-8</span><span class="tname">The Whisper fallback has a model to fall back to</span><input class="chk" type="checkbox" aria-label="G14-8 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>docker exec boardhub-ai-services find / -name "model.bin" 2&gt;/dev/null</code> finds a cached Whisper model, or a named volume mounts one. Every transcription failure routes to <code>transcribe_whisper</code>, so the model must already be there.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Nothing is found — which is the state today (finding 54). The first fallback then downloads ~1.5 GB <b>inside the request</b> while the caller waits, so a transient OpenRouter error turns into a request that cannot finish before any proxy timeout. It compounds finding 50 rather than rescuing it.</p></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ══ G15 ════════════════════════════════════ -->
+  <section>
+    <div class="sec-head"><span class="sec-tag">G15</span><h2>A substitute who is really there, and an enum the database refused</h2></div>
+    <p class="sec-note">Findings 55, 58, and the readiness half of 56. The browser shipped first: <code>bfce195 feat(meetings): leadership quorum rule + substitute nomination</code> merged to <code>develop</code> calling <code>PATCH /meetings/{id}/attendees/me/delegate</code> against an endpoint nobody had built, so every check here is written <b>from the meeting screen</b> rather than from curl — the seam is the thing that was missing. Run the whole section twice, once in English and once in العربية; G15-2 is the dedicated Arabic pass but the status chip and the substitute line are localised everywhere they appear. Requires the <b>Postgres</b> stack, not H2 — G15-9 exists precisely because the H2 suite cannot see the bug. Note that <b>G12-4 is a different feature</b>: that is task delegation, this is attendance.</p>
+
+    <article class="test" data-id="G15-1">
+      <div class="test-top"><span class="tid">G15-1</span><span class="tname">A member nominates a substitute</span><input class="chk" type="checkbox" aria-label="G15-1 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Signed in as an invited member of a <code>SCHEDULED</code> meeting, the header carries <b>Nominate Substitute</b>. It opens a picker, search narrows it, and <b>Nominate</b> returns <b>200</b>. The member's row now reads <b>Substitute nominated</b> with <code>Substitute: &lt;name&gt;</code> beneath it. <b>Reload the page</b> — both are still there, drawn from <code>delegatedToUserId</code> / <code>delegatedToNameAr</code> / <code>delegatedToNameEn</code> on the attendee response.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The PATCH 404s. That is finding 55 as it shipped: the UI called an endpoint that did not exist, while <code>delegated_to_user_id</code> and its FK <code>fk_attendees_delegate</code> had been on the entity all along — the storage was built and never exposed. If the row renders but empties on reload, the mapper is not carrying the three fields.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G15-2">
+      <div class="test-top"><span class="tid">G15-2</span><span class="tname">The same nomination in Arabic</span><input class="chk" type="checkbox" aria-label="G15-2 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Switch to العربية and repeat G15-1. The button reads <b>ترشيح بديل</b>, the dialog <b>ترشيح بديل لحضور الاجتماع</b>, its action <b>ترشيح</b>, the resulting chip <b>رشّح بديلاً</b> and the line beneath the name <b>البديل: &lt;الاسم&gt;</b>. The substitute's <b>Arabic</b> name is shown, and the layout stays RTL with the chip on the correct side.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any of it falls back to English, or the Latin name appears where the Arabic one exists. The response carries both names for exactly this reason; picking between them is the UI's job and it is the half that gets missed.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G15-3">
+      <div class="test-top"><span class="tid">G15-3</span><span class="tname">The picker never offers someone already invited</span><input class="chk" type="checkbox" aria-label="G15-3 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Everyone already on the attendee list is absent from the picker. A colleague who is <b>not</b> invited to this meeting <b>is</b> offered, including one with no membership of the board at all — that is how an external advisor or a technical stand-in gets nominated.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>An existing attendee can be chosen: a seat would then be counted twice toward the quorum, once in their own right and once as somebody's proxy. If no non-member is ever offered, the picker is over-filtering and the external-advisor case is unreachable.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G15-4">
+      <div class="test-top"><span class="tid">G15-4</span><span class="tname">A member cannot stand in for themselves</span><input class="chk" type="checkbox" aria-label="G15-4 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Nominating yourself returns <b>400</b> <code>INVALID_ARGUMENT</code>, <i>"A member cannot nominate themselves as their own substitute"</i>, and the browser surfaces the server's message rather than a generic one. The picker should not offer you in the first place, since you are on the attendee list — this check is that the server does not rely on that.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>It succeeds. The row would then read as both present and delegated, and the quorum count has no defensible answer.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G15-5">
+      <div class="test-top"><span class="tid">G15-5</span><span class="tname">A resigned director cannot be nominated</span><input class="chk" type="checkbox" aria-label="G15-5 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Set a board member's membership to <code>TERMINATED</code> in the database (there is still no UI for resigning — same setup as G12-2), leave them off this meeting's invite list, then nominate them. <b>403</b>, <i>"That member's membership of this board is no longer active"</i>. <code>INACTIVE</code> and <code>EXPIRED</code> behave the same way.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The nomination is accepted. Resigning is a status change with the row kept, so a director who left in March would otherwise carry a vote in April. Someone with <b>no</b> membership row must still pass — the guard is on a membership that has lapsed, not on the absence of one, which is the same distinction <code>MeetingBriefingService</code> draws for standing in findings 35 and 37.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G15-6">
+      <div class="test-top"><span class="tid">G15-6</span><span class="tname">A finished meeting refuses a substitute</span><input class="chk" type="checkbox" aria-label="G15-6 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>On a <code>COMPLETED</code> or <code>CANCELLED</code> meeting the nomination returns <b>409</b> <code>ILLEGAL_STATE</code>, naming the status. <code>DRAFT</code>, <code>SCHEDULED</code>, <code>POSTPONED</code> and <code>IN_PROGRESS</code> all still accept one — a substitute arriving after the sitting has opened is the ordinary case, not an edge case.</p></div>
+        <div><p class="lbl fail">Fails if</p><p><code>IN_PROGRESS</code> is refused, or a completed meeting accepts. Once minutes exist they are the record, and attendance rewritten behind them is a governance problem rather than a data one.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G15-7">
+      <div class="test-top"><span class="tid">G15-7</span><span class="tname">Cancelling puts the seat back to PENDING</span><input class="chk" type="checkbox" aria-label="G15-7 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>With a substitute nominated the header offers <b>Cancel Substitute</b> (<b>إلغاء ترشيح البديل</b>). It asks for confirmation, then the row returns to <b>Pending</b>: <code>delegatedToUserId</code> is null, and <code>confirmedAt</code> is cleared too. The <b>Nominate Substitute</b> button comes back.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The status stays <code>DELEGATED</code>, or <code>confirmedAt</code> keeps its old timestamp. Cancelling is a withdrawal of the answer, not a correction to it — leaving the timestamp would show the member as having replied at a moment they have just retracted.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G15-8">
+      <div class="test-top"><span class="tid">G15-8</span><span class="tname">The quorum card and the brief agree</span><input class="chk" type="checkbox" aria-label="G15-8 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Note the meeting screen's quorum figure, nominate one substitute, and watch it rise by one. Now ask for the pre-meeting brief (G12-1) and read its readiness line: <b>the same number</b>. <code>readiness()</code> counts <code>CONFIRMED</code>, <code>DELEGATED</code>, <code>ATTENDED</code> and <code>ATTENDED_REMOTE</code>, which is the set the quorum card counts.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The two differ by the number of delegated seats. The chair reads whichever they happen to open and decides whether the sitting goes ahead on it. <b>Known gap</b> — this closes only the readiness half of finding 56; the quorum <i>rule</i> itself, including "chairman and vice-chairman must be present", still lives in <code>meeting-detail.component.ts</code> and no server-side caller enforces it.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G15-9">
+      <div class="test-top"><span class="tid">G15-9</span><span class="tname">DELEGATED survives Postgres, not just H2</span><input class="chk" type="checkbox" aria-label="G15-9 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Against a database that <b>already existed</b> before <code>DELEGATED</code> was added — not a freshly created one — G15-1 succeeds. Confirm the constraint was widened: <code>docker compose -f docker-compose.dev.yml exec postgres psql -U postgres -d boardhub -c "\d+ meeting_attendees"</code> shows <code>meeting_attendees_attendance_status_check</code> listing <code>DELEGATED</code>.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The PATCH returns <b>500</b> with SQLSTATE <code>23514</code>. That is finding 58, and it is why this check is worth more than it looks: Hibernate writes a CHECK constraint per <code>@Enumerated(STRING)</code> column at table creation and <code>ddl-auto: update</code> never revises it, so a new enum value compiles, passes the H2 suite — <code>create-drop</code> regenerates the constraint from the current enum every run — and fails only against a real database. <b>77 such constraints exist.</b> The repair lives in <code>data-postgres.sql</code> rather than a migration because Flyway has never run in this profile (finding 48), so <b>every future enum value needs the same block</b> until that is fixed.</p></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ══ G16 ════════════════════════════════════ -->
+  <section>
+    <div class="sec-head"><span class="sec-tag">G16</span><h2>Migrations that had never run, and a seed that knew about one tenant</h2></div>
+    <p class="sec-note">Findings 48, 49, 59, 60, 61. Every check here needs the <b>Postgres</b> stack — <code>docker compose -f docker-compose.dev.yml</code> — and a database that <b>already has data</b>. A freshly wiped one cannot fail most of these, which is the whole reason the defects survived this long. Connect with <code>psql -U magales -d magales</code>; the credentials are <code>magales</code>/<code>magales-dev</code>, not <code>postgres</code>. G16-1 is the one to re-run after any change under <code>db/migration</code>.</p>
+
+    <article class="test" data-id="G16-1">
+      <div class="test-top"><span class="tid">G16-1</span><span class="tname">The migration history exists at all</span><input class="chk" type="checkbox" aria-label="G16-1 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>select version, description, success from flyway_schema_history order by installed_rank</code> returns the baseline at <b>15</b> and <b>16</b> with <code>success = t</code>. The API log carries <code>Schema migrations: applied 1 — [V16] — schema now at 16</code> on the boot that first applied it.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The table does not exist. That was the state until 2026-09-12 and it is finding 48 exactly: Flyway was enabled only in the SQL Server profile, which had no driver in <code>pom.xml</code> and could not boot. Fifteen migrations sat in the repo looking applied. <b>An empty result is not a pass</b> — it is the bug.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G16-2">
+      <div class="test-top"><span class="tid">G16-2</span><span class="tname">A restart applies nothing</span><input class="chk" type="checkbox" aria-label="G16-2 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>docker compose -f docker-compose.dev.yml restart api</code>, then read the log: <code>Schema migrations: up to date at 16, nothing to apply</code>. <code>select count(*) from flyway_schema_history</code> is unchanged.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Anything re-applies, or the count grows. The migrations run on every boot by design, so a second run doing work means the history table is not being honoured.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G16-3">
+      <div class="test-top"><span class="tid">G16-3</span><span class="tname">V1–V15 are baselined, not replayed</span><input class="chk" type="checkbox" aria-label="G16-3 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The history holds <b>one</b> row for versions 1–15 — <code>&lt;&lt; Flyway Baseline &gt;&gt;</code> at 15 — not fifteen rows. On a database with no history at all the first boot logs <code>baselined at 15 … Flyway now owns V16 onward</code>.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>V1–V15 execute. Every table they create already exists (Hibernate <code>ddl-auto: update</code>) and their data is already seeded, so replaying them is risk without gain. Note this applies to a brand-new database too: Hibernate builds the schema during context refresh, before the migration runner executes, so the schema is never empty when Flyway looks at it.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G16-4">
+      <div class="test-top"><span class="tid">G16-4</span><span class="tname">Every tenant has its own roles</span><input class="chk" type="checkbox" aria-label="G16-4 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>select tenant_id, count(*) from roles group by tenant_id</code> returns a row per tenant, each with the <b>same</b> count — 8 on the seeded stack. Delete one tenant's roles and its <code>role_permissions</code>, restart the API, and they come back.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Only one tenant has any. Finding 61: both seed files hardcoded <code>tenant_id</code> to the demo tenant and guarded on <code>code</code> alone, so the second seeded tenant had <b>zero</b> roles. In a multi-tenant SaaS that is not a seeding detail — it is the shape of the product being wrong in the fixture everyone develops against.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G16-5">
+      <div class="test-top"><span class="tid">G16-5</span><span class="tname">A role code is unique per tenant, not globally</span><input class="chk" type="checkbox" aria-label="G16-5 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>select conname from pg_constraint where conrelid='roles'::regclass and contype='u'</code> returns <code>uk_roles_code_tenant</code> and <b>not</b> <code>uk_roles_code</code>. Two tenants can both hold <code>SUPER_ADMIN</code>; inserting a second <code>SUPER_ADMIN</code> into the <i>same</i> tenant still fails.</p></div>
+        <div><p class="lbl fail">Fails if</p><p><code>uk_roles_code</code> is still there. Finding 49, and it is what blocked finding 48 — V1 seeds roles for every tenant, so it could never complete, and V1 being first meant nothing in <code>db/migration</code> ran at all. One constraint held back the entire migration history.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G16-6">
+      <div class="test-top"><span class="tid">G16-6</span><span class="tname">Raw SQL can insert a valid row</span><input class="chk" type="checkbox" aria-label="G16-6 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>insert into system_settings (tenant_id, category, setting_key, setting_value, created_by) values ('00000001-0000-0000-0000-000000000001','POLICIES','g16Probe','1','TEST')</code> succeeds without naming <code>id</code>, <code>created_at</code> or <code>is_deleted</code>. Delete the probe row afterwards.</p></div>
+        <div><p class="lbl fail">Fails if</p><p><code>23502</code>. Finding 60: Hibernate creates those three NOT NULL with no default because the app always supplies them, which holds until something writes SQL directly — and the seeds and all sixteen migrations do exactly that.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G16-7">
+      <div class="test-top"><span class="tid">G16-7</span><span class="tname">The SQL Server profile cannot be booted by accident</span><input class="chk" type="checkbox" aria-label="G16-7 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>No <code>application-prod.yml</code> under <code>src/main/resources</code>. The configuration survives as <code>config-samples/application-sqlserver.yml.sample</code>, outside the classpath, with a header saying why it never worked.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>It is still a loadable profile. It targets SQL Server with no driver in <code>pom.xml</code>, so <code>SPRING_PROFILES_ACTIVE=prod</code> buys a confusing startup failure — and while it existed it was read as the deployment target, which is how the mobile design handoff came to specify SQL Server for a product that runs Postgres.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G16-8">
+      <div class="test-top"><span class="tid">G16-8</span><span class="tname">The H2 profile is untouched by any of this</span><input class="chk" type="checkbox" aria-label="G16-8 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>mvn -o test</code> runs with no migration activity in its output. <code>SchemaMigrationRunner</code> is <code>@Profile("postgres")</code>, and the H2 profile rebuilds from the entities with <code>create-drop</code>.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A test context tries to migrate. Every file in <code>db/migration</code> is Postgres dialect — <code>DO $$</code>, <code>gen_random_uuid()</code> — and H2 cannot execute V16 at all. <b>Known</b>: <code>DecisionEscalationServiceTest</code> fails with two Mockito errors on <code>develop</code> independently of this work; compare against that baseline rather than expecting green.</p></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ══ G17 ════════════════════════════════════ -->
+  <section>
+    <div class="sec-head"><span class="sec-tag">G17</span><h2>Suspension that suspends, and seats that are actually a limit</h2></div>
+    <p class="sec-note">Findings 63 and 64. Both were <b>stored and never read</b>: <code>SUSPENDED</code> stopped a tenant's background jobs while its users carried on working, and <code>seatLimit</code>/<code>plan</code> existed in the entity while every plan was unlimited. Log in as <code>admin</code> against <code>X-Tenant-Slug: acme</code> — the login field is <code>identifier</code>, not <code>username</code>. <b>Run G17-3 before G17-4</b>: if the exempt paths are broken you cannot un-suspend and the stack needs a database edit to recover. Everything here is configurable under <code>app.tenancy</code>; the defaults are what these checks assume.</p>
+
+    <article class="test" data-id="G17-1">
+      <div class="test-top"><span class="tid">G17-1</span><span class="tname">The gate says what it is doing at startup</span><input class="chk" type="checkbox" aria-label="G17-1 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The API logs <code>Tenant status gate active: allowing [ACTIVE], exempt prefixes […]</code> on boot. Set <code>APP_TENANCY_STATUS_GATE_ALLOWED</code> to a value that is not a <code>TenantStatus</code> and the application <b>refuses to start</b>, naming the bad value and the valid ones.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A typo is accepted. A misspelled status in a Helm values file would narrow the allow-list to nothing and 423 every tenant in production with no explanation. Failing to start is the kinder failure, and it is the one a pipeline catches.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G17-2">
+      <div class="test-top"><span class="tid">G17-2</span><span class="tname">A suspended tenant is refused</span><input class="chk" type="checkbox" aria-label="G17-2 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>POST /admin/tenants/{id}/suspend?reason=…</code> returns 200. Any tenant-scoped call — <code>GET /tenant/usage</code> will do — then returns <b>423</b> with <code>errorCode: TENANT_NOT_ACTIVE</code> and a message naming the status. The API logs <code>Refused request for tenant … status is SUSPENDED</code>.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The call succeeds. That was the behaviour before finding 63: suspension stopped reminders and decision escalation and nothing else, so a non-paying tenant kept full use of the product.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G17-3">
+      <div class="test-top"><span class="tid">G17-3</span><span class="tname">Exempt paths survive suspension</span><input class="chk" type="checkbox" aria-label="G17-3 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>While suspended: <code>POST /auth/login</code> still returns 200, and <code>GET /admin/tenants</code> still returns 200.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Either is refused, and this is the check that matters most. Without <code>/auth</code> a suspended tenant's users cannot sign in to be told why, and the UI cannot tell "suspended" from "server down". Without <code>/admin/tenants</code> <b>suspension is irreversible through the API</b> — the only way back would be editing the database.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G17-4">
+      <div class="test-top"><span class="tid">G17-4</span><span class="tname">Restore returns the tenant to service</span><input class="chk" type="checkbox" aria-label="G17-4 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>POST /admin/tenants/{id}/restore</code> → 200, the same tenant-scoped call → 200, and <code>suspended_at</code> is back to null. Suspending twice in a row also returns 200 — it is idempotent, because a retried billing webhook must not become an error.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The second suspend 4xxs, or <code>suspended_at</code> keeps a stale timestamp after restore. Suspension is reversible by design: the commonest reason for it is a billing problem that gets resolved.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G17-5">
+      <div class="test-top"><span class="tid">G17-5</span><span class="tname">Usage reports what the plan allows</span><input class="chk" type="checkbox" aria-label="G17-5 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>GET /tenant/usage</code> returns <code>seatsInUse</code>, <code>seatLimit</code>, <code>seatsRemaining</code>, <code>plan</code>, <code>status</code> and <code>enforced</code> — which reads <code>false</code> on a default deployment, because seats are reported before they are refused. It takes <b>no tenant id</b> — the answer comes from the resolved tenant, so there is no id for a caller to tamper with and no way to read another tenant's usage through it.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>It accepts a tenant id, or returns another tenant's figures. The operator equivalent is <code>GET /admin/tenants/{id}/usage</code> and it is SUPER_ADMIN-only.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G17-6">
+      <div class="test-top"><span class="tid">G17-6</span><span class="tname">The seat limit refuses the next user</span><input class="chk" type="checkbox" aria-label="G17-6 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><b>Seat enforcement ships off</b> — set <code>APP_TENANCY_SEATS_ENFORCE=true</code> and restart first, or this check passes for the wrong reason. Then set the tenant's <code>seat_limit</code> to its current seat count and <code>POST /users</code> → <b>400</b> <code>SEAT_LIMIT_REACHED</code>, naming the number and the plan. Reset <code>seat_limit</code> to null afterwards and the same call succeeds.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The user is created. Finding 64: the column existed and nothing read it. Note the check lives in <code>UserService.create</code> rather than a controller — every path that creates a user goes through it, and a limit enforced at one entry point is not a limit.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G17-7">
+      <div class="test-top"><span class="tid">G17-7</span><span class="tname">A tenant's own limit beats its plan</span><input class="chk" type="checkbox" aria-label="G17-7 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>With <code>seat_limit</code> set, <code>/tenant/usage</code> reports that number even when the plan's configured default is larger — a BUSINESS tenant pinned to 13 reports 13, not 100. With <code>seat_limit</code> null it reports the plan default from <code>app.tenancy.seats.plan-limits</code>. A limit of <code>0</code> means <b>unlimited</b>, and the response then carries <code>null</code> rather than a number.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The plan default wins over an explicit limit. That column is what an operator or a marketplace entitlement writes for a negotiated contract; a plan default overriding it would silently rewrite the deal.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G17-8">
+      <div class="test-top"><span class="tid">G17-8</span><span class="tname">Nothing here breaks the integrations</span><input class="chk" type="checkbox" aria-label="G17-8 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>With a tenant suspended, <code>/internal/ai/**</code> and <code>/webhooks/saynee/**</code> still answer — both authenticate by HMAC and belong to the platform rather than the tenant. ai-services continues to serve the assistant for <b>other</b> tenants.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A webhook starts 423ing, which would lose inbound signature callbacks for a tenant that is merely behind on payment. <b>Known and unrelated</b>: ai-services logs <code>service login failed for tenant globex: HTTP 400</code> on every boot because <code>globex</code> has no users at all, so <code>MAGALES_SERVICE_USERNAME</code> does not exist there. That is finding 62 and it predates this work — confirm it is unchanged rather than expecting it to be absent.</p></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ══ G18 ════════════════════════════════════ -->
+  <section>
+    <div class="sec-head"><span class="sec-tag">G18</span><h2>Five holes closed: Nafath, signatures, audit log, tenant by id, ai-services</h2></div>
+    <p class="sec-note">Findings F65, F47, F66, F67 and F68. <code>globex</code> has no users (F62), so G18-4 needs a second tenant created through signup first. <code>ai-services</code> now refuses unsigned requests: <b>earlier sections that curl port 8081 directly must use <code>scripts/ai-curl.sh</code></b>.</p>
+
+    <article class="test" data-id="G18-1">
+      <div class="test-top"><span class="tid">G18-1</span><span class="tname">Simulated Nafath is off</span><input class="chk" type="checkbox" aria-label="G18-1 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>POST /auth/nafath/request</code> with a seeded national ID returns 400 <code>NAFATH_NOT_AVAILABLE</code>, and <code>GET /auth/nafath/status?transId=x</code> returns the same.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Either call returns a transaction or a token. Anyone holding a national ID could sign in as that person.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G18-2">
+      <div class="test-top"><span class="tid">G18-2</span><span class="tname">Another user's signatures are refused</span><input class="chk" type="checkbox" aria-label="G18-2 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As a non-admin, <code>GET /users/{otherId}/signatures</code> returns 403 and <code>/users/{ownId}/signatures</code> returns 200. As <code>admin</code>, both return 200.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The non-admin call returns 200, because the response carries the signature image.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G18-3">
+      <div class="test-top"><span class="tid">G18-3</span><span class="tname">The audit log is for admins, one tenant at a time</span><input class="chk" type="checkbox" aria-label="G18-3 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>A non-admin gets 403 on <code>GET /audit-logs</code>. An admin of <code>acme</code> changes a user and sees that entry; an admin of a second tenant does not.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A non-admin gets 200, or either tenant sees the other's entries.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G18-4">
+      <div class="test-top"><span class="tid">G18-4</span><span class="tname">Another tenant's record is not found by id</span><input class="chk" type="checkbox" aria-label="G18-4 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Upload a document as the second tenant. Logged in as <code>acme</code>, <code>GET /documents/{id}/content</code> with that id returns 404, and the owner still gets the file.</p></div>
+        <div><p class="lbl fail">Fails if</p><p><code>acme</code> receives the file.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G18-5">
+      <div class="test-top"><span class="tid">G18-5</span><span class="tname">ai-services refuses anything unsigned</span><input class="chk" type="checkbox" aria-label="G18-5 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>curl -i -X POST localhost:8081/v1/rag/reindex</code> returns 401 and the index is untouched. <code>curl localhost:8081/v1/health</code> returns 200. <code>scripts/ai-curl.sh GET /v1/health/providers</code> returns 200.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The reindex runs, or the signed call is refused.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G18-6">
+      <div class="test-top"><span class="tid">G18-6</span><span class="tname">The assistant still works through the API</span><input class="chk" type="checkbox" aria-label="G18-6 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Sign in through the UI, ask the assistant a question and get a streamed answer; transcribe a short recording on the meeting notes page; run the AI provider test connection in settings.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any of them returns 401 or 502, which means a call to ai-services is not being signed.</p></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ══ G20 ════════════════════════════════════ -->
+  <section>
+    <div class="sec-head"><span class="sec-tag">G20</span><h2>Live transcript, and a transcript that says only what was said</h2></div>
+    <p class="sec-note">Item B35 and finding F91. Use a real microphone: synthetic speech never showed the invented text a real recording did. G20 follows G18; G19 is reserved for live voice (B31), which is parked.</p>
+
+    <article class="test" data-id="G20-1">
+      <div class="test-top"><span class="tid">G20-1</span><span class="tname">Words appear while you speak</span><input class="chk" type="checkbox" aria-label="G20-1 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>On Meeting Notes, start a microphone recording and speak Arabic and English. Text appears in the card within about 5 to 15 seconds, in spoken order, on every page you navigate to.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Nothing appears until you stop, or the card disappears when you change page.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G20-2">
+      <div class="test-top"><span class="tid">G20-2</span><span class="tname">It writes only what was said</span><input class="chk" type="checkbox" aria-label="G20-2 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Record with long silent pauses, 3 minutes in all. Read the saved transcript against what you said.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any sentence appears that nobody said, particularly a religious or stock phrase in a pause.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G20-3">
+      <div class="test-top"><span class="tid">G20-3</span><span class="tname">Pause captures nothing</span><input class="chk" type="checkbox" aria-label="G20-3 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Pause, say a distinctive word, resume, stop. The timer does not count the pause, and the word is in neither the live text nor the saved transcript.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The word appears, or the timer keeps counting.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G20-4">
+      <div class="test-top"><span class="tid">G20-4</span><span class="tname">Notes tab reaches the saved note</span><input class="chk" type="checkbox" aria-label="G20-4 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Type on the Notes tab while recording. The saved transcript ends with them under "Notes typed during the meeting:".</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The typed notes are missing or mixed into what was said.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G20-5">
+      <div class="test-top"><span class="tid">G20-5</span><span class="tname">A failed transcription saves nothing by itself</span><input class="chk" type="checkbox" aria-label="G20-5 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Stop <code>ai-services</code> before pressing stop. The card shows Retry, Save from live text and Discard, and no note is saved. Start it again and Retry: a normal note is saved.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A note appears on its own, the audio is lost, or the meeting is auto-ended.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G20-6">
+      <div class="test-top"><span class="tid">G20-6</span><span class="tname">Saving from live text is labelled</span><input class="chk" type="checkbox" aria-label="G20-6 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Repeat G20-5 with Save from live text. The title and the transcript both say partial, and a linked meeting is not ended.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The note looks like a complete transcript.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G20-7">
+      <div class="test-top"><span class="tid">G20-7</span><span class="tname">Signing out ends it</span><input class="chk" type="checkbox" aria-label="G20-7 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Sign out while recording: a warning appears, and after accepting, the browser microphone indicator goes off and no further transcribe calls appear in the Network tab.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The microphone stays on, or calls continue.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G20-8">
+      <div class="test-top"><span class="tid">G20-8</span><span class="tname">Dark, Arabic, and a narrow window</span><input class="chk" type="checkbox" aria-label="G20-8 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The card is readable in dark theme and in Arabic. At 400 px wide while recording, the notifications and sign-out controls are still on screen.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Text overlaps, or a control is off-screen.</p></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ══ G21 ════════════════════════════════════ -->
+  <section>
+    <div class="sec-head"><span class="sec-tag">G21</span><h2>Closing the holes before first exposure</h2></div>
+    <p class="sec-note">Findings F69, F70, F71, F89 and F94, plus Swagger and H2, the tenant LLM endpoint, role self-escalation and attachment XSS. Each check names its negative case. <b>Before starting:</b> <code>.env</code> needs <code>JWT_SECRET</code>, the new value signs everyone out, and earlier sections that post to <code>/webhooks/saynee/**</code>, G17-8 among them, must now sign the call. Published ports are <code>127.0.0.1</code> only. Still open by decision: tokens in <code>localStorage</code>, image tags, and tenants without the service user getting empty AI tools (F46, F62). Still open and tracked: a lock anyone can trigger and an access token that outlives it (F97, F98), and the rate limit trusting private ranges (F99). Key rotation is the owner's job and is not checked here.</p>
+
+    <article class="test" data-id="G21-1">
+      <div class="test-top"><span class="tid">G21-1</span><span class="tname">The AI proxy takes its tenant from the token</span><input class="chk" type="checkbox" aria-label="G21-1 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Sign in as acme. <code>POST localhost:8080/api/ai/assist/agent</code> with that token, <code>Host: acme.magales.app</code>, <code>X-Tenant-Slug: globex</code> and <code>{"query":"ping"}</code>. Then <code>docker logs --since 1m boardhub-ai-services | grep -c 'tenant globex'</code> prints 0. The assistant still answers for acme in the browser. Negative: <code>uv run pytest tests/test_inbound_auth.py -q</code> passes, including a signed request with no tenant returning 400.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any new <code>tenant globex</code> line appears, or a request with no tenant is served as <code>acme</code>. One tenant's token could read another's data through the assistant. Repeat before failing it if the 30-minute insights run landed in that minute (F62 logs the same words).</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G21-2">
+      <div class="test-top"><span class="tid">G21-2</span><span class="tname">Compose will not start without a signing key</span><input class="chk" type="checkbox" aria-label="G21-2 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>docker compose --env-file /dev/null -f docker-compose.dev.yml config --quiet</code> exits non-zero and names <code>JWT_SECRET</code>. The same command without <code>--env-file /dev/null</code> exits 0. <code>grep -n 'JWT_SECRET:' docker-compose.*.yml</code> shows only the <code>:?</code> form in both files.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Compose starts with a blank or built-in key, or a literal key is back in either file.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G21-3">
+      <div class="test-top"><span class="tid">G21-3</span><span class="tname">The API refuses to boot on dev config</span><input class="chk" type="checkbox" aria-label="G21-3 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>docker compose -f docker-compose.dev.yml run --rm --no-deps --name boardhub-api-guard -e APP_SECURITY_ALLOW_DEV_CONFIG=false api</code> exits non-zero and the log names what it refused. Compose's own stack, with the flag on, stays healthy. <code>mvn -q test -Dtest=ProductionConfigGuardTest,SeededCredentialCheckTest</code> passes: blank and short secrets fail, as does one containing <code>change-me</code>, <code>changeme</code>, <code>secret</code>, <code>placeholder</code>, <code>example</code> or <code>please</code> in any case, and a random 48-byte secret starts. An ACTIVE or timed-locked user holding a seeded hash also refuses the boot, and so does a bootstrap password equal to a seeded one. An admin-locked user does not.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The API starts with the flag off. The guard is the only thing stopping a production deploy that inherits dev values.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G21-4">
+      <div class="test-top"><span class="tid">G21-4</span><span class="tname">A token signed with the old published key is refused</span><input class="chk" type="checkbox" aria-label="G21-4 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Copy a real access token's header and claims, and re-sign them with HS256 using the old <code>JWT_SECRET</code> from <code>git show origin/main:docker-compose.dev.yml</code>. <code>GET /api/users</code> with it returns 401. The real token still returns 200.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The forged token returns 200. Anyone who has read this repository could then be any user in any tenant.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G21-5">
+      <div class="test-top"><span class="tid">G21-5</span><span class="tname">Wrong passwords really lock the account</span><input class="chk" type="checkbox" aria-label="G21-5 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Use a throwaway user, never <code>admin</code> or the service account. Five wrong logins leave <code>users.status</code> at <code>LOCKED</code>, <code>failed_login_attempts</code> at 5 and <code>locked_until</code> about 15 minutes ahead, and the right password is refused while it lasts. Negative: four wrong and one right leaves it ACTIVE with the count at 0. <code>mvn -q test -Dtest=AuthLockoutTest</code> passes.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The count stays at 0 after failures. The update used to roll back with the exception, so the lock never held.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G21-6">
+      <div class="test-top"><span class="tid">G21-6</span><span class="tname">Only a timed lock expires</span><input class="chk" type="checkbox" aria-label="G21-6 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>On the locked user, run <code>UPDATE users SET locked_until = now() - interval '1 minute'</code> for that row only. The next login with the right password succeeds and resets the count to 0. Negative: set that user to <code>LOCKED</code> with <code>locked_until</code> null, as an admin lock is. The right password is still refused.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A timed lock never lifts, which would let anyone disable an account by guessing. Or an admin lock with no expiry opens by itself.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G21-7">
+      <div class="test-top"><span class="tid">G21-7</span><span class="tname">Login is rate limited at nginx</span><input class="chk" type="checkbox" aria-label="G21-7 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>for i in $(seq 1 30); do curl -s -o /dev/null -w '%{http_code}\n' -X POST localhost:4200/api/auth/login -H 'Content-Type: application/json' -d '{"identifier":"nobody","password":"x"}'; done | sort | uniq -c</code> shows 429s. Negative: after a short wait, one request returns 400.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>All 30 return 400, or a single request returns 429. Also fails if a second client behind the same tunnel is limited by the first client's traffic.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G21-8">
+      <div class="test-top"><span class="tid">G21-8</span><span class="tname">The page carries a CSP and nothing breaks under it</span><input class="chk" type="checkbox" aria-label="G21-8 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>curl -sI localhost:4200/ | grep -ci content-security-policy</code> prints 1 and <code>curl -s localhost:4200/ | grep -c 'onload='</code> prints 0. Listen for <code>securitypolicyviolation</code> in Chrome while using login, the dashboard, the editor, a recording and a PDF preview: none fires. Negative: an inline <code>&lt;script&gt;</code> added in DevTools does not run. Tokens stay in <code>localStorage</code> for now, so that part of F71 stays open.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The header is missing, the stylesheet stays on <code>media=print</code>, or a screen breaks with a violation in the console.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G21-9">
+      <div class="test-top"><span class="tid">G21-9</span><span class="tname">provider-config refuses anything not freshly signed</span><input class="chk" type="checkbox" aria-label="G21-9 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>POST localhost:4200/api/internal/ai/provider-config</code> returns 404. On <code>localhost:8080</code>: unsigned returns 401, a wrong signature returns 401, a timestamp over 300 seconds off returns 401, and a good <code>X-AI-Timestamp</code> with <code>X-AI-Signature</code> over <code>&lt;timestamp&gt;.&lt;rawBody&gt;</code> returns 200. <code>mvn -q test -Dtest=InternalAiControllerTest</code> and <code>uv run pytest tests/test_provider_config_signing.py -q</code> pass, including a blank secret returning 401.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any unsigned or stale call returns tenant provider keys. Also fails if ai-services logs no error on a 401 and quietly falls back to platform keys.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G21-10">
+      <div class="test-top"><span class="tid">G21-10</span><span class="tname">The Saynee webhook checks the signature first</span><input class="chk" type="checkbox" aria-label="G21-10 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>With <code>SAYNEE_WEBHOOK_SECRET</code> blank, a call to <code>/api/webhooks/saynee/acme</code> returns 401. With it set: unsigned calls to <code>/acme</code> and to <code>/nope</code> return 401 with identical bodies, and one signed in <code>X-Saynee-Signature</code> returns 200. Commands are in <code>runbooks/local-stack-and-smoke-tests.md</code> §4.8. <code>mvn -q test -Dtest=SayneeWebhookControllerTest</code> passes.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A blank secret lets a call through, or the two 401s differ, which reveals which tenants exist.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G21-11">
+      <div class="test-top"><span class="tid">G21-11</span><span class="tname">A production boot has no demo data</span><input class="chk" type="checkbox" aria-label="G21-11 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>With Docker running, <code>mvn -q test -Dtest=NoSeedBootIT</code> passes, which is what CI runs. With the default locations: 0 tenants, 0 users, <code>shedlock</code> exists and <code>attendance_status</code> accepts <code>ATTENDED_REMOTE</code>. Negative: with compose's locations there are 2 tenants, and the local stack still logs in as <code>admin</code>.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The default boot creates a tenant or a known password, or the sweeps fail because <code>shedlock</code> went away with the seed.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G21-12">
+      <div class="test-top"><span class="tid">G21-12</span><span class="tname">The operator has a reachable login</span><input class="chk" type="checkbox" aria-label="G21-12 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>grep -n BOOTSTRAP_PLATFORM_TENANT_SLUG k8s/configmap.yaml</code> shows <code>platform</code>. On a real cluster, with the bootstrap email and password set on an empty database, sign in at <code>platform.&lt;your domain&gt;</code>. Negative: in a browser, the bare domain resolves to no tenant, so a login there is refused. A client sending <code>X-Tenant-Slug</code> still selects a tenant there, and that is expected: the password and the token's tenant check still apply.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The slug is still <code>_platform</code>, which cannot be a sub-domain, leaving the operator no way in.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G21-13">
+      <div class="test-top"><span class="tid">G21-13</span><span class="tname">Signup is off unless switched on</span><input class="chk" type="checkbox" aria-label="G21-13 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Stop <code>api</code>, then run it with <code>docker compose -f docker-compose.dev.yml run --rm --no-deps --service-ports --name boardhub-api-signup -e APP_TENANCY_SIGNUP_ENABLED=false api</code>. <code>POST /api/signup</code> and <code>POST /api/auth/verify-email</code> for a signup both refuse with a clear business error. Negative: with compose's own setting, §4.3 of the local-stack runbook works end to end. Start <code>api</code> again afterwards. <code>mvn -q test -Dtest=SignupServiceTest</code> passes, including the dev hint off giving a null <code>verificationDevHint</code>.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Signup creates a tenant with the flag off. There is no real mail sender, so the link would only reach the log.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G21-14">
+      <div class="test-top"><span class="tid">G21-14</span><span class="tname">The k8s manifests carry no dev settings</span><input class="chk" type="checkbox" aria-label="G21-14 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>grep -v '^ *#' k8s/configmap.yaml | grep -E 'SIGNUP_DEV_HINT|DEFAULT_TENANT_SLUG|acme|REDIS'</code> finds nothing. <code>k8s/redis.yaml</code> is gone. <code>allow-default-tenant</code> is <code>"false"</code>, the JWT and HMAC values in <code>secret.example.yaml</code> are blank, <code>ingress.yaml</code> has a <code>tls:</code> block, and <code>api</code> and <code>ui</code> have 2 replicas while <code>ai-services</code> has 1. Negative: a Secret applied from the template unfilled stops the API at boot. Image tags stay on <code>:develop</code> until F88, so that part of F89 stays open.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A demo or dev setting is back, or <code>ai-services</code> runs more than one replica, which breaks agent resume.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G21-15">
+      <div class="test-top"><span class="tid">G21-15</span><span class="tname">NetworkPolicy holds on a real cluster</span><input class="chk" type="checkbox" aria-label="G21-15 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>On a cluster whose CNI enforces policy, follow <code>k8s/README.md</code>, "Network policies". From an unlabelled pod, <code>wget -T3 -qO- http://opensearch:9200</code> times out. From <code>ai-services</code> it answers. The UI loads and the assistant reaches its LLM vendor. Owner's check: no cluster has been used for this.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The unlabelled pod reaches OpenSearch, which has no auth. Also fails if the UI pod crashes on DNS or the assistant cannot reach its vendor, which means the policy is too tight.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G21-16">
+      <div class="test-top"><span class="tid">G21-16</span><span class="tname">A tunnel can log in, and a stranger's origin cannot</span><input class="chk" type="checkbox" aria-label="G21-16 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Through nginx with <code>Host: t.example</code>, <code>X-Forwarded-Proto: https</code> and a wrong password: <code>Origin: https://t.example</code> returns 400 <code>AUTH_INVALID_CREDENTIALS</code>. Negative: <code>Origin: https://evil.example</code> returns 403. <code>/</code>, <code>/index.html</code>, <code>/i18n/en.json</code> and a <code>main-*.js</code> each carry every security header. SSE over a real named tunnel is the owner's check.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The first returns 403, so same-origin logins through a tunnel still fail. The second is accepted. Or a path has lost its headers.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G21-17">
+      <div class="test-top"><span class="tid">G21-17</span><span class="tname">Published ports are local only</span><input class="chk" type="checkbox" aria-label="G21-17 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>docker ps --format '{{.Names}} {{.Ports}}' | grep boardhub</code> shows <code>127.0.0.1</code> on every published port, after the stack is recreated with this compose file. Negative: <code>curl -m 3 http://$(ipconfig getifaddr en0):4200</code> is refused.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A port shows <code>0.0.0.0</code> or answers on the LAN address. A client reaching <code>api</code> directly could pose as a trusted proxy and spoof forwarded headers.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G21-18">
+      <div class="test-top"><span class="tid">G21-18</span><span class="tname">API docs are off by default, and H2 is gone</span><input class="chk" type="checkbox" aria-label="G21-18 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>On compose, <code>/api/v3/api-docs</code> returns 200 and <code>/api/swagger-ui.html</code> returns 302. Negative: stop <code>api</code> and run it as in G21-13 with <code>-e APP_API_DOCS_ENABLED=false</code>. Both return 404, and <code>/api/h2-console/</code> returns 401.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The docs answer with the flag off, publishing the whole API surface.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G21-19">
+      <div class="test-top"><span class="tid">G21-19</span><span class="tname">A tenant cannot choose where the LLM call goes</span><input class="chk" type="checkbox" aria-label="G21-19 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>uv run pytest tests/test_provider_params.py -q</code> passes: <code>api_base</code>, <code>model</code> and <code>extra_headers</code> are removed, <code>temperature</code> is kept and <code>reasoning_effort</code> still reaches the call. <code>mvn -q test -Dtest=SettingServiceAiProviderTest</code> passes: flag off with <code>apiBase</code> is a business error, flag on saves. On compose, with the flag on, a tenant's own Ollama URL still saves.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A saved <code>api_base</code> reaches LiteLLM, which would send the platform's key to a host the tenant picked.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G21-20">
+      <div class="test-top"><span class="tid">G21-20</span><span class="tname">A tenant admin cannot grant SUPER_ADMIN</span><input class="chk" type="checkbox" aria-label="G21-20 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As a TENANT_ADMIN who is not SUPER_ADMIN (<code>test8</code> locally), <code>/users/{own id}/roles</code> with <code>["SUPER_ADMIN"]</code> returns 403 and no row changes, and <code>GET /admin/tenants</code> returns 403. <code>mvn -q test -Dtest=RoleGrantGuardTest</code> passes on all four paths, including <code>PATCH /task-settings/permissions/{id}</code>. Negative: the same admin setting <code>BOARD_MEMBER</code> succeeds, and a SUPER_ADMIN can grant it.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any path applies the role, or a denial comes back as 500. Also fails if the TaskSettings path writes no audit row.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G21-21">
+      <div class="test-top"><span class="tid">G21-21</span><span class="tname">A script in an attachment does not run</span><input class="chk" type="checkbox" aria-label="G21-21 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Upload a <code>.doc</code> that starts with <code>&lt;script&gt;</code> and sets a <code>localStorage</code> probe, and preview it from both the attachment preview and agenda item create. The probe stays unset. Negative: a real PDF and an image still render. <code>npx ng test --include='src/app/core/utils/safe-preview.spec.ts'</code> passes: <code>text/html;a=pdf</code> is not a PDF, <code>application/pdf;x=1</code> is, and the output blob type is forced.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The probe is set, which means the file read the login tokens. Also fails if a real PDF no longer previews.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G21-22">
+      <div class="test-top"><span class="tid">G21-22</span><span class="tname">ai-curl.sh has no built-in secret</span><input class="chk" type="checkbox" aria-label="G21-22 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>With <code>AI_SERVICE_HMAC_SECRET</code> set or in <code>.env</code>, <code>scripts/ai-curl.sh GET /v1/health</code> answers. Negative: with neither, it exits 1 and names the variable, before calling anything.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>It signs with a value from the script. That value would still work on any stack nobody rotated.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G21-23">
+      <div class="test-top"><span class="tid">G21-23</span><span class="tname">Wrong passwords sent together are all counted, and none is a 500</span><input class="chk" type="checkbox" aria-label="G21-23 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Use a throwaway user (<code>test9</code> locally). Send 12 wrong logins at once to <code>localhost:8080/api/auth/login</code> with <code>X-Tenant-Slug: acme</code>. All 12 return 400: 5 with <code>AUTH_INVALID_CREDENTIALS</code> and 7 with <code>AUTH_ACCOUNT_LOCKED</code>. The row ends <code>LOCKED</code> with a count of 5. <code>mvn -q test -Dtest=AuthLockoutTest</code> covers the same on H2. Negative: on another reset user, 6 right passwords at once all return 200. Reset both rows afterwards.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any 500, or a count below 5. Attempts conflicted on the row's version, so most were lost, a real login in the same burst failed, and an attacker got more guesses than the lock allows.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G21-24">
+      <div class="test-top"><span class="tid">G21-24</span><span class="tname">A refresh token does not outlive the account</span><input class="chk" type="checkbox" aria-label="G21-24 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Log in as a throwaway user and keep the refresh token. Set the user <code>LOCKED</code> through <code>PATCH /users/{id}/status</code>: <code>POST /api/auth/refresh</code> returns 400 <code>AUTH_ACCOUNT_LOCKED</code>. Set <code>INACTIVE</code>: 400 <code>AUTH_ACCOUNT_INACTIVE</code>. Set <code>is_deleted = true</code> by SQL: 400 <code>AUTH_INVALID_TOKEN</code>, and the password login is refused too. Negative: back to ACTIVE, not deleted, the same token still returns 200. Reset the row afterwards.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any of the three returns new tokens. An admin's lock only stopped password logins, and the session could renew itself forever. An access token already issued still works until it expires (F98): that is not a failure of this check.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G21-25">
+      <div class="test-top"><span class="tid">G21-25</span><span class="tname">A tenant admin cannot lock, re-email or delete a super admin</span><input class="chk" type="checkbox" aria-label="G21-25 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Have <code>admin</code> grant a throwaway user <code>SUPER_ADMIN</code>. As <code>test8</code> (TENANT_ADMIN), <code>PATCH /users/{id}/status?status=LOCKED</code>, <code>PATCH /users/{id}</code> with a new <code>email</code>, and <code>DELETE /users/{id}</code> each return 403 and the row is unchanged. <code>mvn -q test -Dtest=RoleGrantGuardTest</code> passes. Negative: <code>test8</code> can still do all three to an ordinary user, and can still edit the super admin's name. Restore the roles afterwards.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any of the three succeeds. An admin's lock never expires, so a tenant admin could shut a higher-tier user out for good.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G21-26">
+      <div class="test-top"><span class="tid">G21-26</span><span class="tname">A suspended tenant cannot get in through its token alone</span><input class="chk" type="checkbox" aria-label="G21-26 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Suspend a throwaway tenant. With a token from that tenant, send <code>GET /api/users</code> three ways: <code>X-Tenant-Slug: nosuchtenant</code>, a <code>Host</code> with an unknown sub-domain, and <code>X-Tenant-Slug: BAD!!</code>. Each returns 423 <code>TENANT_NOT_ACTIVE</code>, the same as the tenant's own host. <code>POST /api/users</code> the same way returns 423 and creates no row. <code>mvn -q test -Dtest=JwtAuthenticationFilterTest</code> passes. Negative: <code>/api/auth/login</code> still answers for that tenant, and an ACTIVE tenant's token sent with an unknown slug returns 200. Reactivate the tenant afterwards.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any of them returns 200 or 201. TenantFilter only gates a tenant it resolved, and the token path then adopted the suspended tenant.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G21-27">
+      <div class="test-top"><span class="tid">G21-27</span><span class="tname">ai-services refuses a request with two tenant headers</span><input class="chk" type="checkbox" aria-label="G21-27 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>uv run pytest tests/test_inbound_auth.py -q</code> passes. Live: sign a request for <code>acme</code> and send it to <code>:8081/v1/health/active</code> with <code>X-Tenant-Slug: other</code> then <code>X-Tenant-Slug: acme</code>. It returns 401, and in the reverse order too. Negative: one correct header returns the route's normal answer.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The first order returns anything but 401. The signature checked one tenant while the handler used the other, so a captured request could be replayed against any tenant.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G21-28">
+      <div class="test-top"><span class="tid">G21-28</span><span class="tname">A refused service login is not repeated, and cannot lock its namesake</span><input class="chk" type="checkbox" aria-label="G21-28 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>uv run pytest tests/test_magales_auth.py -q</code> passes. <code>grep -n MAGALES_SERVICE k8s/secret.example.yaml</code> shows both values blank. Live, on a scratch stack only: run ai-services with a service username that matches a throwaway user and a wrong password, and call <code>/api/ai/assist/insights</code> ten times. That user's <code>failed_login_attempts</code> rises by one, not twenty, and the log has one <code>REJECTED the service account</code> line. Negative: stop the API and the next call still tries again, because that is not a refusal.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The count rises with each AI request. Three requests used to lock the only operator, and any later request locked them again.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G21-29">
+      <div class="test-top"><span class="tid">G21-29</span><span class="tname">Local Whisper works in the built image</span><input class="chk" type="checkbox" aria-label="G21-29 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>docker exec boardhub-ai-services python -c "import av; print(av.__version__)"</code> prints a version below 19. <code>uv run pytest tests/test_transcription_provider.py -q</code> passes. Then transcribe a short recording with <code>provider=whisper</code>: it returns text, with the engine named <code>whisper</code>. The first call may download the model. Negative: <code>uv run --with av==19.0.0 python -m pytest tests/test_transcription_provider.py -q</code> fails on <code>metadata_errors</code>, which is why the version is capped.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The call returns 502 with <code>metadata_errors</code> in the ai-services log. Whisper is the fallback when OpenRouter refuses a recording, so a recording would end in "Notes not finished". OpenRouter's own 402 on a recording after a pause is a separate open item (F100).</p></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ══ G22 ════════════════════════════════════ -->
+  <section>
+    <div class="sec-head"><span class="sec-tag">G22</span><h2>One role model</h2></div>
+    <p class="sec-note">Authorisation step 2 (F44, F107, F61). Users hold <code>roles</code> rows through <code>user_role_assignments</code>; SUPER_ADMIN is <code>users.platform_admin</code>; every tenant has six system roles, which are read-only; custom roles are assignable. Nothing reads <code>role_permissions</code> yet, so a custom role and the Tenant Admin mode change no access until steps 3-5. Test users' password is <code>test@123</code>; <code>admin</code>'s is <code>P@ssw0rd</code>.</p>
+
+    <article class="test" data-id="G22-0">
+      <div class="test-top"><span class="tid">G22-0</span><span class="tname">Before the upgrade: no legacy role points at a deleted role (run first)</span><input class="chk" type="checkbox" aria-label="G22-0 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>On the database about to be upgraded, before starting the V19 jar: <code>SELECT ur.user_id, u.tenant_id, ur.role FROM user_roles ur JOIN users u ON u.id = ur.user_id WHERE ur.role &lt;&gt; 'SUPER_ADMIN' AND NOT EXISTS (SELECT 1 FROM roles r WHERE r.tenant_id = u.tenant_id AND r.code = ur.role AND r.is_deleted = false)</code> returns no rows. A row means a user holds a role that has no live row in their tenant: usually a system role the tenant soft-deleted, which V19 does not recreate because a row exists, so it refuses to boot and rolls back. Recovery is a decision per row, made before the upgrade and never automatic: either the tenant still wants the role (<code>UPDATE roles SET is_deleted = false WHERE tenant_id = … AND code = …</code>; if it has no permissions, V19 gives it the system set) or those users should not hold it (<code>DELETE FROM user_roles WHERE user_id = … AND role = …</code>). Rerun the query until it is empty, then boot. The same query also lists a code with no row at all, such as BOARD_CHAIRMAN outside the dev seed.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Rows are returned and the upgrade is started anyway: the boot fails on <code>V19: … have no live role row</code> and the site stays down until the data is fixed by hand.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G22-1">
+      <div class="test-top"><span class="tid">G22-1</span><span class="tname">V19 ran and mapped every user</span><input class="chk" type="checkbox" aria-label="G22-1 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>After the upgrade boot, <code>docker logs boardhub-api | grep 'Schema migrations'</code> shows <code>applied 1 — [V19]</code>, and no <code>Failed to execute SQL script statement</code> line. <code>SELECT version, success FROM flyway_schema_history WHERE version='19'</code> returns true. <code>SELECT COUNT(*) FROM user_roles_legacy_v18 l WHERE l.role&lt;&gt;'SUPER_ADMIN' AND NOT EXISTS (SELECT 1 FROM user_role_assignments a JOIN roles r ON r.id=a.role_id WHERE a.user_id=l.user_id AND r.code=l.role)</code> returns 0. Any <code>V19: custom role … is now a read-only system role; its permissions […] are replaced by the system set</code> notice names a hand-made role with a system code: it became read-only and lost the set a tenant admin had typed, which may have been wider (H4). Note each one and tell that tenant. <code>RoleModelMigrationIT</code> checks such a role ends with exactly the catalog set. Negative: <code>RoleModelMigrationIT</code> passes, including the replay that fails on a user with no live role row and rolls everything back.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The boot fails with a <code>V19:</code> exception. Read the user, tenant and code it names: that is a real user who would lose a role, not something to skip. Also fails if the count is not 0.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G22-2">
+      <div class="test-top"><span class="tid">G22-2</span><span class="tname">Every tenant has its six system roles, and SUPER_ADMIN is not one (F107)</span><input class="chk" type="checkbox" aria-label="G22-2 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>SELECT t.slug, r.code FROM roles r JOIN tenants t ON t.id=r.tenant_id ORDER BY 1,2</code> lists TENANT_ADMIN, SYSTEM_ADMIN, BOARD_SECRETARY, BOARD_MEMBER, AUDITOR and GUEST for <code>acme</code>, <code>globex</code> and <code>hunt15-co</code> (BOARD_CHAIRMAN is the dev seed's extra). <code>SELECT COUNT(*) FROM roles WHERE code='SUPER_ADMIN'</code> is 0, and still 0 after <code>docker compose restart api</code>. The roles page shows no Super Admin card.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A tenant lacks a system role, or a SUPER_ADMIN row exists or comes back after a restart.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G22-3">
+      <div class="test-top"><span class="tid">G22-3</span><span class="tname">Platform operators still work</span><input class="chk" type="checkbox" aria-label="G22-3 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Log in as username <code>admin</code> on tenant <code>acme</code>. The decoded access token's <code>roles</code> claim contains <code>SUPER_ADMIN</code>, and <code>SELECT platform_admin FROM users WHERE username='admin'</code> is true. <code>GET /api/admin/tenants</code> returns 200. Negative: the same call with <code>test8</code>'s token returns 403.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>403 for <code>admin</code>, or SUPER_ADMIN missing from the token.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G22-4">
+      <div class="test-top"><span class="tid">G22-4</span><span class="tname">A tenant admin cannot make anyone a platform admin</span><input class="chk" type="checkbox" aria-label="G22-4 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>test8</code> (TENANT_ADMIN, password <code>test@123</code>), the user detail Roles tab offers no Super Admin option. <code>PATCH /api/users/{id}/roles</code> with <code>["SUPER_ADMIN","AUDITOR"]</code> returns 403 <code>FORBIDDEN</code> and <code>platform_admin</code> stays false. <code>POST /api/roles</code> with <code>code: "SUPER_ADMIN"</code> (or <code>super_admin</code>, or any system code) returns 400 <code>RESERVED_CODE</code>.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Either call succeeds, or the option is visible to a tenant admin.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G22-5">
+      <div class="test-top"><span class="tid">G22-5</span><span class="tname">A custom role can be created and assigned (F44)</span><input class="chk" type="checkbox" aria-label="G22-5 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>test8</code>, create role <code>REVIEWER</code> on <code>/roles</code>, then tick it on <code>test11</code>'s Roles tab. The chip shows the role's name. Log in as <code>test11</code>: the token's roles claim is <code>["AUDITOR","REVIEWER"]</code>, because ticking adds to the existing roles. On <code>/roles</code>, REVIEWER's user count is 1. The users list shows REVIEWER by its name, not its code. Clean up afterwards: untick it, then delete the row by SQL (there is no delete endpoint).</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The role is not offered in the picker, the save returns 400, or the count stays 0.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G22-6">
+      <div class="test-top"><span class="tid">G22-6</span><span class="tname">System roles are read-only, and duplicating gives an editable copy</span><input class="chk" type="checkbox" aria-label="G22-6 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>On <code>/roles</code>, every system role shows System and Read Only, and its permission checkboxes are disabled, Board Member included (it was editable before). <code>PATCH /api/roles/{boardMemberId}</code> returns 403 and its permission count is unchanged. The copy button on a system role opens the create form prefilled with its permissions and the code <code>&lt;CODE&gt;_COPY</code>, in Arabic and English.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any system role's permissions change, or a translation key shows raw.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G22-7">
+      <div class="test-top"><span class="tid">G22-7</span><span class="tname">A new self-service tenant gets its roles (F61)</span><input class="chk" type="checkbox" aria-label="G22-7 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Sign up a new organisation and verify the email. <code>SELECT code FROM roles WHERE tenant_id = &lt;new id&gt;</code> returns the six system roles and no SUPER_ADMIN. Log in as the founder: the token's roles claim is <code>["TENANT_ADMIN"]</code>, <code>curl GET /api/users</code> with that token returns 200, and the Users and Roles pages are in the sidebar (they used to be hidden from a TENANT_ADMIN).</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The new tenant has no roles, or the founder's token has no TENANT_ADMIN.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G22-8">
+      <div class="test-top"><span class="tid">G22-8</span><span class="tname">Unknown role codes are refused, not ignored</span><input class="chk" type="checkbox" aria-label="G22-8 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>PATCH /api/users/{id}/roles</code> with <code>["NOPE"]</code> returns 400 <code>UNKNOWN_ROLE</code>; with <code>[]</code>, 400 <code>ROLES_REQUIRED</code>. <code>PATCH /api/task-settings/permissions/{id}</code> with <code>{"permissions":["CREATE_TASK"]}</code> returns 400 <code>UNKNOWN_ROLE</code>. In each case the user's roles are unchanged.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>200 with the roles silently unchanged or partly changed.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G22-9">
+      <div class="test-top"><span class="tid">G22-9</span><span class="tname">Task Settings assigns real roles</span><input class="chk" type="checkbox" aria-label="G22-9 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>On <code>/tasks/settings</code>, Permissions tab, edit <code>test11</code>: the dialog lists the tenant's roles by name, custom ones included, with the current ones ticked, and no CREATE_TASK-style names. Tick Board Member and save: the row shows the new role names, <code>user_role_assignments</code> holds them, and <code>audit_logs</code> has one <code>ROLE_CHANGE</code> row with the old and new codes. Restore <code>test11</code> to Auditor.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The save returns 400 for a role the dialog offered, or the screen shows codes nobody can read.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G22-10">
+      <div class="test-top"><span class="tid">G22-10</span><span class="tname">The Tenant Admin mode switches both ways, only after confirmation</span><input class="chk" type="checkbox" aria-label="G22-10 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>On <code>/roles</code> as <code>test8</code>, the Tenant Admin permissions card shows Full access as current, 55/55, explains both modes, and says board roles still apply. Switch to administration only: a dialog lists the 25 permissions admins lose and nothing is sent until you confirm. Confirm: <code>SELECT COUNT(*) FROM role_permissions WHERE role_id=&lt;acme TENANT_ADMIN&gt;</code> is 30, it stays 30 after <code>docker compose restart api</code>, and <code>audit_logs</code> has a <code>PERMISSION_CHANGE</code> row. Switch back: 55. As <code>test11</code> (Auditor) the card shows no switch and <code>PUT /api/roles/tenant-admin-mode</code> returns 403. End on Full access.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The switch happens without the confirm, the count does not change, the seed restores 55 on restart, or a non-admin can switch. Note: nothing enforces role_permissions yet (steps 3-5), so the mode changes no access today.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G22-11">
+      <div class="test-top"><span class="tid">G22-11</span><span class="tname">The assistant service account still answers</span><input class="chk" type="checkbox" aria-label="G22-11 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Ask the assistant <i>list my upcoming meetings</i> as <code>test1</code>. It returns meetings as before. This proves only that step 2 did not break the service login; F46 is still open.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>ai-services logs 401 or 403 from the backend for the service account after V19.</p></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ══ G23 ════════════════════════════════════ -->
+  <section>
+    <div class="sec-head"><span class="sec-tag">G23</span><h2>Who am I, and what would be refused</h2></div>
+    <p class="sec-note">Authorisation steps 3 and 4 (F45, F42, F41, F43). <code>GET /api/me</code> returns the caller's user, tenant roles, effective permissions, platform-admin flag and Tenant Admin mode, read from the database on every call. Every write handler declares the permission it needs; in SHADOW (the API's default for all 14 modules) a would-be denial writes one <code>AUTHZ_SHADOW_DENY</code> line on logger <code>tech.platform.authz</code> and nothing is refused. <code>APP_AUTHZ_MODULES_&lt;MODULE&gt;=ENFORCE</code> turns a module to 403. Since step 5 wave 1 the boardhub-infra deployments ship AUDIT, ROLES, SETTINGS and USERS in ENFORCE and the other ten in SHADOW (G26). Test users' password is <code>test@123</code>; <code>admin</code>'s is <code>P@ssw0rd</code>.</p>
+
+    <article class="test" data-id="G23-1">
+      <div class="test-top"><span class="tid">G23-1</span><span class="tname">/me for the platform admin</span><input class="chk" type="checkbox" aria-label="G23-1 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Log in with <code>POST /api/auth/login</code>, body <code>{"identifier":"&lt;user&gt;","password":"&lt;pw&gt;"}</code>, header <code>X-Tenant-Slug: acme</code>, and send the access token as <code>Authorization: Bearer</code>. As <code>admin</code>: <code>GET /api/me</code> returns 200 with <code>platformAdmin: true</code>, 55 <code>permissions</code> in sorted order, <code>roles</code> <code>["BOARD_MEMBER","TENANT_ADMIN"]</code> (tenant roles only; the platform flag is <code>platformAdmin</code>), <code>user.roles</code> containing <code>SUPER_ADMIN</code> as before, and <code>tenantAdminMode: "FULL"</code>. <code>Cache-Control</code> contains <code>no-store</code>.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>404, a different user, SUPER_ADMIN inside <code>roles</code>, or fewer than 55 codes.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G23-2">
+      <div class="test-top"><span class="tid">G23-2</span><span class="tname">/me for a secretary and an auditor</span><input class="chk" type="checkbox" aria-label="G23-2 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>test6</code> (password <code>test@123</code>): <code>roles</code> is exactly <code>["BOARD_SECRETARY"]</code> and <code>permissions</code> has 37 codes (29 before V20), matching <code>SELECT COUNT(*) FROM role_permissions rp JOIN roles r ON r.id=rp.role_id JOIN tenants t ON t.id=r.tenant_id WHERE t.slug='acme' AND r.code='BOARD_SECRETARY'</code>. As <code>test11</code>: <code>["AUDITOR"]</code> and 15 codes: every <code>*.view</code> except <code>settings.view</code> (13, <code>audit.view</code> included), plus <code>documents.download</code> and <code>reports.export</code>.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A count that differs from the SQL, a duplicate, or an unsorted list.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G23-3">
+      <div class="test-top"><span class="tid">G23-3</span><span class="tname">No token, no answer</span><input class="chk" type="checkbox" aria-label="G23-3 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>GET /api/me</code> with no token returns 401 <code>UNAUTHENTICATED</code>. With the <i>refresh</i> token as the Bearer it also returns 401.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>200, 403 or 500.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G23-4">
+      <div class="test-top"><span class="tid">G23-4</span><span class="tname">A role-permission edit shows on the next call</span><input class="chk" type="checkbox" aria-label="G23-4 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>With <code>test6</code>'s token in hand, delete one code: <code>DELETE FROM role_permissions WHERE permission='meetings.create' AND role_id=(SELECT r.id FROM roles r JOIN tenants t ON t.id=r.tenant_id WHERE t.slug='acme' AND r.code='BOARD_SECRETARY')</code>. The next <code>GET /api/me</code> with the same token has 36 codes and no <code>meetings.create</code>. Restore it with the matching <code>INSERT INTO role_permissions (role_id, permission) VALUES (&lt;that id&gt;, 'meetings.create')</code> and check 37 again. (System roles are read-only through the API, so SQL is the way to edit one.)</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The code is still listed: /me would be reading the token or a cache.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G23-5">
+      <div class="test-top"><span class="tid">G23-5</span><span class="tname">/me refuses a deactivated user (F98, for /me only)</span><input class="chk" type="checkbox" aria-label="G23-5 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Take a token for a probe user, confirm <code>GET /api/me</code> is 200, then as <code>admin</code> <code>PATCH /api/users/{id}/status?status=INACTIVE</code>. The same token now gets 401 from <code>/api/me</code>, with body code <code>ERROR</code>. Admin-locked (LOCKED with no <code>locked_until</code>), PENDING_ACTIVATION and PENDING_VERIFICATION are refused the same way. A timed lock from failed logins is still answered (F97: anyone can cause one). Restore or delete the probe user.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>200 after deactivation. Other endpoints still accepting that token is the rest of F98, not this check; see G23-11.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G23-6">
+      <div class="test-top"><span class="tid">G23-6</span><span class="tname">The API on its own is shadow everywhere</span><input class="chk" type="checkbox" aria-label="G23-6 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>With no <code>APP_AUTHZ_*</code> variables set (the compose files now set four, see G26-1), the API's default is SHADOW for all 14 modules: <code>./mvnw -q test -Dtest=AuthzPropertiesTest</code> passes, including <code>withNoConfigurationEveryModuleIsShadow</code>. On the compose stack, the <code>AUTHZ_MODES</code> line shows <code>default=SHADOW</code> and <code>cacheTtl=PT30S</code>.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any module shows ENFORCE or OFF, or there is no line.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G23-7">
+      <div class="test-top"><span class="tid">G23-7</span><span class="tname">An auditor's write is logged once and still succeeds</span><input class="chk" type="checkbox" aria-label="G23-7 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>test11</code>, <code>POST /api/decisions</code> with a valid body (board <code>aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa</code>). It returns 201 as before. <code>docker logs boardhub-api 2&gt;&amp;1 | grep AUTHZ_SHADOW_DENY | grep &lt;test11 id&gt;</code> shows exactly one line with <code>module=DECISIONS permission=decisions.create method=POST path=/decisions roles=[AUDITOR] reason=MISSING_PERMISSION serviceAccount=false</code>. Delete the probe decision afterwards.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The write is refused, or there are zero or two lines for it.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G23-8">
+      <div class="test-top"><span class="tid">G23-8</span><span class="tname">A secretary's own work logs nothing</span><input class="chk" type="checkbox" aria-label="G23-8 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>test6</code>, create a decision and a meeting category. No <code>AUTHZ_</code> line names <code>test6</code>'s id. Clean up both.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any line for <code>decisions.create</code> or <code>meetings.create</code>.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G23-9">
+      <div class="test-top"><span class="tid">G23-9</span><span class="tname">Enforcing one module refuses only that module</span><input class="chk" type="checkbox" aria-label="G23-9 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Compose passes only the variables it lists, so add this one with an override file: <code>printf 'services:\n  api:\n    environment:\n      APP_AUTHZ_MODULES_DECISIONS: ENFORCE\n' &gt; /tmp/authz-enforce.yml</code>, then <code>docker compose -f docker-compose.dev.yml -f /tmp/authz-enforce.yml up -d api</code>. The startup line shows <code>DECISIONS=ENFORCE</code>. <code>test11</code>'s <code>POST /api/decisions</code> now returns 403, code <code>PERMISSION_DENIED</code>, message <code>Missing permission: decisions.create</code>, no row is added, and the log has one <code>AUTHZ_DENY</code> line. The same user creating a meeting category still gets 201 and one <code>AUTHZ_SHADOW_DENY module=MEETINGS</code>. <code>test6</code>'s decision still gets 201. Restore with <code>docker compose -f docker-compose.dev.yml up -d api</code> and check the startup line matches G26-1 again.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The decision is created, another module refuses, or the API is left with DECISIONS in ENFORCE.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G23-10">
+      <div class="test-top"><span class="tid">G23-10</span><span class="tname">A misspelled module stops the boot</span><input class="chk" type="checkbox" aria-label="G23-10 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Without touching the running API: <code>docker compose -f docker-compose.dev.yml run --rm --no-deps -e APP_AUTHZ_MODULES_DECISION=ENFORCE api</code> (singular). The one-off container exits during startup with <code>Unknown app.authz.modules key(s) [decision]</code> and the list of valid modules. <code>-e APP_AUTHZ_DEFAULT_MODE=SHADOWW</code> also exits.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The API starts: a typo would have silently left the module in its default.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G23-11">
+      <div class="test-top"><span class="tid">G23-11</span><span class="tname">The Tenant Admin mode reaches the check at once</span><input class="chk" type="checkbox" aria-label="G23-11 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Create a probe user holding only TENANT_ADMIN. Its meeting-category write logs nothing. As <code>admin</code>, <code>PUT /api/roles/tenant-admin-mode</code> <code>{"mode":"ADMIN_ONLY"}</code>. The probe user's next meeting-category write, with no re-login and well within 30 s, still succeeds and logs one <code>AUTHZ_SHADOW_DENY module=MEETINGS permission=meetings.create roles=[TENANT_ADMIN]</code>. Switch back to FULL and delete the probe user and categories.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>No line (the cache was not evicted), or the write is refused.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G23-12">
+      <div class="test-top"><span class="tid">G23-12</span><span class="tname">Assistant writes are marked as the service account</span><input class="chk" type="checkbox" aria-label="G23-12 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The API gets <code>APP_AUTHZ_SERVICE_ACCOUNT_USERNAMES</code> from <code>MAGALES_SERVICE_USERNAME</code> in compose. In dev that is <code>admin</code>, a platform admin, so the assistant's writes are never denied and log nothing: dev cannot show assistant would-denies. To see the marker, create a probe AUDITOR user in acme, then <code>MAGALES_SERVICE_USERNAME=&lt;probe&gt; MAGALES_SERVICE_PASSWORD=&lt;pw&gt; docker compose -f docker-compose.dev.yml up -d api ai-services</code> (shell variables override <code>.env</code>). Ask the assistant to create a task with priority CRITICAL (its <code>create_task</code> tool sends LOW, MEDIUM or HIGH, which the API rejects with 400). The task is created and the log has one <code>AUTHZ_SHADOW_DENY module=TASKS … serviceAccount=true</code> per call. Restore with the same command and no variables, and delete the probe user and task. Until F46 forwards the user's token, a module the assistant writes to cannot be called quiet from these logs.</p></div>
+        <div><p class="lbl fail">Fails if</p><p><code>serviceAccount=false</code> on a service-account write.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G23-13">
+      <div class="test-top"><span class="tid">G23-13</span><span class="tname">A deactivated user's writes are flagged</span><input class="chk" type="checkbox" aria-label="G23-13 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As in G23-5, deactivate a probe secretary while it holds a token. Its next <code>POST /api/decisions</code> still succeeds (F98 is open) but logs <code>reason=USER_NOT_ACTIVE</code>. Delete the probe data.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>No line, or a different reason.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G23-14">
+      <div class="test-top"><span class="tid">G23-14</span><span class="tname">Log volume</span><input class="chk" type="checkbox" aria-label="G23-14 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Note the would-deny volume: <code>docker logs boardhub-api 2&gt;&amp;1 | grep -c AUTHZ_SHADOW_DENY</code> over a normal session. Expect lines only for writes, one per write, never for reads (only <code>/audit-logs</code> reads are gated, and only TENANT_ADMIN and platform admins reach them). Record the count per module before proposing any module for ENFORCE.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A line for a GET other than <code>/audit-logs</code>, or more than one line per request.</p></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ══ G24 ════════════════════════════════════ -->
+  <section>
+    <div class="sec-head"><span class="sec-tag">G24</span><h2>The screens ask the same question, in shadow</h2></div>
+    <p class="sec-note">Authorisation step 4 on the UI. Every caller-side role check goes through one list of gates (<code>permission-gates.ts</code>), and <code>GET /api/me</code> is read once per page load. The screens still decide from roles; where the permission answer would differ, the console says so. One deliberate change from batch 15: since step 2 the Users, New user, Roles and Task settings screens include TENANT_ADMIN (before, SUPER_ADMIN and SYSTEM_ADMIN only). Seeded test users' password is <code>test@123</code> (<code>test8</code> TENANT_ADMIN, <code>test6</code> BOARD_SECRETARY, <code>test11</code> AUDITOR); <code>admin</code>'s is <code>P@ssw0rd</code>. These checks describe gates whose module is in SHADOW. Since step 5 wave 1 the Users, New user, Roles, Settings, Notification settings, Page content and Task settings gates follow USERS, ROLES and SETTINGS in ENFORCE; run G24-1, G24-2 and G24-4 with <code>APP_AUTHZ_MODULES_USERS</code>, <code>_ROLES</code> and <code>_SETTINGS</code> set to SHADOW, and see G26-12 for the enforced behaviour.</p>
+
+    <article class="test" data-id="G24-1">
+      <div class="test-top"><span class="tid">G24-1</span><span class="tname">Menus and pages per role, with the one step-2 change</span><input class="chk" type="checkbox" aria-label="G24-1 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Sign in as SUPER_ADMIN, SYSTEM_ADMIN, TENANT_ADMIN, BOARD_SECRETARY, BOARD_MEMBER and AUDITOR. System settings group: SUPER_ADMIN and SYSTEM_ADMIN see all 7 items; TENANT_ADMIN sees Remunerations, Users, Roles &amp; permissions and Task settings (Users, Roles and Task settings are new for TENANT_ADMIN since step 2; before, it saw Remunerations only); BOARD_SECRETARY Remunerations only; BOARD_MEMBER and AUDITOR no group. My preferences is the same for all. Boards shows "New board" for SUPER_ADMIN, SYSTEM_ADMIN and BOARD_SECRETARY only.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any role other than TENANT_ADMIN gains or loses an item, button or page, or TENANT_ADMIN lacks Users, Roles or Task settings.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G24-2">
+      <div class="test-top"><span class="tid">G24-2</span><span class="tname">Guarded URLs still redirect</span><input class="chk" type="checkbox" aria-label="G24-2 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>BOARD_SECRETARY: <code>/users</code>, <code>/settings</code>, <code>/roles</code>, <code>/tasks/settings</code> go to <code>/dashboard</code>; <code>/remunerations</code> opens. TENANT_ADMIN: <code>/users</code> and <code>/roles</code> open; <code>/settings</code> goes to <code>/dashboard</code>.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A refused role reaches a page, or an allowed role is bounced.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G24-3">
+      <div class="test-top"><span class="tid">G24-3</span><span class="tname">One /me per page load, and a failing /me signs nobody out</span><input class="chk" type="checkbox" aria-label="G24-3 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The network tab shows one <code>GET /api/me</code> per full page load and none on in-app navigation. If <code>/me</code> returns 404 or 5xx: one <code>[permissions] GET /me unavailable</code> warning per load, and the user stays signed in.</p></div>
+        <div><p class="lbl fail">Fails if</p><p><code>/me</code> repeats within one load, fires on navigation, or its failure logs the user out or blanks a screen.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G24-4">
+      <div class="test-top"><span class="tid">G24-4</span><span class="tname">Shadow reports each divergence once</span><input class="chk" type="checkbox" aria-label="G24-4 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As BOARD_SECRETARY (<code>test6</code>): after login the console shows <code>[permissions] shadow divergence</code> for gate <code>users</code> (the role list refuses, <code>users.view</code> allows); on <code>/boards</code>, <code>boardCreate</code> warns and New board is still shown; <code>settings</code>, <code>roles</code>, <code>notificationSettings</code>, <code>taskSettings</code> and <code>boardGovern</code> do not warn. As TENANT_ADMIN (<code>test8</code>): <code>users</code>, <code>userCreate</code>, <code>roles</code> and <code>taskSettings</code> do not warn, because since step 2 their role lists include TENANT_ADMIN and agree with its permissions; <code>settings</code> and <code>boardCreate</code> do warn (their role lists still leave TENANT_ADMIN out). SUPER_ADMIN: none. Each gate warns at most once per load.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>An expected divergence is missing or repeats, or any item appears or disappears because of shadow mode.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G24-5">
+      <div class="test-top"><span class="tid">G24-5</span><span class="tname">Switching user never reuses the previous permissions</span><input class="chk" type="checkbox" aria-label="G24-5 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>SUPER_ADMIN, sign out, then BOARD_SECRETARY in the same tab: a fresh <code>GET /api/me</code>, and every warning carries the secretary's id. Not run live; covered by <code>permission.service.spec.ts</code>.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A warning after the switch carries the first user's id, or no new <code>/me</code> is sent.</p></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ══ G25 ════════════════════════════════════ -->
+  <section>
+    <div class="sec-head"><span class="sec-tag">G25</span><h2>What the hunter and the reviewer broke, and what stops it now</h2></div>
+    <p class="sec-note">Batch 16 fixes after review. Each check is a reproduction that used to succeed. Since step 5 wave 1, AUDIT, ROLES, SETTINGS and USERS ship in ENFORCE and everything else in SHADOW; where a check says ENFORCE for another module, set <code>APP_AUTHZ_MODULES_&lt;MODULE&gt;=ENFORCE</code> on the API and set it back afterwards. Log in with <code>POST /api/auth/login</code> and <code>X-Tenant-Slug: acme</code>. Create probe users as <code>admin</code> rather than using the seeded ones (five wrong passwords lock an account), and delete every probe user, template and conversation afterwards.</p>
+
+    <article class="test" data-id="G25-1">
+      <div class="test-top"><span class="tid">G25-1</span><span class="tname">A demoted platform admin's old token cannot grant the flag back (H1)</span><input class="chk" type="checkbox" aria-label="G25-1 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>admin</code>, create probe <code>h</code> with roles <code>["TENANT_ADMIN"]</code>, then <code>PATCH /api/users/{h}/roles</code> <code>["TENANT_ADMIN","SUPER_ADMIN"]</code>. Log in as <code>h</code> and keep that access token T. As <code>admin</code>, set <code>h</code> back to <code>["TENANT_ADMIN"]</code>. With T: <code>PATCH /api/users/{h}/roles</code> <code>["TENANT_ADMIN","SUPER_ADMIN"]</code> is 403 and <code>SELECT platform_admin FROM users WHERE id = …</code> stays false; <code>GET /api/admin/tenants</code> is 403. Both decide from <code>users.platform_admin</code> of the live caller, not from the token. After the role change, <code>SELECT COUNT(*) FROM user_sessions WHERE user_id = … AND NOT revoked</code> is 0, so T cannot be refreshed either. Same results with <code>APP_AUTHZ_MODULES_USERS=ENFORCE</code>.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Either call with T returns 200, or the flag is true again. <code>admin</code>'s own <code>GET /api/admin/tenants</code> must still be 200.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G25-2">
+      <div class="test-top"><span class="tid">G25-2</span><span class="tname">The last platform admin cannot be removed on any path (H2)</span><input class="chk" type="checkbox" aria-label="G25-2 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>With <code>admin</code> the only platform admin (<code>SELECT COUNT(*) FROM users WHERE platform_admin AND NOT is_deleted AND status = 'ACTIVE'</code> is 1), as <code>admin</code>: <code>PATCH /api/users/{admin}/roles</code> <code>["TENANT_ADMIN","BOARD_MEMBER"]</code> is 400 <code>LAST_SUPER_ADMIN</code>, and the flag stays true. The count is platform-wide: a platform admin in another tenant counts, a deactivated or deleted one does not. The status and delete paths answer with the same code.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>200, or <code>admin</code> loses the flag. Recovering from that needs SQL.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G25-3">
+      <div class="test-top"><span class="tid">G25-3</span><span class="tname">Report templates: writes need reports.export, and only the owner deletes (H3, R9)</span><input class="chk" type="checkbox" aria-label="G25-3 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>With <code>APP_AUTHZ_MODULES_REPORTS=ENFORCE</code>: as <code>admin</code>, <code>POST /api/reports/templates</code> <code>{"reportId":"boards-overview","nameEn":"probe","filtersJson":"{}"}</code> is 200. As a probe BOARD_MEMBER, the same POST and <code>DELETE /api/reports/templates/{id}</code> are 403 <code>Missing permission: reports.export</code>. As a probe AUDITOR (which holds <code>reports.export</code>): deleting <code>admin</code>'s template is 403 (not the creator, no <code>settings.edit</code>); saving and deleting its own is 200, then 204. The owner check also holds in SHADOW.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Anyone but the creator, a <code>settings.edit</code> holder or a platform admin removes a template, or a BOARD_MEMBER saves one under ENFORCE.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G25-4">
+      <div class="test-top"><span class="tid">G25-4</span><span class="tname">Uploading to the knowledge base is a document upload (R1)</span><input class="chk" type="checkbox" aria-label="G25-4 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>With <code>APP_AUTHZ_MODULES_DOCUMENTS=ENFORCE</code>: as a probe BOARD_MEMBER, <code>POST /api/ai/assist/upload</code> with a small text file is 403 <code>Missing permission: documents.upload</code>, and the log shows <code>AUTHZ_DENY module=DOCUMENTS</code>. In SHADOW the same call logs <code>AUTHZ_SHADOW_DENY module=DOCUMENTS permission=documents.upload</code>. Every other <code>/ai/assist</code> write stays exempt, and the assistant still answers a question for <code>admin</code>.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The upload reaches ai-services for a user without <code>documents.upload</code> under ENFORCE, or the assistant's chat is refused.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G25-5">
+      <div class="test-top"><span class="tid">G25-5</span><span class="tname">Only a member or the creator can see or change a conversation (R2)</span><input class="chk" type="checkbox" aria-label="G25-5 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As probe A, <code>POST /api/chat/conversations</code> with probe B as the only other member. As probe C (same tenant, not a member): <code>POST /api/chat/conversations/{id}/members?userId={C}</code> is 403, <code>GET /api/chat/conversations/{id}/messages</code> is 403, <code>GET /api/chat/conversations/{id}</code> is 403, and C has no row in <code>conversation_members</code>. As A, adding C is 200, after which C can read. Adding a user id from another tenant is 404.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>C adds themselves, reads the messages, or removes someone.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G25-6">
+      <div class="test-top"><span class="tid">G25-6</span><span class="tname">Smaller fixes: ROLE_ codes, 405, role audit, the task-settings gate (H9, H10, H7, R3)</span><input class="chk" type="checkbox" aria-label="G25-6 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>admin</code>: <code>POST /api/roles</code> with code <code>ROLE_SUPER_ADMIN</code> is 400 <code>INVALID_CODE</code>. <code>DELETE /api/me</code> is 405 <code>METHOD_NOT_ALLOWED</code> with <code>Allow: GET</code>. Creating a custom role, and then changing its permissions, each writes an <code>audit_logs</code> row with action <code>PERMISSION_CHANGE</code>, entity type <code>Role</code>, and the sets as <code>CODE [a, b]</code> (none before a create). A <code>PATCH /api/task-settings/permissions/{id}</code> by a caller without <code>users.assign_roles</code> logs <code>module=USERS permission=users.assign_roles</code>, not SETTINGS.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A 500 for the wrong verb, a role whose code starts with <code>ROLE_</code>, or a role edit with no audit row.</p></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ══ G26 ════════════════════════════════════ -->
+  <section>
+    <div class="sec-head"><span class="sec-tag">G26</span><h2>Step 5: four modules refuse, and who may do what now</h2></div>
+    <p class="sec-note">Authorisation step 5, wave 1 (batch 17). AUDIT, ROLES, SETTINGS and USERS run in ENFORCE in every boardhub-infra deployment: a missing permission is <code>AUTHZ_DENY</code> in the log and 403 with code <code>PERMISSION_DENIED</code> and message <code>Missing permission: &lt;code&gt;</code>. The other ten modules stay SHADOW. V20 gave BOARD_SECRETARY <code>meetings.delete</code>, <code>documents.delete</code>, <code>boards.edit</code>, <code>committees.create/edit/nominate/approve</code> and <code>reports.export</code>, and BOARD_MEMBER <code>tasks.create</code>. Minutes approval also passes for the active chair of the meeting's board. Sign-delegation create takes the delegator from the caller (F116), and <code>/users/me/signatures</code> writes are open to every signed-in user (F115). Log in with <code>POST /api/auth/login</code> and <code>X-Tenant-Slug: acme</code>; <code>admin</code>/<code>P@ssw0rd</code>, test users <code>test@123</code> (<code>test1</code> chair of the board <code>aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa</code>, <code>test3</code> member of it, <code>test6</code> BOARD_SECRETARY, <code>test8</code> TENANT_ADMIN + SYSTEM_ADMIN, <code>test11</code> AUDITOR). Create probe users as <code>admin</code>, and delete every probe user and record afterwards.</p>
+
+    <article class="test" data-id="G26-1">
+      <div class="test-top"><span class="tid">G26-1</span><span class="tname">The stack boots with wave 1 enforced and nothing else</span><input class="chk" type="checkbox" aria-label="G26-1 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>After <code>docker compose -f docker-compose.dev.yml up -d api</code> with no <code>APP_AUTHZ_MODULES_*</code> in the shell or <code>.env</code>: <code>docker logs boardhub-api 2&gt;&amp;1 | grep AUTHZ_MODES | tail -1</code> shows <code>default=SHADOW</code>, <code>AUDIT=ENFORCE</code>, <code>ROLES=ENFORCE</code>, <code>SETTINGS=ENFORCE</code>, <code>USERS=ENFORCE</code> and the other ten modules SHADOW. <code>grep -c '^  APP_AUTHZ_MODULES_' k8s/configmap.yaml</code> is 4, and <code>kubectl apply --dry-run=client -f k8s/configmap.yaml -f k8s/api.yaml</code> succeeds.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any other module shows ENFORCE or OFF, a wave-1 module shows SHADOW, there is no line, or the k8s files disagree with compose.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G26-2">
+      <div class="test-top"><span class="tid">G26-2</span><span class="tname">/me reports the mode of every module</span><input class="chk" type="checkbox" aria-label="G26-2 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>test3</code>, <code>GET /api/me</code> has <code>authzModes</code> with exactly 14 keys: <code>AUDIT</code>, <code>ROLES</code>, <code>SETTINGS</code> and <code>USERS</code> are <code>"ENFORCE"</code>, the rest <code>"SHADOW"</code>. The same map comes back for <code>admin</code> and <code>test11</code> (it is per server, not per user). <code>test3</code>'s <code>permissions</code> now include <code>tasks.create</code> (13 codes); <code>test6</code>'s are 37.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The map is missing, has fewer or more keys, differs from the boot line in G26-1, or differs between users.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G26-3">
+      <div class="test-top"><span class="tid">G26-3</span><span class="tname">A demoted admin's old token is refused on the gated wave-1 calls (F98, part)</span><input class="chk" type="checkbox" aria-label="G26-3 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>admin</code>, create probe <code>p</code> with roles <code>["TENANT_ADMIN"]</code>. Log in as <code>p</code> and keep its access token T. As <code>admin</code>, <code>PATCH /api/users/{p}/roles</code> <code>["BOARD_MEMBER"]</code>. With T: <code>PATCH /api/users/{p}/roles</code> <code>["TENANT_ADMIN"]</code>, <code>POST /api/roles</code> <code>{}</code>, <code>POST /api/task-settings/groups</code> <code>{}</code> and <code>GET /api/audit-logs</code> each return 403 with <code>"code":"PERMISSION_DENIED"</code> and messages <code>Missing permission: users.assign_roles</code>, <code>roles.create</code>, <code>settings.edit</code>, <code>audit.view</code>. The two <code>{}</code> bodies get 403, not 400, so the refusal came before validation. The log has four <code>AUTHZ_DENY</code> lines with <code>reason=MISSING_PERMISSION</code> for p's id, and <code>p</code> still holds only BOARD_MEMBER. With T, <code>GET /api/roles</code> and <code>GET /api/settings/locale</code> still answer 200: reads are not gated, so F98 stays open. Keep <code>p</code> and T for G26-13.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any of the four is 200 or 400, the code is <code>FORBIDDEN</code>, or <code>p</code> gets TENANT_ADMIN back.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G26-4">
+      <div class="test-top"><span class="tid">G26-4</span><span class="tname">A live tenant admin keeps every admin call, in both modes</span><input class="chk" type="checkbox" aria-label="G26-4 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>admin</code>, create probe <code>q</code> with roles <code>["TENANT_ADMIN"]</code> only and log in as <code>q</code>. <code>GET /api/audit-logs</code> is 200, <code>POST /api/roles</code> <code>{}</code> and <code>POST /api/task-settings/groups</code> <code>{}</code> are 400 (validation, so the gate passed), and creating then deleting a probe user both succeed (2xx). As <code>admin</code>, <code>PUT /api/roles/tenant-admin-mode</code> <code>{"mode":"ADMIN_ONLY"}</code>; repeat q's calls with the same token: same answers. Switch back to FULL. <code>docker logs boardhub-api 2&gt;&amp;1 | grep -E 'AUTHZ_(DENY|SHADOW_DENY)' | grep -E 'module=(AUDIT|ROLES|SETTINGS|USERS) ' | grep &lt;q id&gt;</code> is empty.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any 403 for <code>q</code> in either mode, or any wave-1 line naming <code>q</code>: ENFORCE would lock out a real tenant admin.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G26-5">
+      <div class="test-top"><span class="tid">G26-5</span><span class="tname">Non-admins still meet the URL rule first</span><input class="chk" type="checkbox" aria-label="G26-5 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>test11</code> (AUDITOR, holds <code>audit.view</code>): <code>GET /api/audit-logs</code> is 403 with Spring's error body (no <code>code</code> field). As <code>test6</code>: <code>PUT /api/settings/locale</code> <code>{}</code> and <code>POST /api/users</code> <code>{}</code> are 403 the same way. No <code>AUTHZ_</code> line names either user for these calls.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>200 for either user (the gate replaced the URL rule), <code>PERMISSION_DENIED</code> in the body, or an <code>AUTHZ_</code> line (the request reached the interceptor).</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G26-6">
+      <div class="test-top"><span class="tid">G26-6</span><span class="tname">Members manage their own delegations and signatures (F116, F115)</span><input class="chk" type="checkbox" aria-label="G26-6 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>test3</code>: <code>POST /api/sign-delegations</code> <code>{"delegateId":"&lt;test4 id&gt;","startDate":"&lt;today&gt;","endDate":"&lt;today+7&gt;"}</code> is 201 with <code>test3</code> as the delegator; the same with <code>"delegatorId":"&lt;test3 id&gt;"</code> is 201 too. <code>PATCH /api/sign-delegations/{first}/revoke</code> is 200 and <code>DELETE /api/sign-delegations/{second}</code> is 204. <code>POST /api/users/me/signatures</code> <code>{"signatureType":"ELECTRONIC","signatureData":"data:image/png;base64,AAAA"}</code> is 201; its <code>PATCH …/default</code> is 200 and its <code>DELETE</code> is 204. Repeat the delegation steps from <code>/my-delegations</code> in the UI as <code>test6</code>. No <code>AUTHZ_</code> line names <code>test3</code> or <code>test6</code> for these calls.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any 403, a delegation whose delegator is not the caller, or an <code>AUTHZ_</code> line for the member's own records.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G26-7">
+      <div class="test-top"><span class="tid">G26-7</span><span class="tname">A member cannot delegate or revoke for someone else</span><input class="chk" type="checkbox" aria-label="G26-7 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>test3</code>, <code>POST /api/sign-delegations</code> with <code>"delegatorId":"&lt;test5 id&gt;"</code> is 403 code <code>FORBIDDEN</code> (a service refusal in every mode) and adds no row. As <code>test5</code>, create a delegation of their own; as <code>test3</code>, its <code>PATCH …/revoke</code> and <code>DELETE</code> are 403 code <code>PERMISSION_DENIED</code>, <code>Missing permission: users.edit</code>, each with one <code>AUTHZ_DENY module=USERS … recordRule=signDelegationDelegator</code> line, and the delegation stays ACTIVE. As <code>admin</code>, delegating for <code>test5</code> is 201 with <code>test5</code> as the delegator.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The forged delegation is created, or <code>test3</code> revokes or deletes <code>test5</code>'s.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G26-8">
+      <div class="test-top"><span class="tid">G26-8</span><span class="tname">The chair approves minutes; a non-chair member only logs</span><input class="chk" type="checkbox" aria-label="G26-8 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>test6</code>, take two minutes of meetings of board <code>aaaaaaaa-…</code> to UNDER_REVIEW with no open comments. As <code>test1</code> (an ACTIVE CHAIRMAN of that board, BOARD_MEMBER role only), <code>PATCH /api/minutes/{a}/approve?approvedBy=someone-else</code> is 200, status APPROVED, <code>approvedBy</code> is <code>test1</code>'s user id (the parameter is ignored), and no <code>AUTHZ_</code> line names <code>test1</code>. As <code>test3</code> (MEMBER of the same board), approving <code>{b}</code> is also 200, because MINUTES is still SHADOW, but logs exactly one <code>AUTHZ_SHADOW_DENY module=MINUTES permission=minutes.approve … reason=MISSING_PERMISSION … recordRule=minutesChair</code>.</p></div>
+        <div><p class="lbl fail">Fails if</p><p><code>test1</code> gets a line or a 403, <code>approvedBy</code> is the parameter's value, or <code>test3</code>'s approval logs nothing or is refused.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G26-9">
+      <div class="test-top"><span class="tid">G26-9</span><span class="tname">The secretary's new codes log nothing (V20)</span><input class="chk" type="checkbox" aria-label="G26-9 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>test6</code>: create a probe DRAFT meeting and <code>DELETE /api/meetings/{id}</code> (204); create, edit (<code>PUT /api/board-assessments/{id}</code>), submit and delete a board assessment; create an external committee; save and delete a report template. Each succeeds, and <code>docker logs boardhub-api 2&gt;&amp;1 | grep AUTHZ_ | grep &lt;test6 id&gt;</code> shows no line for <code>meetings.delete</code>, <code>boards.edit</code>, <code>committees.create</code> or <code>reports.export</code>. Limit (F125): <code>PATCH /api/boards/{id}</code>, <code>PATCH /api/boards/{id}/status</code> and <code>PATCH /api/committees/{id}/enable</code> or <code>/disable</code> are still 403 for <code>test6</code> with Spring's error body (no <code>code</code>), because the admin URL rules run first; that is expected until the product decides whether to relax them.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any of those writes logs a line or is refused: V20 did not reach this database (compare <code>GET /api/me</code> with G26-2).</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G26-10">
+      <div class="test-top"><span class="tid">G26-10</span><span class="tname">A member creates a task without a line</span><input class="chk" type="checkbox" aria-label="G26-10 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>test3</code>, <code>POST /api/tasks</code> with <code>titleAr</code>, <code>assigneeId</code> = <code>test4</code>'s id, <code>priority</code> <code>NORMAL</code> and a <code>dueDate</code> is 201, and no <code>AUTHZ_</code> line for <code>tasks.create</code> names <code>test3</code>. Delete the probe task as <code>test6</code>.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A <code>module=TASKS permission=tasks.create</code> line for <code>test3</code>, or a refusal.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G26-11">
+      <div class="test-top"><span class="tid">G26-11</span><span class="tname">The UI shows one localised notice for a permission refusal</span><input class="chk" type="checkbox" aria-label="G26-11 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Sign in to the UI as a probe TENANT_ADMIN and open Roles. In another session, as <code>admin</code>, set the probe to <code>["BOARD_MEMBER"]</code>. Without reloading, save a new custom role in the probe's tab: the request is 403 <code>PERMISSION_DENIED</code>, and one notice appears with a shield icon, title <b>Not permitted</b> and <i>You don't have permission to do this. Ask your administrator if you need it.</i> It never names the permission, disappears after about 6 s, and a second refusal does not stack a second notice. Switch to Arabic and repeat: <span class="ar-inline">غير مسموح</span> and <span class="ar-inline">ليست لديك صلاحية لتنفيذ هذا الإجراء. تواصل مع مسؤول النظام إن كنت تحتاجها.</span>, laid out right to left. A business 403 (G26-7's forged delegation, code <code>FORBIDDEN</code>) does not raise this notice.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>No notice, raw <code>Missing permission: roles.create</code> shown to the user, English in Arabic mode, stacked notices, or the notice on a <code>FORBIDDEN</code> or URL-rule 403.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G26-12">
+      <div class="test-top"><span class="tid">G26-12</span><span class="tname">The admin screens follow the enforced modules</span><input class="chk" type="checkbox" aria-label="G26-12 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>With wave 1 on, the Users, New user, Roles, Settings and Task settings gates answer by permission and, while the URL rules are role-based, also need TENANT_ADMIN or SUPER_ADMIN. A probe holding only TENANT_ADMIN now sees Settings and can open <code>/settings</code> (in G24-2 it was sent to <code>/dashboard</code>), and still sees Users, Roles and Task settings. A probe holding only SYSTEM_ADMIN no longer sees Users, Roles, Settings or Task settings, and <code>/users</code> sends it to <code>/dashboard</code>, because every save there would hit the admin URL rule. <code>test6</code> and <code>test11</code> see none of these, as before. Opening <code>/users</code> directly after a full reload waits for <code>/me</code> (at most 5 s) instead of judging from roles.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A screen is shown whose saves the URL rule refuses, TENANT_ADMIN lacks Settings, or the guard redirects before <code>/me</code> answers.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G26-13">
+      <div class="test-top"><span class="tid">G26-13</span><span class="tname">Rollback is an env flip, no rebuild</span><input class="chk" type="checkbox" aria-label="G26-13 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>APP_AUTHZ_MODULES_SETTINGS=SHADOW docker compose -f docker-compose.dev.yml up -d api</code> recreates the API without a build. The boot line shows <code>SETTINGS=SHADOW</code> while AUDIT, ROLES and USERS stay ENFORCE, and <code>GET /api/me</code> reports the same. With G26-3's token T (log in as <code>p</code> again if it expired), <code>POST /api/task-settings/groups</code> <code>{}</code> is now 400 and logs <code>AUTHZ_SHADOW_DENY module=SETTINGS</code>. Restore with <code>docker compose -f docker-compose.dev.yml up -d api</code> and check the boot line matches G26-1. Delete <code>p</code>. For k8s: set the value to <code>"SHADOW"</code> in <code>configmap.yaml</code>, <code>kubectl apply -f k8s/configmap.yaml</code>, <code>kubectl -n boardhub rollout restart deployment/api</code>, <code>kubectl -n boardhub rollout status deployment/api</code>, then <code>kubectl -n boardhub logs -l app.kubernetes.io/name=api --prefix --tail=-1 | grep AUTHZ_MODES</code> shows one matching line per pod.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The flip needs a rebuild, changes another module, or the API is left with SETTINGS=SHADOW.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G26-14">
+      <div class="test-top"><span class="tid">G26-14</span><span class="tname">The live soak runs and reports every module</span><input class="chk" type="checkbox" aria-label="G26-14 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>From boardhub-infra, with <code>../boardhub</code> on the batch-17 branch: <code>python3 scripts/authz-soak.py --list</code> prints 174 gated handlers, and <code>--bodyless</code> prints the handlers the sweep sends with only random ids (review them before the first run) and skips <code>AiSettingsController#test</code>. Then <code>python3 scripts/authz-soak.py</code>: every user's <code>/me</code> matches the role catalog (no <code>DRIFT</code>), there is no <code>SIDE_EFFECT</code>, <code>MISMATCH</code>, <code>AUTHZ_SHADOW_ERROR</code> or <code>5XX</code> line anywhere (uploads with no file part now answer 400 <code>MISSING_PART</code> or <code>BAD_MULTIPART</code>; before the batch-17 fixes <code>POST /settings/branding/logo</code> and five other upload routes answered 500), and the table has a row per module. AUDIT, ROLES, SETTINGS and USERS are QUIET; DECISIONS and TASKS are BLOCKED (PER_RECORD). The run ends with <code>RESULT: PASS</code> and exit 0. Paste the table into the batch notes.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The script cannot run, a wave-1 module is BLOCKED, any 2xx write, any 5xx, or an <code>UNCLASSIFIED</code> deny nobody can explain.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G26-15">
+      <div class="test-top"><span class="tid">G26-15</span><span class="tname">The backend proofs pass</span><input class="chk" type="checkbox" aria-label="G26-15 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>In boardhub: <code>./mvnw -q test -Dtest='PermissionWaveOneEnforceTest,PermissionDivergenceMatrixTest,AuthzPropertiesTest,PermissionCoverageTest'</code> passes, and the CI run of the branch shows <code>RoleModelMigrationIT</code> green and the divergence report on the job summary. <code>AuthzPropertiesTest.withNoConfigurationEveryModuleIsShadow</code> proves the API's own default is still SHADOW for all 14 modules; only the deployment files enforce.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any of them fails, or the divergence matrix finds a difference that is not in <code>divergence-baseline.tsv</code>.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G26-16">
+      <div class="test-top"><span class="tid">G26-16</span><span class="tname">A tenant admin demoted to SYSTEM_ADMIN cannot re-grant TENANT_ADMIN (hunt D1)</span><input class="chk" type="checkbox" aria-label="G26-16 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Log in as <code>test8</code> and keep its access token T. As <code>admin</code>, <code>PATCH /api/users/{test8}/roles</code> <code>["SYSTEM_ADMIN"]</code>. With T, <code>PATCH /api/users/{test8}/roles</code> <code>["SYSTEM_ADMIN","TENANT_ADMIN"]</code> is 403 code <code>FORBIDDEN</code>, <code>Only a Tenant Admin can grant the Tenant Admin role</code>: T still passes the URL rule and the gate (SYSTEM_ADMIN holds <code>users.assign_roles</code>), and <code>RoleGrantGuard.checkRoleGrants</code> decides from the database. <code>SELECT r.code FROM user_role_assignments a JOIN roles r ON r.id=a.role_id WHERE a.user_id=&lt;test8 id&gt;</code> returns only SYSTEM_ADMIN. The same holds on <code>PATCH /api/users/{id}</code> with roles and on <code>PATCH /api/task-settings/permissions/{id}</code>. Keeping a role the user already has is not a grant: with T, <code>["SYSTEM_ADMIN"]</code> is 200. Restore as <code>admin</code>: <code>["SYSTEM_ADMIN","TENANT_ADMIN"]</code>.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>200 on the re-grant, or <code>test8</code> holds TENANT_ADMIN again before <code>admin</code> restores it.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G26-17">
+      <div class="test-top"><span class="tid">G26-17</span><span class="tname">Another member's delegation stays closed with USERS rolled back to SHADOW (review M1)</span><input class="chk" type="checkbox" aria-label="G26-17 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>APP_AUTHZ_MODULES_USERS=SHADOW docker compose -f docker-compose.dev.yml up -d api</code>; the boot line shows <code>USERS=SHADOW</code>. As <code>test5</code>, create a delegation of their own. As <code>test3</code>, its <code>PATCH /api/sign-delegations/{id}/revoke</code> and <code>DELETE /api/sign-delegations/{id}</code> are 403 code <code>FORBIDDEN</code> (the service check, in every mode), each with one <code>AUTHZ_SHADOW_DENY module=USERS</code> line, and the row stays ACTIVE and not deleted. <code>test5</code> revoking their own is 200. Restore with <code>docker compose -f docker-compose.dev.yml up -d api</code> and check the boot line matches G26-1.</p></div>
+        <div><p class="lbl fail">Fails if</p><p><code>test3</code> revokes or deletes <code>test5</code>'s delegation: a SHADOW rollback would reopen it.</p></div>
+      </div>
+    </article>
+  </section>
+
   <footer>
-    <p>Sections <b>R</b>, <b>P</b> and <b>V</b> were added 29 August 2026; <b>D</b> and <b>X</b> on 30 August when reminder delivery closed the R9 gap; <b>K</b>, <b>W</b> and <b>Z</b> later the same day for the reminder card, the assistant's workspace and timezone handling; <b>L</b>, <b>Q</b>, <b>T</b> and <b>O</b> on 1 September for cross-lingual retrieval, precedent detection, the mid-run interrupt and the Lucide icon migration; <b>Y</b>, <b>H</b> and <b>J</b> on 4 September for the co-edited draft, reminder provenance and the date/page corrections; <b>G8</b>, <b>G9</b> and <b>G10</b> on 4 September for the collected rating, the insert menu and one clock across the platform; <b>G2</b>, <b>G3</b> and <b>G4</b> the same day for inline linking, agent navigation and activity disclosure; <b>G5</b> and <b>G6</b> for record-specific next actions and the activity phase every tool must have; and <b>G7</b> for the legibility round — visible links, a chip that moves, and answer affordances. V4 still records a deliberate gap, so read it before filing a bug. Baseline for sections A–I captured 28 August 2026 from the <code>boardhub</code> stack. The scheduled decision-escalation job adds a follow-up agenda item when a decision passes 7 days overdue, so the <span class="num">15</span> may drift upward on its own — re-read the count from the Agenda Items page before treating a mismatch as a bug.</p>
+    <p>Sections <b>R</b>, <b>P</b> and <b>V</b> were added 29 August 2026; <b>D</b> and <b>X</b> on 30 August when reminder delivery closed the R9 gap; <b>K</b>, <b>W</b> and <b>Z</b> later the same day for the reminder card, the assistant's workspace and timezone handling; <b>L</b>, <b>Q</b>, <b>T</b> and <b>O</b> on 1 September for cross-lingual retrieval, precedent detection, the mid-run interrupt and the Lucide icon migration; <b>Y</b>, <b>H</b> and <b>J</b> on 4 September for the co-edited draft, reminder provenance and the date/page corrections; <b>G8</b> to <b>G11</b> on 4 September for the collected rating, the insert menu and one clock across the platform; <b>G12</b> on 5 September for standing, delegation and the Library upload, <b>G13</b> the same day for recovering from a service token the backend has stopped accepting, and <b>G14</b> on 6 September for the recording that nginx cut at sixty seconds and the transcript that was one phrase repeated; <b>G15</b> on 9 September for the substitute nomination whose screens shipped to <code>develop</code> before the endpoint behind them existed, and the enum value Postgres refused; <b>G16</b> on 12 September for fifteen migrations that had never once executed, the constraint that was holding them back, and a seed that only knew about one tenant; <b>G17</b> on 13 September for suspension that finally suspends and seats that are finally a limit; <b>G2</b>, <b>G3</b> and <b>G4</b> the same day for inline linking, agent navigation and activity disclosure; <b>G5</b> and <b>G6</b> for record-specific next actions and the activity phase every tool must have; and <b>G7</b> for the legibility round — visible links, a chip that moves, and answer affordances. <b>G21</b> was added on 2 November 2026 for the security batch that closes the holes before first exposure. <b>G22</b> was added on 8 December 2026 for one role model: role rows, custom roles, SUPER_ADMIN as a platform flag, and the Tenant Admin mode. <b>G23</b> was added the same day for <code>GET /api/me</code> and permission checks in shadow mode. <b>G24</b> was added the same day for the screens' gates in shadow, <b>G25</b> for the fixes to what the batch-16 hunter and reviewer found, and <b>G22-0</b> as the check to run before the V19 upgrade. <b>G26</b> was added the same day for step 5 wave 1 (batch 17): AUDIT, ROLES, SETTINGS and USERS in ENFORCE, V20's secretary and member codes, the chair approving minutes, self-service delegations and signatures, the localised refusal notice, rollback, the live soak script, and the fixes after its hunt and review (G26-16, G26-17); G23-2, G23-4, G23-6, G23-9 and the G23, G24 and G25 notes were updated to match. V4 still records a deliberate gap, so read it before filing a bug. Baseline for sections A–I captured 28 August 2026 from the <code>boardhub</code> stack. The scheduled decision-escalation job adds a follow-up agenda item when a decision passes 7 days overdue, so the <span class="num">15</span> may drift upward on its own — re-read the count from the Agenda Items page before treating a mismatch as a bug.</p>
   </footer>
 
 </div>
