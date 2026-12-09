@@ -134,8 +134,18 @@ services:
       APP_AUTHZ_MODULES_SETTINGS: "${APP_AUTHZ_MODULES_SETTINGS:-ENFORCE}"
       APP_AUTHZ_MODULES_TASKS: "${APP_AUTHZ_MODULES_TASKS:-ENFORCE}"
       APP_AUTHZ_MODULES_USERS: "${APP_AUTHZ_MODULES_USERS:-ENFORCE}"
+      # Every other module, SHADOW by default, listed so a shell or .env override reaches the container
+      # (batch 19), e.g. APP_AUTHZ_MODULES_MEETINGS=ENFORCE docker compose -f docker-compose.full.yml up -d api
+      APP_AUTHZ_MODULES_MEETINGS: "${APP_AUTHZ_MODULES_MEETINGS:-SHADOW}"
+      APP_AUTHZ_MODULES_AGENDA: "${APP_AUTHZ_MODULES_AGENDA:-SHADOW}"
+      APP_AUTHZ_MODULES_MINUTES: "${APP_AUTHZ_MODULES_MINUTES:-SHADOW}"
+      APP_AUTHZ_MODULES_DOCUMENTS: "${APP_AUTHZ_MODULES_DOCUMENTS:-SHADOW}"
+      APP_AUTHZ_MODULES_VOTING: "${APP_AUTHZ_MODULES_VOTING:-SHADOW}"
+      APP_AUTHZ_MODULES_COMMITTEES: "${APP_AUTHZ_MODULES_COMMITTEES:-SHADOW}"
+      APP_AUTHZ_MODULES_BOARDS: "${APP_AUTHZ_MODULES_BOARDS:-SHADOW}"
+      APP_AUTHZ_MODULES_REPORTS: "${APP_AUTHZ_MODULES_REPORTS:-SHADOW}"
       # Marks would-be denials by the ai-services login as serviceAccount=true (F46).
-      APP_AUTHZ_SERVICE_ACCOUNT_USERNAMES: "${MAGALES_SERVICE_USERNAME:-}"
+      APP_AUTHZ_SERVICE_ACCOUNT_USERNAMES: "${MAGALES_SERVICE_USERNAME:-ai-service}"
       # ── Bootstrap SUPER_ADMIN (Day 2 close-out) ──
       # If the tenants table is empty AND both of these are non-empty, the API
       # creates an internal "_platform" tenant + a SUPER_ADMIN user on first
@@ -154,6 +164,9 @@ services:
       # Backend proxies the provider test-connection to ai-services, and shares this
       # Shared with ai-services, which refuses unsigned requests. Dev value only.
       AI_SERVICES_BASE_URL: "http://ai-services:8081"
+      # F46: lifetime of the delegated token the API mints per assistant request (capped at the
+      # user's own token). A run that outlives it tells the user the session expired.
+      APP_AI_DELEGATED_TOKEN_TTL: "${APP_AI_DELEGATED_TOKEN_TTL:-10m}"
       AI_SERVICE_HMAC_SECRET: "${AI_SERVICE_HMAC_SECRET:-dev-ai-hmac-secret-change-me-32-chars-min}"
     ports:
       - "127.0.0.1:8080:8080"
@@ -196,22 +209,23 @@ services:
         condition: service_healthy
     environment:
       MAGALES_INTERNAL_BASE_URL: "http://api:8080/api"
-      # Service account ai-services uses to read and write domain data.
+      # Service account ai-services uses for the jobs with no user: the insights refresh loop and
+      # RAG ingest. Since F46 (batch 19) everything a person asks the assistant runs with that
+      # person's delegated token (X-User-Token), never this login, and never falls back to it.
       #
-      # No default, deliberately — every other secret in this file is `${VAR:-}` and these two
-      # were the exception. They fell back to the seeded SUPER_ADMIN with a password published in
-      # the repo, which meant the ai-services fix that removed the same default from config.py
-      # (50315db) changed nothing in practice: compose was still supplying it, so the finding read
-      # as closed while the credential was unchanged everywhere it actually ran.
+      # The username defaults to `ai-service`, a no-role, non-admin user the dev seed
+      # (data-postgres.sql, loaded by this file) creates in acme and globex. The password has NO
+      # default here (batch 19 hunt): a published one is a published credential for whatever
+      # stack runs this file. Set MAGALES_SERVICE_PASSWORD in .env (.env.example has the dev-seed
+      # value); compose refuses to start without it, like JWT_SECRET. Anywhere but the dev seed,
+      # create a dedicated no-role user and set both. Never point this at `admin`, the platform
+      # admin humans use. The service account is refused every write it lacks a permission for,
+      # in every module mode, and cannot mint an assistant token.
       #
-      # Unset, the worker logs one explicit error and its calls read as unauthenticated — which
-      # looks like empty data rather than a misconfiguration, so check these first if AI Assist
-      # starts answering "there are no meetings". Set them in .env (gitignored); see .env.example.
-      #
-      # The account is SUPER_ADMIN today, which is more than the worker needs. Narrowing it to a
-      # least-privilege role is roadmap backlog item 24, not something to fake here.
-      MAGALES_SERVICE_USERNAME: "${MAGALES_SERVICE_USERNAME:-}"
-      MAGALES_SERVICE_PASSWORD: "${MAGALES_SERVICE_PASSWORD:-}"
+      # Wrong or unset, the worker's calls read as unauthenticated, which looks like empty insights
+      # rather than a misconfiguration: check these first if insights come back empty.
+      MAGALES_SERVICE_USERNAME: "${MAGALES_SERVICE_USERNAME:-ai-service}"
+      MAGALES_SERVICE_PASSWORD: "${MAGALES_SERVICE_PASSWORD:?set MAGALES_SERVICE_PASSWORD in .env, see .env.example}"
       # Must match the api service's AI_SERVICE_HMAC_SECRET (ADR-0004).
       AI_SERVICE_HMAC_SECRET: "${AI_SERVICE_HMAC_SECRET:-dev-ai-hmac-secret-change-me-32-chars-min}"
       DEFAULT_PROVIDER: "openrouter"

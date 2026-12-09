@@ -40,9 +40,12 @@ Exit code: 0 when nothing FAILs (BLOCKED modules alone do not fail the run; they
 setup error (stack down, login refused, source not found).
 
 It never changes the tenant admin mode and runs no happy-path flows: the only requests it sends are
-logins, GET /me and the sweep. Assistant writes run as the service account (admin, a platform admin,
-in dev), so MEETINGS, AGENDA, MINUTES, DECISIONS, TASKS and DOCUMENTS cannot be called quiet for
-assistant traffic until F46 is fixed, whatever this report says.
+logins, GET /me and the sweep. Since F46 (batch 19) the assistant calls the API as the person who
+asked (a delegated token), so its writes meet the gate as that person and their AUTHZ_ lines end
+via=assistant; the sweep's own requests are direct (via=-). The verdict therefore covers assistant
+traffic too. AUTHZ_ lines from other traffic in the window are counted per module: a module with
+via=assistant lines, or with service-account lines (serviceAccount=true, refused in every mode since
+batch 19), gets a note after its verdict so it can be read before calling the module quiet.
 """
 
 import argparse
@@ -73,7 +76,6 @@ SEED_ROLES = {
 FIRST_ROLE_PERSONAS = {"BOARD_MEMBER", "BOARD_SECRETARY", "AUDITOR", "GUEST", "SYSTEM_ADMIN"}
 MODULES = ["MEETINGS", "AGENDA", "MINUTES", "DECISIONS", "TASKS", "DOCUMENTS", "VOTING", "COMMITTEES",
            "BOARDS", "USERS", "ROLES", "SETTINGS", "REPORTS", "AUDIT"]
-F46_MODULES = {"MEETINGS", "AGENDA", "MINUTES", "DECISIONS", "TASKS", "DOCUMENTS"}
 # Known no-ops: they run with any input, write nothing, and may answer 2xx or 5xx.
 KNOWN_NOOPS = {"AiSettingsController#test"}
 MALFORMED_JSON = b'{"__soak":'
@@ -527,6 +529,21 @@ def main():
     return report_and_exit(failures, warnings, (stats, modes, other, len(requests)), args)
 
 
+def assistant_note(module, other):
+    """The note after a module's verdict: AUTHZ_ lines from traffic outside the sweep that came through
+    the assistant (via=assistant) or from a service account (serviceAccount=true). Since F46 the
+    assistant acts as the person, so its lines are ordinary would-be refusals of that person; they are
+    shown so a module is not called quiet while the assistant is being refused in it. Empty when none."""
+    via = sum(1 for ln in other if ln.get("module") == module and ln.get("via") == "assistant")
+    svc = sum(1 for ln in other if ln.get("module") == module and ln.get("serviceAccount") == "true")
+    parts = []
+    if via:
+        parts.append("%d via=assistant line%s" % (via, "" if via == 1 else "s"))
+    if svc:
+        parts.append("%d service-account line%s" % (svc, "" if svc == 1 else "s"))
+    return "  [%s in the window]" % ", ".join(parts) if parts else ""
+
+
 def report_and_exit(failures, warnings, sweep, args):
     report = {"failures": failures, "warnings": warnings}
     if sweep:
@@ -547,8 +564,7 @@ def report_and_exit(failures, warnings, sweep, args):
                 if st[k]:
                     why.append(label)
             verdict = "BLOCKED (%s)" % ",".join(why) if why else "QUIET"
-            if m in F46_MODULES:
-                verdict += "  [assistant path unchecked until F46]"
+            verdict += assistant_note(m, other)
             verdicts[m] = verdict
             print("%-10s %-7s %5d %5d %5d %5d %5d %5d %5d %5d %5d %5d %5d  %s" % (
                 m, modes.get(m, "?"), st["requests"], st["url_deny"], st["gate_deny"], st["intended"],
@@ -559,9 +575,9 @@ def report_and_exit(failures, warnings, sweep, args):
               "info = denies of multi-role users, mism = mismatches, side = 2xx writes")
         print("requests: %d   AUTHZ_ lines from other traffic in the window: %d" % (total, len(other)))
         for ln in other[:20]:
-            print("  other: %s module=%s %s %s userId=%s serviceAccount=%s" % (
+            print("  other: %s module=%s %s %s userId=%s serviceAccount=%s via=%s" % (
                 ln["kind"], ln.get("module"), ln.get("method"), ln.get("path"), ln.get("userId"),
-                ln.get("serviceAccount")))
+                ln.get("serviceAccount"), ln.get("via", "-")))
         report.update({"stats": stats, "modes": modes, "verdicts": verdicts, "requests": total})
     if warnings:
         print("\nwarnings (%d):" % len(warnings))
