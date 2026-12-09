@@ -3839,7 +3839,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
     <article class="test" data-id="G28-11">
       <div class="test-top"><span class="tid">G28-11</span><span class="tname">ai-services refuses an agent call with no person behind it</span><input class="chk" type="checkbox" aria-label="G28-11 passed"></div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p>From boardhub-infra: <code>scripts/ai-curl.sh POST /v1/agent -H 'Content-Type: application/json' -d '{"query":"list meetings"}'</code> answers 401 <code>{"status":"user_token_required","message":"Your session has expired. Please sign in again, then repeat the request."}</code>. The same to <code>/v1/agent/stream</code> answers a <code>RUN_ERROR</code> frame with code <code>user_token_required</code>, then <code>done</code>. Neither call adds a service-account login or an API call to the ai-services log.</p></div>
+        <div><p class="lbl pass">Expect</p><p>From boardhub-infra: <code>scripts/ai-curl.sh POST /v1/agent -H 'Content-Type: application/json' -d '{"query":"list meetings"}'</code> answers 401 <code>{"status":"user_token_required","message":"Your session has expired. Please sign in again, then repeat the request."}</code>. The same to <code>/v1/agent/stream</code> answers HTTP 401 with a <code>RUN_ERROR</code> frame with code <code>user_token_required</code>, then <code>done</code>. Neither call adds a service-account login or an API call to the ai-services log.</p></div>
         <div><p class="lbl fail">Fails if</p><p>It answers 200 with data: it fell back to the service account.</p></div>
       </div>
     </article>
