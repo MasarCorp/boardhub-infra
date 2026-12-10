@@ -177,6 +177,12 @@ services:
       AI_SERVICE_HMAC_SECRET: "${AI_SERVICE_HMAC_SECRET:-dev-ai-hmac-secret-change-me-32-chars-min}"
       # Simulated Nafath issues real tokens from a national ID alone (F65). Local testing only.
       NAFATH_SIMULATION_ENABLED: "${NAFATH_SIMULATION_ENABLED:-false}"
+      # ── External integrations (batch 20, merged from missing_features) ──
+      # Real Nafath, LDAP/AD, Teams/Zoom, the finance ERP and the correspondence system stay off
+      # until their boardhub.integrations.* credentials are set; nothing calls out without them.
+      # SMS: no gateway URL here, so the mock sender logs "[SMS MOCK]" and reports delivery so
+      # invitation flows can be demonstrated. Set BOARDHUB_INTEGRATIONS_SMS_URL for a real gateway.
+      BOARDHUB_INTEGRATIONS_SMS_MOCK: "${BOARDHUB_INTEGRATIONS_SMS_MOCK:-true}"
       # ── Mail (MailHog in dev) ──
       MAIL_HOST: mailhog
       MAIL_PORT: "1025"

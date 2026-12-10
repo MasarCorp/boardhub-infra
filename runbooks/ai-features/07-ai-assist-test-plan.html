@@ -3996,8 +3996,110 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
     </article>
   </section>
 
+  <!-- ══ G30 ════════════════════════════════════ -->
+  <section>
+    <div class="sec-head"><span class="sec-tag">G30</span><h2>Batch 20: missing_features merged, screenshot defects fixed</h2></div>
+    <p class="sec-note">The API from <code>origin/missing_features</code> merged into develop (F74, F75): surveys, MFA, real Nafath, LDAP/AD, SMS gateway, Teams/Zoom, reminders, committee lifecycle, nominations, governance documents, appointments, remuneration. Its migrations run as V21–V26 plus V27. Every new write endpoint is gated or exempt with a reason. External integrations stay off without credentials; SMS uses the dev mock. Also the four defects before tender screenshots: task exports (F78), board pack file (F76), invitations (F80), settings audit mock rows. Same users and SQL helper as G29.</p>
+
+    <article class="test" data-id="G30-1">
+      <div class="test-top"><span class="tid">G30-1</span><span class="tname">The stack boots with the renumbered migrations</span><input class="chk" type="checkbox" aria-label="G30-1 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>After <code>docker compose -f docker-compose.dev.yml up -d --build api ui</code>, <code>docker logs boardhub-api 2&gt;&amp;1 | grep -E "Migrating|AUTHZ_MODES"</code> shows V21 (mfa) to V27 (audit action values) applied in order on an existing volume, or reports the schema up to date on a later boot, and one <code>AUTHZ_MODES</code> line. SQL <code>SELECT version, success FROM flyway_schema_history WHERE version::int &gt;= 21 ORDER BY installed_rank</code> lists 21 to 27, all true.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any migration fails, runs out of order, or the API is not healthy.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-2">
+      <div class="test-top"><span class="tid">G30-2</span><span class="tname">Surveys: create, publish, respond, results</span><input class="chk" type="checkbox" aria-label="G30-2 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>admin</code>, open Surveys, create a committee evaluation for board <code>aaaaaaaa-…</code> with a Yes/No and a 1–5 rating question, and publish it. As <code>test3</code> (a member of that board) the survey shows as pending; answer it. As admin, Results shows one response. As <code>test11</code> or any user outside the board, <code>POST /api/surveys/{id}/responses</code> is 403 (audience check). Cleanup: close and delete the survey.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The survey cannot be published, test3 does not see it, a non-member can answer, or results are empty.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-3">
+      <div class="test-top"><span class="tid">G30-3</span><span class="tname">MFA: enroll, activate, sign in with a code, lockout</span><input class="chk" type="checkbox" aria-label="G30-3 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>test3</code>, open Security and enroll TOTP with an authenticator app; activate with a code. Sign out and in: the password step asks for the code, and the right code signs in. Then enter five wrong codes (each attempt from a fresh password step): the account is locked for 15 minutes and the right password is refused with <code>AUTH_ACCOUNT_LOCKED</code>. Cleanup: as admin unlock test3 (SQL <code>UPDATE users SET status='ACTIVE', locked_until=NULL, failed_login_attempts=0 WHERE username='test3'</code>), sign in, and disable MFA with a code.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A password alone signs in an MFA user, wrong codes are unlimited, or the right password resets the count while the code is unproven.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-4">
+      <div class="test-top"><span class="tid">G30-4</span><span class="tname">Nafath is off unless configured</span><input class="chk" type="checkbox" aria-label="G30-4 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>With no <code>boardhub.integrations.nafath.*</code> credentials and <code>NAFATH_SIMULATION_ENABLED</code> unset, <code>POST /api/auth/nafath/request</code> answers <code>NAFATH_NOT_AVAILABLE</code> and makes no outbound call.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A token is issued, or the API calls an external Nafath host.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-5">
+      <div class="test-top"><span class="tid">G30-5</span><span class="tname">Committee lifecycle: a dissolution request is reviewed and decided</span><input class="chk" type="checkbox" aria-label="G30-5 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>admin</code>, open a board's Governance tab and submit a Dissolution request with a reason; review it, then reject it (to keep demo data). The request shows each status in turn. As <code>test3</code> (BOARD_MEMBER, COMMITTEES in SHADOW) a submit succeeds and <code>docker logs boardhub-api 2&gt;&amp;1 | grep AUTHZ_SHADOW_DENY | grep committees.edit</code> shows the would-be denial.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any step fails, or no shadow line is logged for test3.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-6">
+      <div class="test-top"><span class="tid">G30-6</span><span class="tname">Nominations and governance documents</span><input class="chk" type="checkbox" aria-label="G30-6 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>On the same Governance tab, nominate a candidate as MEMBER, review and reject the nomination; attach a Charter governance document and then delete it. Each appears and disappears in the lists.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any of these calls fails or the lists do not update.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-7">
+      <div class="test-top"><span class="tid">G30-7</span><span class="tname">Invitations: in-platform and SMS, with reminders</span><input class="chk" type="checkbox" aria-label="G30-7 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As the meeting's creator (or admin on a seeded meeting), send invitations with In-platform and SMS ticked and reminders 7d/48h/3h. Each attendee gets a "Meeting Invitation" notification in the bell; <code>docker logs boardhub-api 2&gt;&amp;1 | grep "SMS MOCK"</code> shows one masked line per attendee with a phone number; the response counts only those; and SQL <code>SELECT offset_label, remind_at FROM meeting_reminders WHERE meeting_id='…' AND NOT is_deleted</code> lists the offsets that are still in the future.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>No notification arrives, SMS is counted for attendees with no phone, or reminders are not stored.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-8">
+      <div class="test-top"><span class="tid">G30-8</span><span class="tname">Delegate attendance exists once and counts toward quorum</span><input class="chk" type="checkbox" aria-label="G30-8 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>test3</code>, on an upcoming meeting nominate a substitute (<code>PATCH /api/meetings/{id}/attendees/me/delegate</code>). The attendee shows DELEGATED with the substitute's name, quorum counts it, and the substitute receives a "Nominated as a meeting substitute" notification. Cleanup: clear the nomination (delegateUserId null).</p></div>
+        <div><p class="lbl fail">Fails if</p><p>There are two delegate endpoints, the delegated seat does not count, or no notification is sent.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-9">
+      <div class="test-top"><span class="tid">G30-9</span><span class="tname">Task report exports are real files</span><input class="chk" type="checkbox" aria-label="G30-9 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>On Task reports, export Excel and PDF. The .xlsx opens in Excel or LibreOffice with a header row and one row per task in the period, right to left; the PDF opens with an Arabic summary and table, correctly shaped.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Either file is empty, will not open, or Arabic renders as boxes or disconnected letters.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-10">
+      <div class="test-top"><span class="tid">G30-10</span><span class="tname">Board pack generate builds a PDF</span><input class="chk" type="checkbox" aria-label="G30-10 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Create a board pack for a meeting with agenda items, include minutes and decisions, and press Generate. The pack shows Published with a file size; Download returns a PDF with the cover, agenda, minutes and decisions. Cleanup: archive the pack.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The pack is Published with no file, or Download fails.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-11">
+      <div class="test-top"><span class="tid">G30-11</span><span class="tname">Settings audit tab shows only real entries</span><input class="chk" type="checkbox" aria-label="G30-11 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Open System settings, Audit log. A loading row shows first, then only entries from <code>GET /api/settings/audit-log</code> (or the empty message); the old invented names (أحمد محمد, سارة علي) never appear, not even for a moment.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Invented rows appear, or the table stays empty with no loading, empty or error message.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-12">
+      <div class="test-top"><span class="tid">G30-12</span><span class="tname">Remuneration, appointments and annual agenda have their API</span><input class="chk" type="checkbox" aria-label="G30-12 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Remuneration lists the seeded runs (PAID, PENDING_APPROVAL, COMPUTED, DRAFT); as <code>test3</code> a policy write is 403 from the URL rule. Appointments: create a request, confirm it, delete it. Annual agenda loads.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any of these screens shows a 404 as an empty list.</p></div>
+      </div>
+    </article>
+  </section>
+
   <footer>
-    <p>Sections <b>R</b>, <b>P</b> and <b>V</b> were added 29 August 2026; <b>D</b> and <b>X</b> on 30 August when reminder delivery closed the R9 gap; <b>K</b>, <b>W</b> and <b>Z</b> later the same day for the reminder card, the assistant's workspace and timezone handling; <b>L</b>, <b>Q</b>, <b>T</b> and <b>O</b> on 1 September for cross-lingual retrieval, precedent detection, the mid-run interrupt and the Lucide icon migration; <b>Y</b>, <b>H</b> and <b>J</b> on 4 September for the co-edited draft, reminder provenance and the date/page corrections; <b>G8</b> to <b>G11</b> on 4 September for the collected rating, the insert menu and one clock across the platform; <b>G12</b> on 5 September for standing, delegation and the Library upload, <b>G13</b> the same day for recovering from a service token the backend has stopped accepting, and <b>G14</b> on 6 September for the recording that nginx cut at sixty seconds and the transcript that was one phrase repeated; <b>G15</b> on 9 September for the substitute nomination whose screens shipped to <code>develop</code> before the endpoint behind them existed, and the enum value Postgres refused; <b>G16</b> on 12 September for fifteen migrations that had never once executed, the constraint that was holding them back, and a seed that only knew about one tenant; <b>G17</b> on 13 September for suspension that finally suspends and seats that are finally a limit; <b>G2</b>, <b>G3</b> and <b>G4</b> the same day for inline linking, agent navigation and activity disclosure; <b>G5</b> and <b>G6</b> for record-specific next actions and the activity phase every tool must have; and <b>G7</b> for the legibility round — visible links, a chip that moves, and answer affordances. <b>G21</b> was added on 2 November 2026 for the security batch that closes the holes before first exposure. <b>G22</b> was added on 8 December 2026 for one role model: role rows, custom roles, SUPER_ADMIN as a platform flag, and the Tenant Admin mode. <b>G23</b> was added the same day for <code>GET /api/me</code> and permission checks in shadow mode. <b>G24</b> was added the same day for the screens' gates in shadow, <b>G25</b> for the fixes to what the batch-16 hunter and reviewer found, and <b>G22-0</b> as the check to run before the V19 upgrade. <b>G26</b> was added the same day for step 5 wave 1 (batch 17): AUDIT, ROLES, SETTINGS and USERS in ENFORCE, V20's secretary and member codes, the chair approving minutes, self-service delegations and signatures, the localised refusal notice, rollback, the live soak script, and the fixes after its hunt and review (G26-16, G26-17); G23-2, G23-4, G23-6, G23-9 and the G23, G24 and G25 notes were updated to match. <b>G27</b> was added on 9 December 2026 for step 5 wave 2 (batch 18): DECISIONS and TASKS in ENFORCE with record rules for assignees, owners, participants and extension reviewers, the resigned-member clause, the 503 when a check cannot decide (F123), the secretary's board and committee status with structural changes kept for the tenant admin (F125), the ended chair term (F127), private sign delegations (F128), the removed convert stub (F129), and the New meeting and Delegations gates (F130), plus the fixes after its hunt and review (G27-22 to G27-25: working only on your own task, moving a task, the 503 from URL rules and service checks, and <code>BAD_SORT</code>); the G24, G25 and G26 notes and G26-1, G26-2, G26-9, G26-12, G26-13 and G26-14 were updated to match. <b>G28</b> was added on 9 December 2026 for batch 19: the assistant acts as the person who asked through a short-lived delegated token (F46), confined to the assistant's own calls, audited with <code>via=assistant</code> and the run id, refused for a deactivated user, and never logged; ai-services refuses a request with no person behind it and lets only a run's owner answer it; minutes are found by board; the service account is the role-less <code>ai-service</code>; and an <code>ADMIN_ONLY</code> tenant admin may feed the knowledge base and nothing more (F120, narrowed after the hunt: the upload takes <code>documents.upload</code> or <code>settings.edit</code>). G28-16 to G28-21 were added the same day for the hunt and review fixes: the proxy refuses a body it cannot stamp, the audit row names the created record, a resumed run uses the fresh token, the allowlist takes UUIDs only, service accounts are refused in every mode, and a deactivated user's delegated token stops at once. The R, H, G17, G21 and G27 notes and G22-11, G23-12, G27-1, G27-13, G27-20, G28-2, G28-14 and G28-15 were updated to match. <b>G29</b> was added on 9 December 2026 as the owner's local acceptance run for batches 18–19. V4 still records a deliberate gap, so read it before filing a bug. Baseline for sections A–I captured 28 August 2026 from the <code>boardhub</code> stack. The scheduled decision-escalation job adds a follow-up agenda item when a decision passes 7 days overdue, so the <span class="num">15</span> may drift upward on its own — re-read the count from the Agenda Items page before treating a mismatch as a bug.</p>
+    <p>Sections <b>R</b>, <b>P</b> and <b>V</b> were added 29 August 2026; <b>D</b> and <b>X</b> on 30 August when reminder delivery closed the R9 gap; <b>K</b>, <b>W</b> and <b>Z</b> later the same day for the reminder card, the assistant's workspace and timezone handling; <b>L</b>, <b>Q</b>, <b>T</b> and <b>O</b> on 1 September for cross-lingual retrieval, precedent detection, the mid-run interrupt and the Lucide icon migration; <b>Y</b>, <b>H</b> and <b>J</b> on 4 September for the co-edited draft, reminder provenance and the date/page corrections; <b>G8</b> to <b>G11</b> on 4 September for the collected rating, the insert menu and one clock across the platform; <b>G12</b> on 5 September for standing, delegation and the Library upload, <b>G13</b> the same day for recovering from a service token the backend has stopped accepting, and <b>G14</b> on 6 September for the recording that nginx cut at sixty seconds and the transcript that was one phrase repeated; <b>G15</b> on 9 September for the substitute nomination whose screens shipped to <code>develop</code> before the endpoint behind them existed, and the enum value Postgres refused; <b>G16</b> on 12 September for fifteen migrations that had never once executed, the constraint that was holding them back, and a seed that only knew about one tenant; <b>G17</b> on 13 September for suspension that finally suspends and seats that are finally a limit; <b>G2</b>, <b>G3</b> and <b>G4</b> the same day for inline linking, agent navigation and activity disclosure; <b>G5</b> and <b>G6</b> for record-specific next actions and the activity phase every tool must have; and <b>G7</b> for the legibility round — visible links, a chip that moves, and answer affordances. <b>G21</b> was added on 2 November 2026 for the security batch that closes the holes before first exposure. <b>G22</b> was added on 8 December 2026 for one role model: role rows, custom roles, SUPER_ADMIN as a platform flag, and the Tenant Admin mode. <b>G23</b> was added the same day for <code>GET /api/me</code> and permission checks in shadow mode. <b>G24</b> was added the same day for the screens' gates in shadow, <b>G25</b> for the fixes to what the batch-16 hunter and reviewer found, and <b>G22-0</b> as the check to run before the V19 upgrade. <b>G26</b> was added the same day for step 5 wave 1 (batch 17): AUDIT, ROLES, SETTINGS and USERS in ENFORCE, V20's secretary and member codes, the chair approving minutes, self-service delegations and signatures, the localised refusal notice, rollback, the live soak script, and the fixes after its hunt and review (G26-16, G26-17); G23-2, G23-4, G23-6, G23-9 and the G23, G24 and G25 notes were updated to match. <b>G27</b> was added on 9 December 2026 for step 5 wave 2 (batch 18): DECISIONS and TASKS in ENFORCE with record rules for assignees, owners, participants and extension reviewers, the resigned-member clause, the 503 when a check cannot decide (F123), the secretary's board and committee status with structural changes kept for the tenant admin (F125), the ended chair term (F127), private sign delegations (F128), the removed convert stub (F129), and the New meeting and Delegations gates (F130), plus the fixes after its hunt and review (G27-22 to G27-25: working only on your own task, moving a task, the 503 from URL rules and service checks, and <code>BAD_SORT</code>); the G24, G25 and G26 notes and G26-1, G26-2, G26-9, G26-12, G26-13 and G26-14 were updated to match. <b>G28</b> was added on 9 December 2026 for batch 19: the assistant acts as the person who asked through a short-lived delegated token (F46), confined to the assistant's own calls, audited with <code>via=assistant</code> and the run id, refused for a deactivated user, and never logged; ai-services refuses a request with no person behind it and lets only a run's owner answer it; minutes are found by board; the service account is the role-less <code>ai-service</code>; and an <code>ADMIN_ONLY</code> tenant admin may feed the knowledge base and nothing more (F120, narrowed after the hunt: the upload takes <code>documents.upload</code> or <code>settings.edit</code>). G28-16 to G28-21 were added the same day for the hunt and review fixes: the proxy refuses a body it cannot stamp, the audit row names the created record, a resumed run uses the fresh token, the allowlist takes UUIDs only, service accounts are refused in every mode, and a deactivated user's delegated token stops at once. The R, H, G17, G21 and G27 notes and G22-11, G23-12, G27-1, G27-13, G27-20, G28-2, G28-14 and G28-15 were updated to match. <b>G29</b> was added on 9 December 2026 as the owner's local acceptance run for batches 18–19. <b>G30</b> was added on 10 December 2026 for batch 20: the <code>missing_features</code> merge and the four defects fixed before tender screenshots. V4 still records a deliberate gap, so read it before filing a bug. Baseline for sections A–I captured 28 August 2026 from the <code>boardhub</code> stack. The scheduled decision-escalation job adds a follow-up agenda item when a decision passes 7 days overdue, so the <span class="num">15</span> may drift upward on its own — re-read the count from the Agenda Items page before treating a mismatch as a bug.</p>
   </footer>
 
 </div>
