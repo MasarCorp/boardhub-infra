@@ -3927,9 +3927,9 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
 
   <!-- ══ G29 ════════════════════════════════════ -->
   <section>
-    <div class="sec-head"><span class="sec-tag">G29</span><h2>Owner's local acceptance run (batches 18–19)</h2></div>
-    <p class="sec-note">The checks the owner runs on <code>http://localhost:4200</code> after each batch, here for batches 18 and 19. UI first: use the screens, and reach for the API, SQL or logs only where a check says so. Test users sign in with password <code>test@123</code> (<code>test1</code> chair of board <code>aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa</code>, <code>test3</code> member of it, <code>test6</code> BOARD_SECRETARY, <code>test8</code> TENANT_ADMIN + SYSTEM_ADMIN); <code>admin</code> signs in with <code>P@ssw0rd</code>. Tenant <code>acme</code>. The lead runs these first and records the date of the run here; the owner then repeats them. SQL below means <code>docker exec -e PGPASSWORD=magales-dev boardhub-postgres psql -U magales -d magales -tAc "…"</code>. Delete every probe record afterwards, as each check says. There is no delete in the UI for meetings or tasks: clean those up through the API as <code>test6</code>.</p>
-    <p class="sec-note"><b>Lead's run, 9 Dec 2026:</b> G29-1, G29-2, G29-3, G29-5, G29-6 and G29-7 pass; G29-4 passes with the corrected demotion step (test8 set to <code>BOARD_MEMBER</code> only, then restored to <code>SYSTEM_ADMIN</code> + <code>TENANT_ADMIN</code>); G29-8 fails on F139 (the reminder for "tomorrow" was dated 2025-01-16). The owner's run is still to come.</p>
+    <div class="sec-head"><span class="sec-tag">G29</span><h2>Owner's local acceptance run (batches 18–20)</h2></div>
+    <p class="sec-note">The checks the owner runs on <code>http://localhost:4200</code> after each batch, here for batches 18 and 19, and G29-9 to G29-12 for batch 20. UI first: use the screens, and reach for the API, SQL or logs only where a check says so. Test users sign in with password <code>test@123</code> (<code>test1</code> chair of board <code>aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa</code>, <code>test3</code> member of it, <code>test6</code> BOARD_SECRETARY, <code>test8</code> TENANT_ADMIN + SYSTEM_ADMIN, <code>test7</code> GUEST); <code>admin</code> signs in with <code>P@ssw0rd</code>. Tenant <code>acme</code>. The lead runs these first and records the date of the run here; the owner then repeats them. SQL below means <code>docker exec -e PGPASSWORD=magales-dev boardhub-postgres psql -U magales -d magales -tAc "…"</code>. Delete every probe record afterwards, as each check says. There is no delete in the UI for meetings or tasks: clean those up through the API as <code>test6</code>.</p>
+    <p class="sec-note"><b>Lead's run, 9 Dec 2026:</b> G29-1, G29-2, G29-3, G29-5, G29-6 and G29-7 pass; G29-4 passes with the corrected demotion step (test8 set to <code>BOARD_MEMBER</code> only, then restored to <code>SYSTEM_ADMIN</code> + <code>TENANT_ADMIN</code>); G29-8 fails on F139 (the reminder for "tomorrow" was dated 2025-01-16). The owner's run is still to come. G29-9 to G29-12 (batch 20) have not been run yet.</p>
 
     <article class="test" data-id="G29-1">
       <div class="test-top"><span class="tid">G29-1</span><span class="tname">admin: everything works as before</span><input class="chk" type="checkbox" aria-label="G29-1 passed"></div>
@@ -3994,33 +3994,65 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl fail">Fails if</p><p>No reminder is created, it belongs to anyone other than test3, its date is not tomorrow (wrong day or wrong year, F139), or it is not marked as from the assistant.</p></div>
       </div>
     </article>
+
+    <article class="test" data-id="G29-9">
+      <div class="test-top"><span class="tid">G29-9</span><span class="tname">Survey: test6 builds and publishes, test3 answers, results stay with test6</span><input class="chk" type="checkbox" aria-label="G29-9 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Sign in as <code>test6</code>. Surveys, <b>New survey</b>: title "G29 probe survey", board <code>aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa</code>, one Yes/No and one 1–5 rating question, leave <b>Publish results to participants</b> off. Save, then <b>Publish</b>. Sign in as <code>test3</code>: the survey is listed as pending; answer it and submit; it no longer shows as pending, and opening it again does not offer a second answer. Still as test3, open its results: the page says <i>Results are not shared with you</i>. Back as <code>test6</code>, Results shows one response with test3's answers counted. Cleanup: as test6, close the survey and delete it.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>test6 cannot create or publish it; test3 does not see it or cannot answer; test3 can answer twice; test3 sees the results; or test6's results do not count test3's answer.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G29-10">
+      <div class="test-top"><span class="tid">G29-10</span><span class="tname">MFA: a probe user enrols, is signed out, and signs in with a code</span><input class="chk" type="checkbox" aria-label="G29-10 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>admin</code>, under Users create a probe user "g29-mfa" (BOARD_MEMBER, password <code>test@123</code>). Sign in as g29-mfa, open <b>Security</b>, start two-factor set-up, scan the QR code with an authenticator app and enter its code. The recovery codes appear with the note that all sessions have ended; press <b>I have saved my codes, sign me in again</b>: the sign-in page opens and says two-factor authentication is on. Sign in with the password: a code is asked for, and the app's current code signs in. Sign out and sign in again at once with the <b>same</b> code before the app shows a new one: it is refused; the next code works. Cleanup: in Security disable MFA with a fresh code, then as admin delete g29-mfa.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Activation does not end the session or send the user to sign in again; the password alone signs in; the same code is accepted twice; or the probe user is left behind.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G29-11">
+      <div class="test-top"><span class="tid">G29-11</span><span class="tname">Board pack: generate, download as a member, and not as a guest</span><input class="chk" type="checkbox" aria-label="G29-11 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>test6</code>, Board packs, <b>Create</b> for a meeting of the Executive Committee (test3 is a member, test7 is not) that has agenda items, with minutes and decisions included, then <b>Generate</b>. The pack shows Published with a file size. <b>Download</b> opens a PDF with the cover, the agenda and the decisions; minutes appear only if that meeting's minutes are APPROVED or SIGNED. Sign in as <code>test3</code> (a member of that committee), open the pack and Download: the same PDF. As <code>test7</code> (GUEST, not a member of that committee) the download is refused. Cleanup: as test6 archive the pack.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Generate leaves the pack without a file; the PDF will not open; draft minutes are in it; test3 cannot download; or test7 can.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G29-12">
+      <div class="test-top"><span class="tid">G29-12</span><span class="tname">Invitations: reminder offsets can be edited before sending</span><input class="chk" type="checkbox" aria-label="G29-12 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>test6</code>, create a probe meeting ("G29 probe reminders") on board <code>aaaaaaaa-…</code> two weeks ahead with test3 as attendee, and open its <b>Invitations</b>. The reminder list starts with 7 days, 48 hours and 3 hours before the meeting. Remove 48 hours, add 30 minutes, then try to add 2 days twice: the first is added, the second is refused as a duplicate. Send with <b>In-platform</b> ticked. test3's bell shows the invitation. SQL <code>SELECT offset_label FROM meeting_reminders WHERE meeting_id='&lt;id&gt;' AND NOT is_deleted ORDER BY remind_at</code> lists <code>7d</code>, <code>2d</code>, <code>3h</code>, <code>30m</code>. Cleanup: delete the meeting through the API as test6 (<code>DELETE /api/meetings/&lt;id&gt;</code>).</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The list cannot be edited; a duplicate or an invalid amount is accepted; the stored reminders differ from what was sent; or no invitation arrives.</p></div>
+      </div>
+    </article>
   </section>
 
   <!-- ══ G30 ════════════════════════════════════ -->
   <section>
-    <div class="sec-head"><span class="sec-tag">G30</span><h2>Batch 20: missing_features merged, screenshot defects fixed</h2></div>
-    <p class="sec-note">The API from <code>origin/missing_features</code> merged into develop (F74, F75): surveys, MFA, real Nafath, LDAP/AD, SMS gateway, Teams/Zoom, reminders, committee lifecycle, nominations, governance documents, appointments, remuneration. Its migrations run as V21–V26 plus V27. Every new write endpoint is gated or exempt with a reason. External integrations stay off without credentials; SMS uses the dev mock. Also the four defects before tender screenshots: task exports (F78), board pack file (F76), invitations (F80), settings audit mock rows. Same users and SQL helper as G29.</p>
+    <div class="sec-head"><span class="sec-tag">G30</span><h2>Batch 20: missing_features merged, screenshot defects fixed, hunt fixes, UI polish</h2></div>
+    <p class="sec-note">The API from <code>origin/missing_features</code> merged into develop (F74, F75): surveys, MFA, real Nafath (off without credentials), LDAP/AD (provider only, not wired to login), SMS gateway (mock in dev), Teams/Zoom (off without credentials), reminders, committee lifecycle, nominations, governance documents, appointments, annual agenda, remuneration and external transactions. Its migrations run as V21–V26, plus V27 (MFA audit actions), V28 (survey cascade, participation markers, <code>results_published</code>) and V29 (MFA replay guard). Also the four defects before tender screenshots: task exports (F78), board pack file (F76), invitations (F80), settings audit mock rows. G30-13 to G30-31 cover the fixes after the batch's hunt and review (commits <code>c6f1a82</code> to <code>c8e5dd0</code> in boardhub): BOARDS, COMMITTEES and MEETINGS still run in SHADOW, so each of these is checked in the service in every mode and is refused with 403 <code>FORBIDDEN</code> even in SHADOW. G30-32 to G30-40 cover the UI polish. Same SQL helper as G29. Users, all with password <code>test@123</code>: <code>test1</code> chair and <code>test3</code> member of board <code>aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa</code>, <code>test6</code> BOARD_SECRETARY, <code>test7</code> GUEST, <code>test8</code> TENANT_ADMIN + SYSTEM_ADMIN, <code>test11</code> AUDITOR; <code>admin</code> / <code>P@ssw0rd</code> is TENANT_ADMIN. API calls go to <code>http://localhost:4200/api</code> with <code>X-Tenant-Slug: acme</code> and the user's token. MFA checks use probe users created by admin for the check (BOARD_MEMBER, password <code>test@123</code>), never a seeded user, and delete them afterwards. No seeded user has a phone number, so the SMS checks set one first and clear it afterwards.</p>
 
     <article class="test" data-id="G30-1">
-      <div class="test-top"><span class="tid">G30-1</span><span class="tname">The stack boots with the renumbered migrations</span><input class="chk" type="checkbox" aria-label="G30-1 passed"></div>
+      <div class="test-top"><span class="tid">G30-1</span><span class="tname">The stack boots with the renumbered migrations, V21 to V29</span><input class="chk" type="checkbox" aria-label="G30-1 passed"></div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p>After <code>docker compose -f docker-compose.dev.yml up -d --build api ui</code>, <code>docker logs boardhub-api 2&gt;&amp;1 | grep -E "Migrating|AUTHZ_MODES"</code> shows V21 (mfa) to V27 (audit action values) applied in order on an existing volume, or reports the schema up to date on a later boot, and one <code>AUTHZ_MODES</code> line. SQL <code>SELECT version, success FROM flyway_schema_history WHERE version::int &gt;= 21 ORDER BY installed_rank</code> lists 21 to 27, all true.</p></div>
-        <div><p class="lbl fail">Fails if</p><p>Any migration fails, runs out of order, or the API is not healthy.</p></div>
+        <div><p class="lbl pass">Expect</p><p>After <code>docker compose -f docker-compose.dev.yml up -d --build api ui</code>, <code>docker logs boardhub-api 2&gt;&amp;1 | grep -E "Migrating|AUTHZ_MODES"</code> shows V21 (mfa) to V29 (mfa replay guard) applied in order on an existing volume, or reports the schema up to date on a later boot, and one <code>AUTHZ_MODES</code> line. SQL <code>SELECT version, success FROM flyway_schema_history WHERE version::int &gt;= 21 ORDER BY installed_rank</code> lists 21 to 29, all true. Running V28 and V29 a second time by hand (they are idempotent) changes nothing.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any migration fails, runs out of order, V28 or V29 is missing, or the API is not healthy.</p></div>
       </div>
     </article>
 
     <article class="test" data-id="G30-2">
       <div class="test-top"><span class="tid">G30-2</span><span class="tname">Surveys: create, publish, respond, results</span><input class="chk" type="checkbox" aria-label="G30-2 passed"></div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p>As <code>admin</code>, open Surveys, create a committee evaluation for board <code>aaaaaaaa-…</code> with a Yes/No and a 1–5 rating question, and publish it. As <code>test3</code> (a member of that board) the survey shows as pending; answer it. As admin, Results shows one response. As <code>test11</code> or any user outside the board, <code>POST /api/surveys/{id}/responses</code> is 403 (audience check). Cleanup: close and delete the survey.</p></div>
-        <div><p class="lbl fail">Fails if</p><p>The survey cannot be published, test3 does not see it, a non-member can answer, or results are empty.</p></div>
+        <div><p class="lbl pass">Expect</p><p>As <code>admin</code>, open Surveys, create a committee evaluation for board <code>aaaaaaaa-…</code> with a Yes/No and a 1–5 rating question, and publish it. As <code>test3</code> (a member of that board) the survey shows as pending; answer it. As admin, Results shows one response. As <code>test8</code>, who is not a member of that board, <code>POST /api/surveys/{id}/responses</code> is 403 (audience check; the earlier wording named <code>test11</code>, who is a member). Since the hunt, results are not shown to test3 unless the survey publishes them (G30-15, G30-39). Cleanup: close and delete the survey.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The survey cannot be published, test3 does not see it, a user outside the board can answer, or results are empty.</p></div>
       </div>
     </article>
 
     <article class="test" data-id="G30-3">
-      <div class="test-top"><span class="tid">G30-3</span><span class="tname">MFA: enroll, activate, sign in with a code, lockout</span><input class="chk" type="checkbox" aria-label="G30-3 passed"></div>
+      <div class="test-top"><span class="tid">G30-3</span><span class="tname">MFA: enroll, activate, sign in with a code, lockout (probe user)</span><input class="chk" type="checkbox" aria-label="G30-3 passed"></div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p>As <code>test3</code>, open Security and enroll TOTP with an authenticator app; activate with a code. Sign out and in: the password step asks for the code, and the right code signs in. Then enter five wrong codes (each attempt from a fresh password step): the account is locked for 15 minutes and the right password is refused with <code>AUTH_ACCOUNT_LOCKED</code>. Cleanup: as admin unlock test3 (SQL <code>UPDATE users SET status='ACTIVE', locked_until=NULL, failed_login_attempts=0 WHERE username='test3'</code>), sign in, and disable MFA with a code.</p></div>
+        <div><p class="lbl pass">Expect</p><p>As <code>admin</code> create probe user "g30-mfa". As g30-mfa, open Security and enroll TOTP with an authenticator app; activate with a code (the UI then sends the user to sign in again, G30-40). Sign in: the password step asks for the code, and the right code signs in. Then enter five wrong codes (a wrong code may be retried on the same challenge; each counts): the account is locked for 15 minutes and the right password is refused with <code>AUTH_ACCOUNT_LOCKED</code>. Cleanup: unlock g30-mfa (SQL <code>UPDATE users SET status='ACTIVE', locked_until=NULL, failed_login_attempts=0 WHERE username='g30-mfa'</code>), sign in, disable MFA with a code the app shows after the one used to sign in (a code works once, G30-23), and delete g30-mfa as admin.</p></div>
         <div><p class="lbl fail">Fails if</p><p>A password alone signs in an MFA user, wrong codes are unlimited, or the right password resets the count while the code is unproven.</p></div>
       </div>
     </article>
@@ -4034,17 +4066,17 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
     </article>
 
     <article class="test" data-id="G30-5">
-      <div class="test-top"><span class="tid">G30-5</span><span class="tname">Committee lifecycle: a dissolution request is reviewed and decided</span><input class="chk" type="checkbox" aria-label="G30-5 passed"></div>
+      <div class="test-top"><span class="tid">G30-5</span><span class="tname">Committee lifecycle: a suspension request is reviewed and decided; a member cannot submit</span><input class="chk" type="checkbox" aria-label="G30-5 passed"></div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p>As <code>admin</code>, open a board's Governance tab and submit a Dissolution request with a reason; review it, then reject it (to keep demo data). The request shows each status in turn. As <code>test3</code> (BOARD_MEMBER, COMMITTEES in SHADOW) a submit succeeds and <code>docker logs boardhub-api 2&gt;&amp;1 | grep AUTHZ_SHADOW_DENY | grep committees.edit</code> shows the would-be denial.</p></div>
-        <div><p class="lbl fail">Fails if</p><p>Any step fails, or no shadow line is logged for test3.</p></div>
+        <div><p class="lbl pass">Expect</p><p>As <code>admin</code>, create a probe committee "G30 probe committee" under board <code>aaaaaaaa-…</code>. On its Governance tab submit a Suspension request with a reason; review it, then reject it. The request shows each status in turn. As <code>test3</code> (BOARD_MEMBER, no <code>boards.edit</code>) <code>POST /api/boards/{id}/lifecycle-requests</code> is now 403 <code>FORBIDDEN</code> although COMMITTEES and BOARDS run in SHADOW: before the hunt (finding 1) it succeeded and only logged a would-be denial. Keep the probe committee for G30-13 and G30-30.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any step fails for admin, or test3's submit is anything but 403.</p></div>
       </div>
     </article>
 
     <article class="test" data-id="G30-6">
       <div class="test-top"><span class="tid">G30-6</span><span class="tname">Nominations and governance documents</span><input class="chk" type="checkbox" aria-label="G30-6 passed"></div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p>On the same Governance tab, nominate a candidate as MEMBER, review and reject the nomination; attach a Charter governance document and then delete it. Each appears and disappears in the lists.</p></div>
+        <div><p class="lbl pass">Expect</p><p>On the same Governance tab, as <code>admin</code>, nominate a candidate as MEMBER, review and reject the nomination; attach a Charter governance document with an <code>https://</code> link and then delete it. Each appears and disappears in the lists. A link that is not <code>https://</code> or internal is refused (G30-14).</p></div>
         <div><p class="lbl fail">Fails if</p><p>Any of these calls fails or the lists do not update.</p></div>
       </div>
     </article>
@@ -4052,7 +4084,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
     <article class="test" data-id="G30-7">
       <div class="test-top"><span class="tid">G30-7</span><span class="tname">Invitations: in-platform and SMS, with reminders</span><input class="chk" type="checkbox" aria-label="G30-7 passed"></div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p>As the meeting's creator (or admin on a seeded meeting), send invitations with In-platform and SMS ticked and reminders 7d/48h/3h. Each attendee gets a "Meeting Invitation" notification in the bell; <code>docker logs boardhub-api 2&gt;&amp;1 | grep "SMS MOCK"</code> shows one masked line per attendee with a phone number; the response counts only those; and SQL <code>SELECT offset_label, remind_at FROM meeting_reminders WHERE meeting_id='…' AND NOT is_deleted</code> lists the offsets that are still in the future.</p></div>
+        <div><p class="lbl pass">Expect</p><p>Give test3 a phone (SQL <code>UPDATE users SET phone='+966500000003' WHERE username='test3'</code>). As the meeting's creator (or admin on a seeded meeting), send invitations with In-platform and SMS ticked and the default reminders 7d/48h/3h. Each attendee gets a "Meeting Invitation" notification in the bell; after the request commits, <code>docker logs boardhub-api 2&gt;&amp;1 | grep "SMS MOCK"</code> shows one masked line per attendee with a phone number; the response's <code>smsSent</code> counts only those (SMS queued); and SQL <code>SELECT offset_label, remind_at FROM meeting_reminders WHERE meeting_id='…' AND NOT is_deleted</code> lists the offsets that are still in the future. Cleanup: <code>UPDATE users SET phone=NULL WHERE username='test3'</code>.</p></div>
         <div><p class="lbl fail">Fails if</p><p>No notification arrives, SMS is counted for attendees with no phone, or reminders are not stored.</p></div>
       </div>
     </article>
@@ -4068,7 +4100,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
     <article class="test" data-id="G30-9">
       <div class="test-top"><span class="tid">G30-9</span><span class="tname">Task report exports are real files</span><input class="chk" type="checkbox" aria-label="G30-9 passed"></div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p>On Task reports, export Excel and PDF. The .xlsx opens in Excel or LibreOffice with a header row and one row per task in the period, right to left; the PDF opens with an Arabic summary and table, correctly shaped.</p></div>
+        <div><p class="lbl pass">Expect</p><p>As <code>admin</code>, on Task reports, export Excel and PDF. The .xlsx opens in Excel or LibreOffice with a header row and one row per task in the period, right to left; the PDF opens with an Arabic summary and table, correctly shaped. Who may export, and which rows they get, is G30-21.</p></div>
         <div><p class="lbl fail">Fails if</p><p>Either file is empty, will not open, or Arabic renders as boxes or disconnected letters.</p></div>
       </div>
     </article>
@@ -4076,30 +4108,254 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
     <article class="test" data-id="G30-10">
       <div class="test-top"><span class="tid">G30-10</span><span class="tname">Board pack generate builds a PDF</span><input class="chk" type="checkbox" aria-label="G30-10 passed"></div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p>Create a board pack for a meeting with agenda items, include minutes and decisions, and press Generate. The pack shows Published with a file size; Download returns a PDF with the cover, agenda, minutes and decisions. Cleanup: archive the pack.</p></div>
-        <div><p class="lbl fail">Fails if</p><p>The pack is Published with no file, or Download fails.</p></div>
+        <div><p class="lbl pass">Expect</p><p>As <code>admin</code>, create a board pack for a meeting with agenda items, include minutes and decisions, and press Generate. The pack shows Published with a file size; Download returns a PDF with the cover, agenda and decisions, and the minutes only if they are APPROVED or SIGNED (since the hunt, G30-22). Attachments are listed by name; their files are not merged into the PDF (F146). Cleanup: archive the pack.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The pack is Published with no file, Download fails, or draft minutes are in the PDF.</p></div>
       </div>
     </article>
 
     <article class="test" data-id="G30-11">
-      <div class="test-top"><span class="tid">G30-11</span><span class="tname">Settings audit tab shows only real entries</span><input class="chk" type="checkbox" aria-label="G30-11 passed"></div>
+      <div class="test-top"><span class="tid">G30-11</span><span class="tname">Settings audit tab shows only what the API returns</span><input class="chk" type="checkbox" aria-label="G30-11 passed"></div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p>Open System settings, Audit log. A loading row shows first, then only entries from <code>GET /api/settings/audit-log</code> (or the empty message); the old invented names (أحمد محمد, سارة علي) never appear, not even for a moment.</p></div>
-        <div><p class="lbl fail">Fails if</p><p>Invented rows appear, or the table stays empty with no loading, empty or error message.</p></div>
+        <div><p class="lbl pass">Expect</p><p>Open System settings, Audit log. A loading row shows first, then only entries from <code>GET /api/settings/audit-log</code> (or the empty message); the UI adds no rows of its own. Compare with the API: every row on screen is in the response and in the same order. The names أحمد محمد, سارة علي and خالد الأحمد <b>do</b> appear on acme, because migration V2 seeds them into <code>settings_audit_log</code> (F82, open); that is the API's data, not the UI's. Block <code>/api/settings/audit-log</code> in the browser's dev tools and reload: the error row shows and no name at all appears.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A row appears that the API did not return, rows show before the API answers, or the table stays empty with no loading, empty or error message.</p></div>
       </div>
     </article>
 
     <article class="test" data-id="G30-12">
       <div class="test-top"><span class="tid">G30-12</span><span class="tname">Remuneration, appointments and annual agenda have their API</span><input class="chk" type="checkbox" aria-label="G30-12 passed"></div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p>Remuneration lists the seeded runs (PAID, PENDING_APPROVAL, COMPUTED, DRAFT); as <code>test3</code> a policy write is 403 from the URL rule. Appointments: create a request, confirm it, delete it. Annual agenda loads.</p></div>
+        <div><p class="lbl pass">Expect</p><p>As <code>admin</code>, Remuneration lists the seeded runs (PAID, PENDING_APPROVAL, COMPUTED, DRAFT); as <code>test3</code> a policy write is 403 from the URL rule (reads are G30-16). As admin, Appointments: create a request, confirm it, delete it. Annual agenda loads.</p></div>
         <div><p class="lbl fail">Fails if</p><p>Any of these screens shows a 404 as an empty list.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-13">
+      <div class="test-top"><span class="tid">G30-13</span><span class="tname">Lifecycle: the requester cannot approve their own request; a tenant admin can</span><input class="chk" type="checkbox" aria-label="G30-13 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>On the G30-5 probe committee, as <code>test6</code> (BOARD_SECRETARY: <code>boards.edit</code> and <code>committees.approve</code>) submit a Suspension request and review it. test6's <code>POST /api/boards/{id}/lifecycle-requests/{rid}/approve</code> is 403 <code>FORBIDDEN</code>, "The requester cannot approve their own lifecycle request". As <code>test8</code> (tenant admin) the same approve succeeds and the committee becomes INACTIVE. Leave the committee INACTIVE for G30-30.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>test6 approves their own request, or test8 cannot approve it.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-14">
+      <div class="test-top"><span class="tid">G30-14</span><span class="tname">Nominations and governance documents are decided in every mode</span><input class="chk" type="checkbox" aria-label="G30-14 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>On board <code>aaaaaaaa-…</code>: as <code>test3</code>, <code>POST /api/boards/{id}/nominations</code> is 403 (no <code>committees.nominate</code>) and <code>POST …/governance-documents</code> is 403 (no <code>boards.edit</code>). As <code>test6</code>, nominate test6 themself as MEMBER: it saves, and test6's <code>…/nominations/{nid}/review</code> is 403 "A candidate cannot decide their own nomination"; <code>test8</code> rejects it. As test6, a governance document with <code>fileUrl</code> <code>javascript:alert(1)</code> or <code>http://example.com/x.pdf</code> is 400 <code>INVALID_LINK</code>; <code>https://example.com/x.pdf</code> saves. Cleanup: delete the document.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any of these writes succeeds for test3, a candidate decides their own nomination, or a non-https link is stored.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-15">
+      <div class="test-top"><span class="tid">G30-15</span><span class="tname">Surveys: drafts, results and publishing are for editors; one answer per person</span><input class="chk" type="checkbox" aria-label="G30-15 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>test6</code> create a draft survey for board <code>aaaaaaaa-…</code> with one Yes/No question, <b>Anonymous</b> on, results not published. As <code>test7</code> (GUEST) and as <code>test3</code>, <code>GET /api/surveys</code> does not list the draft and <code>GET /api/surveys/{id}</code> and <code>/results</code> are 404. As <code>test3</code>, <code>POST /api/surveys</code>, <code>…/publish</code> and <code>DELETE …</code> are 403 "Only a holder of committees.edit…". test6 publishes. test3 answers once; a second <code>POST …/responses</code> is 400 <code>SURVEY_ALREADY_ANSWERED</code>, although the survey is anonymous; SQL <code>SELECT COUNT(*) FROM survey_participations WHERE survey_id='&lt;id&gt;'</code> is 1 and <code>SELECT COUNT(*) FROM survey_responses WHERE survey_id='&lt;id&gt;' AND user_id IS NOT NULL</code> is 0. test3's <code>GET …/results</code> is 403; test6's is 200 with one response. Cleanup: test6 closes and deletes the survey.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A GUEST or member sees the draft or its results, a member can build or publish, an anonymous answer is accepted twice or stores the user id, or test3 sees unpublished results.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-16">
+      <div class="test-top"><span class="tid">G30-16</span><span class="tname">Remuneration: reads for the remuneration roles; no approving your own run</span><input class="chk" type="checkbox" aria-label="G30-16 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>GET /api/remuneration/runs</code>, <code>/runs/{id}</code>, <code>/runs/{id}/items</code> and <code>/remuneration/policies</code> are 403 for <code>test3</code>, <code>test7</code> and <code>test11</code>, and for a probe user holding only <code>SYSTEM_ADMIN</code> (created by admin for this check); they are 200 for <code>test6</code>, <code>test8</code> and <code>admin</code>. <code>GET /api/remuneration/my</code> stays 200 for test3. As <code>test8</code>, create a run ("G30 probe run"), compute and submit it; test8's <code>POST …/runs/{id}/approve</code> is 403 <code>FORBIDDEN</code>, "…approved by someone other than the person who submitted it". As <code>admin</code>, reject it (another person may decide). Cleanup: delete the rejected run, and delete the probe user.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any of the four reads answers 200 to a member, guest, auditor or SYSTEM_ADMIN-only user, /my is refused to test3, or test8 approves their own run.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-17">
+      <div class="test-top"><span class="tid">G30-17</span><span class="tname">Appointments: confidential ones for the owner, requester and agenda office; writes need meetings codes</span><input class="chk" type="checkbox" aria-label="G30-17 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>test6</code> create an appointment with owner <code>test1</code>, <code>confidential: true</code> and subject "G30 confidential". test6 and test1 see it in <code>GET /api/appointments</code>, in <code>/agenda</code> and <code>/daily-summary</code> for its day, and by id. As <code>test3</code> and <code>test7</code> it is not in the list, the agenda or the summary, and <code>GET /api/appointments/{id}</code> is 404. As <code>test7</code>, <code>PATCH …/{id}/cancel</code> is 403 even with MEETINGS in SHADOW. As <code>test3</code> (no <code>meetings.create</code>), <code>POST /api/appointments</code> and <code>POST /api/annual-agendas</code> are 403; <code>PATCH /api/annual-agendas/{id}/approve</code> is 403 for test3 and allowed for test6. Cleanup: test6 deletes the appointment.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Anyone other than the owner, the internal requester or a meetings.edit holder sees the confidential appointment or its subject, or test7 or test3 can write.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-18">
+      <div class="test-top"><span class="tid">G30-18</span><span class="tname">Every scheduled sweep holds a ShedLock</span><input class="chk" type="checkbox" aria-label="G30-18 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Leave the stack up for 15 minutes. SQL <code>SELECT name, lock_until FROM shedlock ORDER BY name</code> lists <code>meetingReminders</code> and <code>reminderDelivery</code>, and, once each has had its first run, <code>taskReminders</code>, <code>taskEscalation</code>, <code>boardTermExpiry</code>, <code>remunerationErpSweep</code> and <code>decisionEscalation</code>. In boardhub, <code>mvn -q test -Dtest=ScheduledJobLockTest</code> passes: it fails on any <code>@Scheduled</code> method without a uniquely named lock.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A sweep runs with no row in shedlock, or the test fails.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-19">
+      <div class="test-top"><span class="tid">G30-19</span><span class="tname">Conference link check reaches only conferencing domains</span><input class="chk" type="checkbox" aria-label="G30-19 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>test6</code>, set a probe meeting's video link (<code>PATCH /api/meetings/{id}</code> <code>{"videoLink":…}</code>) in turn to <code>http://169.254.169.254/latest/meta-data/</code>, <code>http://localhost:8080/actuator/health</code>, <code>http://boardhub-postgres:5432</code>, <code>https://user:pw@teams.microsoft.com/x</code> and <code>https://evil.example.com/</code>, and after each call <code>GET /api/meetings/{id}/conference/check</code>: every answer has <code>status</code> <code>INVALID</code>, and <code>docker logs boardhub-api</code> shows no outbound request to those hosts. A link on <code>https://teams.microsoft.com/…</code> or <code>https://zoom.us/…</code> is probed (VALID or BROKEN, not INVALID). In boardhub, <code>mvn -q test -Dtest=LinkCheckTest</code> passes (redirects re-checked per hop, at most five). Cleanup: delete the probe meeting through the API as test6.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any internal, metadata, user-info or non-allow-listed URL is fetched or reported anything but INVALID.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-20">
+      <div class="test-top"><span class="tid">G30-20</span><span class="tname">External transactions need tasks.create</span><input class="chk" type="checkbox" aria-label="G30-20 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>GET /api/transactions/external/TX-1</code> and <code>/transactions/external/TX-1/attachments</code> are 403 for <code>test7</code> (GUEST) and <code>test11</code> (AUDITOR), which do not hold <code>tasks.create</code>. For <code>test3</code> (BOARD_MEMBER holds <code>tasks.create</code>) and <code>test6</code> they pass the check: the answer is the external system's (an error or not found with no system configured), never 403.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A user without tasks.create reaches the external system, or test6 is refused with 403.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-21">
+      <div class="test-top"><span class="tid">G30-21</span><span class="tname">Task report exports need a permission and show only what the caller may see</span><input class="chk" type="checkbox" aria-label="G30-21 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Call <code>GET /api/task-reports/export/excel</code> and <code>/export/pdf</code> as each user. <code>test7</code> (no <code>tasks.view</code>): 403. <code>test3</code>: the file lists only tasks test3 owns, is assigned or was delegated (compare with SQL <code>SELECT COUNT(*) FROM tasks WHERE NOT is_deleted AND (owner_id='aa000001-ae50-0000-0000-000000000003' OR assignee_id='aa000001-ae50-0000-0000-000000000003')</code>, plus any delegated to test3). <code>test6</code> (<code>tasks.edit</code>) and <code>test11</code> (<code>reports.export</code>): every task of the tenant in the period. In boardhub, <code>mvn -q test -Dtest=TaskExportAccessTest</code> passes. Nothing to clean up.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A GUEST gets a file, or test3's file has a task that is not theirs.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-22">
+      <div class="test-top"><span class="tid">G30-22</span><span class="tname">Board pack carries only approved minutes and shareable items; members download</span><input class="chk" type="checkbox" aria-label="G30-22 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Use a meeting of the Executive Committee (<code>94b81370-…</code>; test3 is a member, test7 and test11 are not; create one as test6 if none exists) whose minutes are DRAFT or UNDER_REVIEW, with one agenda item set to confidentiality <code>TOP_SECRET</code> and one with a confidential attachment. As <code>test6</code>, create and generate a pack with minutes included: the PDF has no minutes text, no TOP_SECRET item and does not list the confidential attachment. <code>GET /api/board-packs/{id}/download</code> is 200 for <code>test3</code> (active member) and <code>test6</code> (<code>meetings.edit</code>); 403 for <code>test7</code> and <code>test11</code> (neither a member nor a holder of <code>boards.edit</code> or <code>meetings.edit</code>) even in SHADOW. In boardhub, <code>mvn -q test -Dtest=BoardPackGenerateTest</code> passes, including the rollback test: a failed generate leaves no file in the bucket. Cleanup: archive the pack and set the agenda item and attachment back.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Draft minutes, a TOP_SECRET or NOT_SHAREABLE item or a confidential attachment's name is in the PDF, a non-member without boards.edit or meetings.edit downloads, or a member cannot.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-23">
+      <div class="test-top"><span class="tid">G30-23</span><span class="tname">MFA: a code works once, a challenge works once, activation ends old sessions</span><input class="chk" type="checkbox" aria-label="G30-23 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Probe user "g30-mfa2". Before enrolling, sign in and keep its refresh token R1. Enroll and activate: <code>POST /api/auth/refresh</code> with R1 is now refused (activation ended the sessions opened on the password alone). Sign in with password and code C: tokens issued. Sign in again within the same 30 s with the same C: refused <code>MFA_INVALID_CODE</code>. Take one challenge token T and verify it with a fresh code: success; <code>POST /api/auth/mfa/verify</code> with T again and the next code: 400 <code>AUTH_INVALID_TOKEN</code>. Five wrong codes on <code>POST /api/mfa/disable</code> lock the account (<code>AUTH_ACCOUNT_LOCKED</code>), and a locked account cannot disable MFA. SQL <code>SELECT mfa_last_step IS NOT NULL, mfa_challenge_jti FROM users WHERE username='g30-mfa2'</code> shows a step recorded and no pending challenge after a completed login. Cleanup: unlock as in G30-3 and delete g30-mfa2.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A code or challenge token is accepted twice, R1 still refreshes after activation, or wrong disable codes are unlimited.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-24">
+      <div class="test-top"><span class="tid">G30-24</span><span class="tname">Refresh tokens are unique</span><input class="chk" type="checkbox" aria-label="G30-24 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>test3</code>, sign in and send two <code>POST /api/auth/refresh</code> with the same refresh token in the same second (e.g. two curls joined by <code>&amp;</code>). The first succeeds; the second is refused (the token was just revoked) or, if it raced ahead, the two new refresh tokens differ. Then refresh with the original token again: refused. Each issued token's payload carries a <code>jti</code>, different every time.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Two refreshes return the same token, or a revoked refresh token still works.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-25">
+      <div class="test-top"><span class="tid">G30-25</span><span class="tname">Reminder offsets are bounded and de-duplicated; SMS goes after the commit</span><input class="chk" type="checkbox" aria-label="G30-25 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>test6</code>, on a probe meeting three weeks ahead, <code>POST /api/meetings/{id}/invitations/send</code> with <code>{"sendInPlatform":true,"reminderSchedule":["7d","7d","400d","99999999999d","12345678h","2x"]}</code>: 200, not 409 or 500. SQL <code>SELECT offset_label FROM meeting_reminders WHERE meeting_id='&lt;id&gt;' AND NOT is_deleted</code> is exactly one row, <code>7d</code>; the API log has an "Ignoring unrecognized reminder offset" line for each of the others. With SMS ticked and a phone on test3 (as G30-7), the <code>SMS MOCK</code> line appears only after the request returns, and a send that fails after the attendees are processed sends no SMS. In boardhub, <code>mvn -q test -Dtest=InvitationServiceTest</code> passes. Cleanup: clear test3's phone and delete the meeting.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A duplicate label answers 409, a huge offset answers 500 or is stored, or an SMS is sent for a rolled-back request.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-26">
+      <div class="test-top"><span class="tid">G30-26</span><span class="tname">Nafath status is tenant-scoped and re-checks the user</span><input class="chk" type="checkbox" aria-label="G30-26 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Turn the simulation on for this check only: <code>NAFATH_SIMULATION_ENABLED=true docker compose -f docker-compose.dev.yml up -d api</code>. <code>POST /api/auth/nafath/request</code> with <code>X-Tenant-Slug: acme</code> and test3's national ID <code>2000000003</code>: a <code>transId</code>. <code>GET /api/auth/nafath/status?transId=…</code> with <code>X-Tenant-Slug: globex</code>: <code>EXPIRED</code>, no token. Start another for test3; before the third poll, as admin set test3 INACTIVE; the next acme poll issues no token, and SQL <code>SELECT status FROM nafath_transactions WHERE trans_id='…'</code> is <code>REJECTED</code>. Cleanup: set test3 ACTIVE, and restart the API without the variable; G30-4 holds again.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Another tenant's poll completes the transaction, a token is issued to an inactive user, or the simulation is left on.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-27">
+      <div class="test-top"><span class="tid">G30-27</span><span class="tname">The login screen does not offer LDAP</span><input class="chk" type="checkbox" aria-label="G30-27 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>With a directory configured for acme (or not), <code>GET /api/auth/tenant-context</code> lists no provider of kind <code>LDAP</code>, and the sign-in page shows no "Corporate Directory (LDAP/AD)" option. In boardhub, <code>mvn -q test -Dtest=TenantLoginMethodsTest</code> passes. LDAP sign-in itself is not wired (F144).</p></div>
+        <div><p class="lbl fail">Fails if</p><p>LDAP is offered as a login method.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-28">
+      <div class="test-top"><span class="tid">G30-28</span><span class="tname">The quality-eval proxy is gone</span><input class="chk" type="checkbox" aria-label="G30-28 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>admin</code>, <code>POST /api/ai/quality-eval</code> with any file answers 404 (before the hunt it minted a delegated token and then failed, because ai-services has no such route). <code>PermissionCoverageTest</code> passes with one exempt handler fewer.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The endpoint answers anything but 404, or a token is minted for it.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-29">
+      <div class="test-top"><span class="tid">G30-29</span><span class="tname">Hunt proofs in boardhub pass</span><input class="chk" type="checkbox" aria-label="G30-29 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>In boardhub on the batch-20 branch: <code>mvn -q test -Dtest='BoardGovernanceAccessTest,SurveyAccessTest,RemunerationAccessTest,RemunerationServiceTest,AppointmentAccessTest,ScheduledJobLockTest,LinkCheckTest,TaskExportAccessTest,BoardPackGenerateTest,AuthLockoutTest,InvitationServiceTest,NafathServiceTest,TenantLoginMethodsTest,ExternalTransactionAccessTest,MeetingOnClosedBoardTest,PermissionCoverageTest,PermissionDivergenceMatrixTest'</code> passes, and <code>NoSeedBootIT</code> and <code>RoleModelMigrationIT</code> pass with V28 and V29. The full run shows no failure other than the known local JDK 25 errors.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any named test fails, or the divergence matrix finds a row not in the baseline.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-30">
+      <div class="test-top"><span class="tid">G30-30</span><span class="tname">No meetings on a dissolved or suspended board or committee</span><input class="chk" type="checkbox" aria-label="G30-30 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The G30-5 probe committee is INACTIVE after G30-13. As <code>admin</code> (and as <code>test6</code>), <code>POST /api/meetings</code> on it is 409 <code>BOARD_NOT_ACTIVE</code>, with a message naming why; the same on the dissolved "Digital Transformation Task Force" (<code>e7f2893f-c782-444c-b5f4-5fa0bec750fa</code>). In the UI, New meeting on that committee shows the localised message ("…dissolved or suspended board or committee. Reactivate it first."), and its page says no new meetings can be scheduled. After test8 reactivates it (a REACTIVATION request approved by test8, or <code>PATCH /api/boards/{id}/status</code>), the same create succeeds. In boardhub, <code>mvn -q test -Dtest=MeetingOnClosedBoardTest</code> passes. Cleanup: delete the probe meeting and, as admin, the probe committee.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A meeting is created on an INACTIVE or DISSOLVED board for any caller, the answer is not 409 BOARD_NOT_ACTIVE, or the reactivated committee still refuses.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-31">
+      <div class="test-top"><span class="tid">G30-31</span><span class="tname">Lifecycle and governance reads are for members and boards.view holders</span><input class="chk" type="checkbox" aria-label="G30-31 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>On the Executive Committee (<code>94b81370-a49c-4d5a-9925-c392d5e0cd55</code>; test3 is an active member, test7 and test11 are not): <code>GET /api/boards/94b81370-…/governance-documents</code> and <code>/lifecycle-requests</code> are 200 for <code>test3</code> (member) and <code>test11</code> (<code>boards.view</code>), and 403 for <code>test7</code> (GUEST, not a member; on board <code>aaaaaaaa-…</code> test7 is a member and would pass). <code>GET …/nominations</code> is 200 for <code>test6</code> and <code>test11</code> (<code>committees.view</code>), and 403 for <code>test3</code> and <code>test7</code>.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>test7 reads any of them, or test3 reads nominations.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-32">
+      <div class="test-top"><span class="tid">G30-32</span><span class="tname">Dates follow the language and the Hijri setting</span><input class="chk" type="checkbox" aria-label="G30-32 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>admin</code>, switch the UI to Arabic: dates on Meetings, the meeting detail, Signatures, Voting sessions and the minutes show Arabic month names, and calendar weekday headers are translated; switch to English: English month names. Under System settings set <b>Calendar Type</b> to Hijri and save: the same dates show the Umm al-Qura date; times-only cells are unchanged. No raw ISO timestamp (<code>2026-12-10T…</code>) shows on signature, voting or other lists. Cleanup: set the calendar type back to what it was.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any date ignores the language or the calendar setting, or a raw ISO timestamp is shown.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-33">
+      <div class="test-top"><span class="tid">G30-33</span><span class="tname">Codes are shown as labels</span><input class="chk" type="checkbox" aria-label="G30-33 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>In Arabic and in English: a board's history tab shows actions and roles as words; the settings Audit log shows role and category as words (<code>ROLE_SYSTEM_ADMIN</code> reads System administrator); the live meeting's agenda item types, the signature document's type, flow and provider, and the minutes comments' status are labels. No <code>UPPER_CASE</code> code is shown in those places.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any of those places shows a raw code or a missing-translation key.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-34">
+      <div class="test-top"><span class="tid">G30-34</span><span class="tname">Names instead of ids</span><input class="chk" type="checkbox" aria-label="G30-34 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The breadcrumbs on a meeting's approval, preparations and minutes pages show the meeting's title, not its id. The governance documents list and the settings Audit log show who acted by name; where the actor cannot be resolved, nothing is printed rather than a UUID (several acme audit rows store a user id as the name). No UUID is visible on these pages.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A breadcrumb or actor column shows a UUID.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-35">
+      <div class="test-top"><span class="tid">G30-35</span><span class="tname">Below 1024 px the sidebar is a drawer</span><input class="chk" type="checkbox" aria-label="G30-35 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>In the browser's device toolbar at 1023 px, 768 px and 390 px wide: the sidebar is hidden and a menu button in the top bar opens it as a drawer over the page, which closes on navigation; on a phone the user chip collapses to the avatar. Page headers with actions (meeting detail, minutes detail) wrap instead of widening the page, and there is no horizontal scroll. In Arabic, the top bar's search placeholder is not overlapped by the magnifier. At 1024 px and above the sidebar is back in place.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The sidebar takes space below 1024 px, the drawer cannot be opened or closed, a header overflows, or the page scrolls sideways.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-36">
+      <div class="test-top"><span class="tid">G30-36</span><span class="tname">Integrations show their status from the API</span><input class="chk" type="checkbox" aria-label="G30-36 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>System settings, Integrations: no built-in sample list or traffic figures, and the description does not claim a fixed number of integrations. Every card whose <code>lastTestedAt</code> is empty in <code>GET /api/settings/integrations</code> reads "not configured", although V2 seeds them as CONNECTED. Press <b>Test connection</b> on one: it then shows the API's status. That status is simulated by the backend (F149), so this checks only that the UI shows what the API returns.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A sample row, invented figure or hard-coded count shows, or an untested seeded row reads Connected.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-37">
+      <div class="test-top"><span class="tid">G30-37</span><span class="tname">Committee profile fields and /boards/:id/edit</span><input class="chk" type="checkbox" aria-label="G30-37 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>test6</code>, Boards, create a committee "G30 probe profile": the form has committee nature, term start and end and meeting frequency, and the saved committee's page shows a profile row with them (and its quorum type). <b>Edit</b> opens <code>/boards/&lt;id&gt;/edit</code> with the form filled in; a change saves. As <code>test3</code> (no <code>boards.edit</code>) typing <code>/boards/&lt;id&gt;/edit</code> does not open the form. Cleanup: delete the probe committee as admin.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A field is missing or not saved, Edit opens an empty form, or test3 reaches the edit form.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-38">
+      <div class="test-top"><span class="tid">G30-38</span><span class="tname">Invitations: reminder offsets are an editable list</span><input class="chk" type="checkbox" aria-label="G30-38 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>test6</code> on a probe meeting's Invitations: reminders show as a list of offsets in days, hours or minutes, starting with 7 days, 48 hours and 3 hours; one can be removed and another added; a second label for the same moment (2 days with 48 hours) is refused, as are 0, more than 90 days and an eleventh entry. There is no tenant-wide default to edit (F145). What is sent matches the list (G29-12). Cleanup: delete the probe meeting.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The list is fixed, accepts a duplicate or an out-of-range amount, or what is stored differs from what was shown.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-39">
+      <div class="test-top"><span class="tid">G30-39</span><span class="tname">Survey results can be published to participants</span><input class="chk" type="checkbox" aria-label="G30-39 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>test6</code>, the survey form has <b>Publish results to participants</b>, off by default, with the hint that the creator and committee editors always see results. Create a survey for board <code>aaaaaaaa-…</code> with it on, publish, and answer as <code>test3</code>: test3 opens the results and sees the counts. A second survey with it off (G29-9): test3's results page says the results are not shared, with a way back to Surveys, and no error. The flag can be changed only while the survey is a draft. Cleanup: close and delete both.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The toggle is missing or on by default, test3 sees results that are not published, or published results are refused.</p></div>
+      </div>
+    </article>
+
+    <article class="test" data-id="G30-40">
+      <div class="test-top"><span class="tid">G30-40</span><span class="tname">MFA activation signs the user in again</span><input class="chk" type="checkbox" aria-label="G30-40 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Probe user "g30-mfa3": activate MFA in Security. The recovery codes show with the note that all sessions have ended; the button reads <b>I have saved my codes, sign me in again</b> and opens the sign-in page with the message that two-factor authentication is on. Signing in asks for a code. The app does not sit on a dead session that fails on its next refresh. Cleanup: disable MFA and delete g30-mfa3.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>After activation the user stays on a page whose next call fails, or no sign-in prompt follows.</p></div>
       </div>
     </article>
   </section>
 
   <footer>
-    <p>Sections <b>R</b>, <b>P</b> and <b>V</b> were added 29 August 2026; <b>D</b> and <b>X</b> on 30 August when reminder delivery closed the R9 gap; <b>K</b>, <b>W</b> and <b>Z</b> later the same day for the reminder card, the assistant's workspace and timezone handling; <b>L</b>, <b>Q</b>, <b>T</b> and <b>O</b> on 1 September for cross-lingual retrieval, precedent detection, the mid-run interrupt and the Lucide icon migration; <b>Y</b>, <b>H</b> and <b>J</b> on 4 September for the co-edited draft, reminder provenance and the date/page corrections; <b>G8</b> to <b>G11</b> on 4 September for the collected rating, the insert menu and one clock across the platform; <b>G12</b> on 5 September for standing, delegation and the Library upload, <b>G13</b> the same day for recovering from a service token the backend has stopped accepting, and <b>G14</b> on 6 September for the recording that nginx cut at sixty seconds and the transcript that was one phrase repeated; <b>G15</b> on 9 September for the substitute nomination whose screens shipped to <code>develop</code> before the endpoint behind them existed, and the enum value Postgres refused; <b>G16</b> on 12 September for fifteen migrations that had never once executed, the constraint that was holding them back, and a seed that only knew about one tenant; <b>G17</b> on 13 September for suspension that finally suspends and seats that are finally a limit; <b>G2</b>, <b>G3</b> and <b>G4</b> the same day for inline linking, agent navigation and activity disclosure; <b>G5</b> and <b>G6</b> for record-specific next actions and the activity phase every tool must have; and <b>G7</b> for the legibility round — visible links, a chip that moves, and answer affordances. <b>G21</b> was added on 2 November 2026 for the security batch that closes the holes before first exposure. <b>G22</b> was added on 8 December 2026 for one role model: role rows, custom roles, SUPER_ADMIN as a platform flag, and the Tenant Admin mode. <b>G23</b> was added the same day for <code>GET /api/me</code> and permission checks in shadow mode. <b>G24</b> was added the same day for the screens' gates in shadow, <b>G25</b> for the fixes to what the batch-16 hunter and reviewer found, and <b>G22-0</b> as the check to run before the V19 upgrade. <b>G26</b> was added the same day for step 5 wave 1 (batch 17): AUDIT, ROLES, SETTINGS and USERS in ENFORCE, V20's secretary and member codes, the chair approving minutes, self-service delegations and signatures, the localised refusal notice, rollback, the live soak script, and the fixes after its hunt and review (G26-16, G26-17); G23-2, G23-4, G23-6, G23-9 and the G23, G24 and G25 notes were updated to match. <b>G27</b> was added on 9 December 2026 for step 5 wave 2 (batch 18): DECISIONS and TASKS in ENFORCE with record rules for assignees, owners, participants and extension reviewers, the resigned-member clause, the 503 when a check cannot decide (F123), the secretary's board and committee status with structural changes kept for the tenant admin (F125), the ended chair term (F127), private sign delegations (F128), the removed convert stub (F129), and the New meeting and Delegations gates (F130), plus the fixes after its hunt and review (G27-22 to G27-25: working only on your own task, moving a task, the 503 from URL rules and service checks, and <code>BAD_SORT</code>); the G24, G25 and G26 notes and G26-1, G26-2, G26-9, G26-12, G26-13 and G26-14 were updated to match. <b>G28</b> was added on 9 December 2026 for batch 19: the assistant acts as the person who asked through a short-lived delegated token (F46), confined to the assistant's own calls, audited with <code>via=assistant</code> and the run id, refused for a deactivated user, and never logged; ai-services refuses a request with no person behind it and lets only a run's owner answer it; minutes are found by board; the service account is the role-less <code>ai-service</code>; and an <code>ADMIN_ONLY</code> tenant admin may feed the knowledge base and nothing more (F120, narrowed after the hunt: the upload takes <code>documents.upload</code> or <code>settings.edit</code>). G28-16 to G28-21 were added the same day for the hunt and review fixes: the proxy refuses a body it cannot stamp, the audit row names the created record, a resumed run uses the fresh token, the allowlist takes UUIDs only, service accounts are refused in every mode, and a deactivated user's delegated token stops at once. The R, H, G17, G21 and G27 notes and G22-11, G23-12, G27-1, G27-13, G27-20, G28-2, G28-14 and G28-15 were updated to match. <b>G29</b> was added on 9 December 2026 as the owner's local acceptance run for batches 18–19. <b>G30</b> was added on 10 December 2026 for batch 20: the <code>missing_features</code> merge and the four defects fixed before tender screenshots. V4 still records a deliberate gap, so read it before filing a bug. Baseline for sections A–I captured 28 August 2026 from the <code>boardhub</code> stack. The scheduled decision-escalation job adds a follow-up agenda item when a decision passes 7 days overdue, so the <span class="num">15</span> may drift upward on its own — re-read the count from the Agenda Items page before treating a mismatch as a bug.</p>
+    <p>Sections <b>R</b>, <b>P</b> and <b>V</b> were added 29 August 2026; <b>D</b> and <b>X</b> on 30 August when reminder delivery closed the R9 gap; <b>K</b>, <b>W</b> and <b>Z</b> later the same day for the reminder card, the assistant's workspace and timezone handling; <b>L</b>, <b>Q</b>, <b>T</b> and <b>O</b> on 1 September for cross-lingual retrieval, precedent detection, the mid-run interrupt and the Lucide icon migration; <b>Y</b>, <b>H</b> and <b>J</b> on 4 September for the co-edited draft, reminder provenance and the date/page corrections; <b>G8</b> to <b>G11</b> on 4 September for the collected rating, the insert menu and one clock across the platform; <b>G12</b> on 5 September for standing, delegation and the Library upload, <b>G13</b> the same day for recovering from a service token the backend has stopped accepting, and <b>G14</b> on 6 September for the recording that nginx cut at sixty seconds and the transcript that was one phrase repeated; <b>G15</b> on 9 September for the substitute nomination whose screens shipped to <code>develop</code> before the endpoint behind them existed, and the enum value Postgres refused; <b>G16</b> on 12 September for fifteen migrations that had never once executed, the constraint that was holding them back, and a seed that only knew about one tenant; <b>G17</b> on 13 September for suspension that finally suspends and seats that are finally a limit; <b>G2</b>, <b>G3</b> and <b>G4</b> the same day for inline linking, agent navigation and activity disclosure; <b>G5</b> and <b>G6</b> for record-specific next actions and the activity phase every tool must have; and <b>G7</b> for the legibility round — visible links, a chip that moves, and answer affordances. <b>G21</b> was added on 2 November 2026 for the security batch that closes the holes before first exposure. <b>G22</b> was added on 8 December 2026 for one role model: role rows, custom roles, SUPER_ADMIN as a platform flag, and the Tenant Admin mode. <b>G23</b> was added the same day for <code>GET /api/me</code> and permission checks in shadow mode. <b>G24</b> was added the same day for the screens' gates in shadow, <b>G25</b> for the fixes to what the batch-16 hunter and reviewer found, and <b>G22-0</b> as the check to run before the V19 upgrade. <b>G26</b> was added the same day for step 5 wave 1 (batch 17): AUDIT, ROLES, SETTINGS and USERS in ENFORCE, V20's secretary and member codes, the chair approving minutes, self-service delegations and signatures, the localised refusal notice, rollback, the live soak script, and the fixes after its hunt and review (G26-16, G26-17); G23-2, G23-4, G23-6, G23-9 and the G23, G24 and G25 notes were updated to match. <b>G27</b> was added on 9 December 2026 for step 5 wave 2 (batch 18): DECISIONS and TASKS in ENFORCE with record rules for assignees, owners, participants and extension reviewers, the resigned-member clause, the 503 when a check cannot decide (F123), the secretary's board and committee status with structural changes kept for the tenant admin (F125), the ended chair term (F127), private sign delegations (F128), the removed convert stub (F129), and the New meeting and Delegations gates (F130), plus the fixes after its hunt and review (G27-22 to G27-25: working only on your own task, moving a task, the 503 from URL rules and service checks, and <code>BAD_SORT</code>); the G24, G25 and G26 notes and G26-1, G26-2, G26-9, G26-12, G26-13 and G26-14 were updated to match. <b>G28</b> was added on 9 December 2026 for batch 19: the assistant acts as the person who asked through a short-lived delegated token (F46), confined to the assistant's own calls, audited with <code>via=assistant</code> and the run id, refused for a deactivated user, and never logged; ai-services refuses a request with no person behind it and lets only a run's owner answer it; minutes are found by board; the service account is the role-less <code>ai-service</code>; and an <code>ADMIN_ONLY</code> tenant admin may feed the knowledge base and nothing more (F120, narrowed after the hunt: the upload takes <code>documents.upload</code> or <code>settings.edit</code>). G28-16 to G28-21 were added the same day for the hunt and review fixes: the proxy refuses a body it cannot stamp, the audit row names the created record, a resumed run uses the fresh token, the allowlist takes UUIDs only, service accounts are refused in every mode, and a deactivated user's delegated token stops at once. The R, H, G17, G21 and G27 notes and G22-11, G23-12, G27-1, G27-13, G27-20, G28-2, G28-14 and G28-15 were updated to match. <b>G29</b> was added on 9 December 2026 as the owner's local acceptance run for batches 18–19. <b>G30</b> was added on 10 December 2026 for batch 20: the <code>missing_features</code> merge and the four defects fixed before tender screenshots. G30-13 to G30-31 were added on 11 December 2026 for the fixes after the batch's hunt and review (lifecycle, nominations, governance documents, surveys, remuneration and appointments decided in every mode; ShedLock on every sweep; the conference link check allow-list; task export scoping; board pack filtering and download; MFA codes and challenges used once and sessions ended on activation; unique token ids; reminder bounds; Nafath scoping; LDAP not offered; quality-eval removed; external transactions behind <code>tasks.create</code>; no meetings on a dissolved or suspended committee; V28 and V29), and G30-32 to G30-40 for the UI polish (dates, labels, names, the drawer, integrations status, the committee profile and edit page, editable reminder offsets, the survey results toggle and the MFA re-login). G30-1, G30-2, G30-3, G30-5, G30-6, G30-7, G30-9, G30-10, G30-11 and G30-12 were updated to match: test3 can no longer submit a lifecycle request in SHADOW, MFA checks use probe users, a TOTP code works once, board packs carry only approved minutes, and the seeded settings audit names come from the API (F82). <b>G29-9</b> to <b>G29-12</b> were added the same day for the owner's batch-20 run. V4 still records a deliberate gap, so read it before filing a bug. Baseline for sections A–I captured 28 August 2026 from the <code>boardhub</code> stack. The scheduled decision-escalation job adds a follow-up agenda item when a decision passes 7 days overdue, so the <span class="num">15</span> may drift upward on its own — re-read the count from the Agenda Items page before treating a mismatch as a bug.</p>
   </footer>
 
 </div>
