@@ -2258,8 +2258,8 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
     <article class="test" data-id="G10-3">
       <div class="test-top"><span class="tid">G10-3</span><span class="tname">Opening a record keeps the conversation</span><input class="chk" type="checkbox" aria-label="G10-3 passed"></div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p>From a <b>floating</b> panel, click a meeting mention. The record opens in-app (no page reload), the panel stays where the user put it (floating keeps floating over the record; <code>openInApp</code> never changes the mode, in Angular as in React), and the conversation is still there and still scrolled to the same answer.</p></div>
-        <div><p class="lbl fail">Fails if</p><p>The page reloads, the panel closes, or the conversation is lost. Try it from fullscreen and floating both — only fullscreen was handled before.</p></div>
+        <div><p class="lbl pass">Expect</p><p>From a <b>floating</b> panel, click a meeting mention. The record opens in-app (no page reload) and the panel stays floating over it: floating keeps floating, as in Angular's <code>openInApp</code>, so the panel does not dock. From <b>fullscreen</b> the panel steps down to the sidebar, so the record opens beside it instead of hidden under it. Either way the conversation is still there and still scrolled to the same answer.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The page reloads, the panel closes, the conversation is lost, or from fullscreen the record loads underneath the panel. Try it from fullscreen and floating both — only fullscreen was handled before.</p></div>
       </div>
     </article>
 
