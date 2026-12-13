@@ -22,8 +22,15 @@ docker compose -f docker-compose.dev.yml up -d --build
 `JWT_SECRET` has no default. Without it every compose command stops with
 `set JWT_SECRET in .env`. Changing it signs out everyone who is logged in.
 
-First boot takes ~3-4 minutes (Maven dependency download + Angular
-build). Subsequent boots are seconds.
+First boot takes ~3-4 minutes (Maven dependency download + the UI
+build: `npm ci && npm run build`, which is Vite on the React branch and
+the Angular CLI on `develop`). Subsequent boots are seconds.
+
+**Which UI you get:** compose builds whatever branch `../boardhub-ui`
+has checked out. `develop` is still the Angular app; the React app is on
+`feature/react-migration` (batch R) until it merges. Both images serve the
+bundle from the same `dist/boardhub-ui/browser` folder through the same
+nginx config, so the URLs and ports below do not change.
 
 **Sibling layout is mandatory** — the compose builds `api` from
 `../Magales` and `ui` from `../Magales-ui`, so the three repos must
@@ -46,7 +53,8 @@ it, put a named tunnel in front of port 4200.
 
 | Surface | URL | What it is |
 |---|---|---|
-| **Web UI** | <http://localhost:4200> | Angular app (defaults to `acme` tenant) |
+| **Web UI** | <http://localhost:4200> | The built UI behind nginx (React on `feature/react-migration`, Angular on `develop`; defaults to `acme` tenant) |
+| **UI dev server** | <http://localhost:4201> | React only: `npm run dev` in `boardhub-ui` (Vite, hot reload, proxies `/api` to `localhost:8080`). Not part of compose |
 | **API** | <http://localhost:8080/api> | Spring Boot backend |
 | **Swagger / OpenAPI** | <http://localhost:8080/api/swagger-ui.html> | API reference + try-it. On because compose sets `APP_API_DOCS_ENABLED=true`; off by default |
 | **Actuator health** | <http://localhost:8080/api/actuator/health> | `{"status":"UP"}` |
@@ -59,6 +67,31 @@ Internal-only ports (no need to open):
 | postgres | 5432 | DB |
 | redis | 6379 | cache + future rate-limit state |
 | minio S3 API | 9000 | future object storage |
+
+### 2.1 Working on the React UI without rebuilding the image
+
+The compose `ui` image needs a rebuild for every change. For frontend work,
+run the Vite dev server against the compose API instead:
+
+```bash
+cd ~/Documents/masarcorprepos/boardhub-ui   # on feature/react-migration
+npm ci
+npm run dev          # http://localhost:4201, proxies /api (and websockets) to :8080 (BOARDHUB_API overrides)
+```
+
+The checks the React branch has to pass before a push (they replace
+`ng build` and `ng test` on the Angular branch):
+
+| Script | What it runs |
+|---|---|
+| `npm run build` | `tsc -b && vite build` (output in `dist/boardhub-ui/browser`, the folder the Dockerfile copies) |
+| `npm run typecheck` | `tsc -b --noEmit` |
+| `npm run lint` | ESLint, including the UI rules (no raw `<button>`/`<input>`, no inline `<svg>`, no hex, no gradients, `rounded-md`/`rounded-lg` only, 4px spacing, logical `ms-`/`me-`) |
+| `npm run test:ci` | Vitest once, with coverage and a `junit.xml` report |
+| `npm run e2e` | Playwright against `http://localhost:4201` (set `E2E_BASE_URL` to test the compose UI on 4200) |
+
+Screens live in `src/pages/<folder>/index.tsx` (the Angular page folder
+names), routes in `src/router.tsx`, the shell in `src/layout`.
 
 ## 3. Default credentials
 
@@ -243,7 +276,7 @@ docker compose -f docker-compose.dev.yml logs -f ui
 # Restart just the API after a backend code change
 docker compose -f docker-compose.dev.yml up -d --build api
 
-# Restart just the UI after a frontend code change
+# Restart just the UI after a frontend code change (or use `npm run dev`, section 2.1)
 docker compose -f docker-compose.dev.yml up -d --build ui
 
 # Stop everything (keeps Postgres volume so seed data survives)
@@ -277,6 +310,8 @@ python3 scripts/authz-soak.py --help                    # live permission soak
 | `/api/internal/...` returns 404 on port 4200 | nginx blocks it on purpose | ai-services calls `api:8080` directly and signs each request |
 | AI tools come back empty for a new tenant | That tenant has no user named `MAGALES_SERVICE_USERNAME` | Known and accepted for now (F46, F62) |
 | `POST /signup` returns 500 with `Connection refused` | DB not ready | Wait ~10 s after `up` and retry; check `docker compose ps` |
+| `ui` image build fails at `npm run build` on the React branch | A type error or a missing env/asset that `vite build` needs | Run `npm run typecheck` and `npm run build` in `boardhub-ui` first; they print the same errors faster |
+| `npm run dev` exits with `Port 4201 is already in use` | Another dev server is still running (`--strictPort`) | Stop it (`lsof -i :4201`), then rerun |
 | UI shows "Magales" instead of "Acme Corporation" | `tenant-context` call failed at boot | Open DevTools network tab; verify `/api/auth/tenant-context` returns 200 |
 | Verification email never arrives | Local dev uses `ConsoleEmailSender` | Look at API logs; the URL is logged AND echoed in the `verificationUrl` response field |
 | `signup` rejects all emails as consumer | Blocklist matches your test domain too eagerly | Use a unique fake business domain like `beta.example` |

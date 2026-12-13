@@ -35,7 +35,11 @@ You are planning work on BoardHub, an Arabic-first board/committee governance pl
 
 Repos (siblings under ${ROOT}):
 - boardhub              Spring Boot backend, package tech.platform.*, Postgres, Flyway
-- boardhub-ui           Angular 22, standalone components, signals, i18n src/i18n/{ar,en}.json
+- boardhub-ui           React 19 + Vite (branch feature/react-migration; develop stays Angular 22
+                        until batch R merges). Screens in src/pages/<folder>/index.tsx, routes in
+                        src/router.tsx (TanStack Router), shell in src/layout, API hooks in src/api,
+                        shadcn/ui in src/components/ui, i18n src/i18n/{ar,en}.json. Checks:
+                        npm run build | lint | typecheck | test:ci (vitest) | e2e (playwright)
 - boardhub-ai-services  Python 3.12 FastAPI; the agent is app/agents/assist_agent.py
 - boardhub-infra        docker-compose.dev.yml + runbooks/ai-features/07-ai-assist-test-plan.html
 
@@ -51,9 +55,16 @@ HOUSE RULES — each of these is a bug that already happened here:
    BusinessException.
 5. The AI worker reaches data ONLY through the backend REST API, never the database.
 6. Restraint: act only on evidence the run actually has (citations), never on "what exists".
-7. Angular: [innerHTML] content is sanitized — every data-* attribute is STRIPPED, and
-   component-scoped CSS cannot style it. Icons use SEMANTIC names from app-icon's registry, never
-   raw Lucide names. i18n keys go in BOTH ar.json and en.json.
+7. UI (React): HTML from data is rendered with dangerouslySetInnerHTML ONLY after DOMPurify
+   (see src/layout/assist/assist-markdown.ts, src/components/app/rich-text.tsx); never inject raw
+   HTML. Unlike Angular, DOMPurify KEEPS data-* attributes by default, so do not rely on them being
+   stripped. Global CSS (src/index.css, e.g. .rich-text a) styles injected HTML. Icons: use a SEMANTIC name from AppIcon (src/components/app/app-icon.tsx) when one
+   exists; otherwise import the named lucide-react glyph (never `import *`), never inline <svg>
+   or emoji. Feature code uses src/components/ui, not raw
+   <button>/<input>/<select>/<textarea>; eslint.config.js enforces that plus no hex, gradients,
+   arbitrary spacing or ml-/mr- (RTL). Gates live in src/lib/permissions/gates.ts and every
+   create/edit route in src/router.tsx gets one (owner decision R5). i18n keys go in BOTH ar.json
+   and en.json. On the Angular develop branch the old rule holds: [innerHTML] strips data-*.
 8. Scheduled jobs that SEND anything need @SchedulerLock, or every replica sends its own copy.
 9. A test that cannot fail is worthless — several "passing" tests here asserted nothing.
 
