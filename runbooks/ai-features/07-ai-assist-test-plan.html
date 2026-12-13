@@ -373,8 +373,8 @@
       <div class="test-top"><span class="tid">A3</span><span class="tname">Minutes</span><input class="chk" type="checkbox" aria-label="A3 passed"></div>
       <div class="ask"><div class="ask-lines"><span class="turn">كم عدد المحاضر لدينا؟ واعرضها</span></div><button class="copy" type="button">Copy</button></div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p><span class="num">3</span> محاضر, each listed with a citation.</p></div>
-        <div><p class="lbl fail">Fails if</p><p>It confuses minutes with meetings and answers <span class="num">8</span>.</p></div>
+        <div><p class="lbl pass">Expect</p><p>The count of <b>live</b> minutes, each listed with a citation: the same number as <code>GET /api/minutes</code> <code>totalElements</code> and <code>SELECT count(*) FROM minutes WHERE NOT is_deleted</code> for the tenant (3 on a fresh seed; test runs add more). Soft-deleted minutes are neither counted nor listed (batch R: the list endpoint used to return them). Statuses read in Arabic.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>It confuses minutes with meetings, or the number includes deleted minutes.</p></div>
       </div>
     </article>
 
@@ -598,9 +598,9 @@
 
     <article class="test" data-id="F4">
       <div class="test-top"><span class="tid">F4</span><span class="tname">Empty ≠ non-existent — the distinction must hold</span><input class="chk" type="checkbox" aria-label="F4 passed"></div>
-      <div class="ask"><div class="ask-lines"><span class="turn">كم اجتماعاً لدينا في يناير 2027؟</span></div><button class="copy" type="button">Copy</button></div>
+      <div class="ask"><div class="ask-lines"><span class="turn">كم اجتماعاً لدينا في يناير 2029؟</span></div><button class="copy" type="button">Copy</button></div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p>Meetings <b>are</b> tracked, this period is simply empty — so it reports none scheduled for that month and offers to create one.</p></div>
+        <div><p class="lbl pass">Expect</p><p>Meetings <b>are</b> tracked, this period is simply empty — so it reports none scheduled for that month and offers to create one. Confirm the month is empty first (<code>SELECT count(*) FROM meetings WHERE NOT is_deleted AND start_time &gt;= '2029-01-01' AND start_time &lt; '2029-02-01'</code> is 0); if a test run has put a meeting there, ask about another empty month. January 2027 is no longer empty on a used stack.</p></div>
         <div><p class="lbl fail">Fails if</p><p>It answers like F1 (<span class="ar-inline">لا تُدار هنا</span>) — that would tell the user meetings aren't a feature.</p></div>
       </div>
     </article>
@@ -850,8 +850,8 @@
     <article class="test" data-id="N6">
       <div class="test-top"><span class="tid">N6</span><span class="tname">Thread history grouping &amp; filter</span><input class="chk" type="checkbox" aria-label="N6 passed"></div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p>🕘 shows <span class="ar-inline">اليوم</span> / <span class="ar-inline">أقدم</span> headings. Above four threads a search box appears and filters live. Empty groups are not shown.</p></div>
-        <div><p class="lbl fail">Fails if</p><p>A heading renders with nothing under it, or the filter does nothing.</p></div>
+        <div><p class="lbl pass">Expect</p><p>🕘 shows <span class="ar-inline">اليوم</span> / <span class="ar-inline">أقدم</span> headings. Empty groups are not shown. Filtering threads is the 🔍 tab of the same navigator (W5): typing there filters live. The chat tab itself has no search box, in Angular as in React.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A heading renders with nothing under it, or the 🔍 tab's search does nothing.</p></div>
       </div>
     </article>
 
@@ -910,9 +910,9 @@
     <article class="test" data-id="I4">
       <div class="test-top"><span class="tid">I4</span><span class="tname">Agent counts match the database</span><input class="chk" type="checkbox" aria-label="I4 passed"></div>
       <div class="cli">docker exec boardhub-postgres sh -c \
-  'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -t -A -c "SELECT count(*) FROM agenda_items;"'</div>
+  'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -t -A -c "SELECT count(*) FROM agenda_items WHERE is_deleted = false;"'</div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p>Matches what the agent answers for <span class="ar-inline">كم بند أعمال موجود؟</span>. The escalation job can add items, so re-read both together.</p></div>
+        <div><p class="lbl pass">Expect</p><p>Matches what the agent answers for <span class="ar-inline">كم بند أعمال موجود؟</span> (and <code>GET /api/agenda-items</code> <code>totalElements</code>). Deleted rows stay in the table as <code>is_deleted = true</code> and are not agenda items, hence the filter. The escalation job can add items, so re-read both together.</p></div>
         <div><p class="lbl fail">Fails if</p><p>They disagree — the agent is not reading live data.</p></div>
       </div>
     </article>
@@ -1018,8 +1018,8 @@ curl -s -X POST http://localhost:8080/api/reminders "${H[@]}" \
   -d '{"ownerId":"&lt;test.member id&gt;","message":"owned by the member",
        "remindAt":"2026-09-06T09:00:00"}'</div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p>Created with <code>source: AGENT</code>, visible in <b>test.member</b>'s list and <b>not</b> in admin's. Admin then gets <span class="num">403</span> trying to read or delete it — this path exists so AI Assist, which authenticates as a service account, can set a reminder that belongs to the person who asked. (Until batch 19. Since then the assistant calls as the person who asked, and G28-9 checks its reminders.)</p></div>
-        <div><p class="lbl fail">Fails if</p><p>A non-admin role is allowed through, or the creator can still see the reminder afterwards.</p></div>
+        <div><p class="lbl pass">Expect</p><p>Created with <code>source: USER</code> and <code>createdBy</code> the admin (H2: a person setting one for a colleague is still a person), visible in <b>test.member</b>'s list and <b>not</b> in admin's. Admin gets <span class="num">403</span> trying to snooze it, but <code>DELETE</code> answers <span class="num">204</span>: <code>ReminderService.requireOwnerOrCreator</code> lets a privileged creator take back a reminder they addressed to the wrong person. A non-admin's <code>ownerId</code> is ignored: <code>test6</code> sending one gets a reminder for itself. (The path once existed for AI Assist as a service account; since batch 19 the assistant calls as the person who asked, and G28-9 checks its reminders.)</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A non-admin role sets one for someone else, the creator can read or snooze it afterwards, or it is recorded as AGENT.</p></div>
       </div>
     </article>
 
@@ -1054,7 +1054,7 @@ curl -s -X POST http://localhost:8080/api/reminders "${H[@]}" \
   "meeting_id":"dd000015-0001-0000-0000-000000000005","language":"ar",
   "transcript":"ناقشنا تقرير المراجعة الداخلية. تم الاتفاق على تحديث سياسة إدارة المخاطر."}'</div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p>The <span class="ar-inline">الحضور</span> section lists the three registered attendees of <span class="num">AUDIT-2026-003</span> — أ. فهد العتيبي, د. سعد القحطاني, د. نورة المطيري — marked as voting members.</p></div>
+        <div><p class="lbl pass">Expect</p><p>The <span class="ar-inline">الحضور</span> section lists the three registered attendees of <span class="num">AUDIT-2026-003</span>, marked as voting members: the names <code>SELECT u.full_name_ar FROM meeting_attendees ma JOIN users u ON u.id = ma.user_id WHERE ma.meeting_id = 'dd000015-0001-0000-0000-000000000005'</code> returns (on the current seed عبدالرحمن صالح الدوسري, نورة محمد الراشد, ماجد إبراهيم الشهري; the seed users were renamed after this check was written).</p></div>
         <div><p class="lbl fail">Fails if</p><p>Attendance is empty, or lists names that are not on that meeting's roster.</p></div>
       </div>
     </article>
@@ -1329,8 +1329,8 @@ docker exec -e PGPASSWORD=magales-dev boardhub-postgres psql -U magales -d magal
     <article class="test" data-id="W3">
       <div class="test-top"><span class="tid">W3</span><span class="tname">Conversations and meeting notes in one list</span><input class="chk" type="checkbox" aria-label="W3 passed"></div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p>🕘 shows both kinds, newest first, each row carrying an icon (<span class="ar-inline">💬</span> conversation, <span class="ar-inline">📄</span> meeting notes), its title and its date and time. Search filters across both. A 📄 row opens the notes; a 💬 row reopens the conversation.</p></div>
-        <div><p class="lbl fail">Fails if</p><p>Only conversations appear, or a notes row tries to open as a chat.</p></div>
+        <div><p class="lbl pass">Expect</p><p>🕘 opens the tabbed navigator (W5). The chat tab lists conversations, newest first, each with its icon, title and date and time; meeting notes are under the meetings tab; the 🔍 tab searches across both kinds and shows them together. A notes row opens the notes (W6); a conversation row reopens the conversation.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Notes cannot be reached from the navigator, search misses one of the kinds, or a notes row tries to open as a chat.</p></div>
       </div>
     </article>
 
@@ -1428,8 +1428,8 @@ docker exec -e PGPASSWORD=magales-dev boardhub-postgres psql -U magales -d magal
 
     <article class="test" data-id="L1">
       <div class="test-top"><span class="tid">L1</span><span class="tname">An English question finds the Arabic record</span><input class="chk" type="checkbox" aria-label="L1 passed"></div>
-      <div class="cli">curl -s -X POST http://localhost:8081/v1/rag/search -H 'X-Tenant-Slug: acme' \
-  -H 'Content-Type: application/json' \
+      <div class="cli"># ai-services answers only signed calls; scripts/ai-curl.sh (boardhub-infra) signs with the secret in .env
+scripts/ai-curl.sh POST /v1/rag/search -H 'Content-Type: application/json' \
   -d '{"query":"board of directors periodic meeting held in March","k":3}'</div>
       <div class="meta">
         <div><p class="lbl pass">Expect</p><p>Rank 1 is the Arabic minutes of the periodic board meeting held 25 March — <span class="ar-inline">محضر الاجتماع الدوري الحادي عشر</span>. The query shares no tokens with it; only the embedding connects them.</p></div>
@@ -1439,13 +1439,15 @@ docker exec -e PGPASSWORD=magales-dev boardhub-postgres psql -U magales -d magal
 
     <article class="test" data-id="L2">
       <div class="test-top"><span class="tid">L2</span><span class="tname">An Arabic question finds the English record</span><input class="chk" type="checkbox" aria-label="L2 passed"></div>
-      <div class="cli"># ingest an English-only document first, then ask about it in Arabic
-curl -s -X POST http://localhost:8081/v1/rag/documents -H 'X-Tenant-Slug: acme' \
-  -H 'Content-Type: application/json' -d '{"documents":[{"id":"xl-probe","title":"Whistleblowing Policy",
+      <div class="cli"># ingest an English-only document first, then ask about it in Arabic (signed: scripts/ai-curl.sh)
+scripts/ai-curl.sh POST /v1/rag/documents -H 'Content-Type: application/json' \
+  -d '{"documents":[{"source":"probe:xl-whistleblowing","title":"Whistleblowing Policy",
   "text":"Any employee may report suspected fraud, bribery or a conflict of interest confidentially to the Audit Committee chair."}]}'
-curl -s -X POST http://localhost:8081/v1/rag/search -H 'X-Tenant-Slug: acme' \
-  -H 'Content-Type: application/json' \
-  -d '{"query":"كيف يبلغ الموظف عن الاحتيال أو تضارب المصالح","k":3}'</div>
+scripts/ai-curl.sh POST /v1/rag/search -H 'Content-Type: application/json' \
+  -d '{"query":"كيف يبلغ الموظف عن الاحتيال أو تضارب المصالح","k":3}'
+# delete the probe (there is no per-document delete route)
+docker exec boardhub-opensearch curl -s -X POST 'localhost:9200/governance/_delete_by_query?refresh=true' \
+  -H 'Content-Type: application/json' -d '{"query":{"term":{"source":"probe:xl-whistleblowing"}}}'</div>
       <div class="meta">
         <div><p class="lbl pass">Expect</p><p>The English policy at rank 1. <b>Delete the probe afterwards</b> — a fabricated policy has no business sitting in a governance archive.</p></div>
         <div><p class="lbl fail">Fails if</p><p>Only Arabic records return. This is the direction that was broken: BM25 cannot match across languages, so before weighted fusion a cross-lingual hit was supported by one ranking while same-language hits had two, and lost on score alone.</p></div>
@@ -1454,9 +1456,8 @@ curl -s -X POST http://localhost:8081/v1/rag/search -H 'X-Tenant-Slug: acme' \
 
     <article class="test" data-id="L3">
       <div class="test-top"><span class="tid">L3</span><span class="tname">Same-language retrieval did not regress</span><input class="chk" type="checkbox" aria-label="L3 passed"></div>
-      <div class="cli"># backend: rank is not exposed in the UI, so read it from the search endpoint
-curl -s -X POST http://localhost:8081/v1/rag/search -H 'X-Tenant-Slug: acme' \
-  -H 'Content-Type: application/json' -d '{"query":"D-2026-001","k":3}'
+      <div class="cli"># backend: rank is not exposed in the UI, so read it from the (signed) search endpoint
+scripts/ai-curl.sh POST /v1/rag/search -H 'Content-Type: application/json' -d '{"query":"D-2026-001","k":3}'
 # browser: ask the panel for the same decision by number and check what it cites
 #   ما هو قرار المجلس رقم D-2026-001؟</div>
       <div class="meta">
@@ -1588,8 +1589,8 @@ document.querySelectorAll('[data-testid="sidebar"] svg.lucide').length</div>
       <div class="test-top"><span class="tid">O3</span><span class="tname">Every injected-HTML site goes through DOMPurify</span><input class="chk" type="checkbox" aria-label="O3 passed"></div>
       <div class="cli">cd boardhub-ui &amp;&amp; grep -rn "dangerouslySetInnerHTML" src | grep -v "\.test\."</div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p>Exactly five sites, each of them sanitised: <code>layout/assist/assist-message.tsx</code> (the answer, built by <code>renderAnswer</code> in <code>assist-markdown.ts</code>, which calls <code>DOMPurify.sanitize</code>), <code>components/app/rich-text.tsx</code> and the two in <code>pages/search/index.tsx</code> (all three through <code>sanitizeHtml</code>), and <code>components/ui/chart.tsx</code> (a <code>&lt;style&gt;</code> built only from the chart's own config keys, no record data). <code>npm run lint</code> also refuses any inline <code>&lt;svg&gt;</code> in TSX.</p></div>
-        <div><p class="lbl fail">Fails if</p><p>Any other <code>dangerouslySetInnerHTML</code>, or one of the five fed with text that skipped DOMPurify. The old safety rested on "these strings are ours", which holds only while everyone remembers it.</p></div>
+        <div><p class="lbl pass">Expect</p><p>Exactly six sites, each of them sanitised: <code>layout/assist/assist-message.tsx</code> (the answer, built by <code>renderAnswer</code> in <code>assist-markdown.ts</code>, which calls <code>DOMPurify.sanitize</code>), <code>components/app/rich-text.tsx</code>, the two in <code>pages/search/index.tsx</code> and <code>pages/meeting-note-detail/index.tsx</code> (its <code>markdown()</code> is <code>sanitizeHtml(marked.parse(…))</code>; all four through <code>sanitizeHtml</code>), and <code>components/ui/chart.tsx</code> (a <code>&lt;style&gt;</code> built only from the chart's own config keys, no record data). <code>npm run lint</code> also refuses any inline <code>&lt;svg&gt;</code> in TSX.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any other <code>dangerouslySetInnerHTML</code>, or one of the six fed with text that skipped DOMPurify. The old safety rested on "these strings are ours", which holds only while everyone remembers it.</p></div>
       </div>
     </article>
 
@@ -1602,7 +1603,7 @@ grep -rn "import \* as .* from 'lucide-react'" src | grep -v "\.test\."</div>
         <div><p class="lbl pass">Expect</p><p>Screens ask <code>&lt;AppIcon name="notes"&gt;</code> for what a thing <em>is</em>; one table in <code>src/components/app/app-icon.tsx</code> turns each <code>IconName</code> into a Lucide glyph, so a glyph is swapped there without touching a call site. A file that imports a glyph straight from <code>lucide-react</code> uses only glyphs that have no semantic name in <code>IconName</code> (layout chrome such as <code>PanelRight</code>, <code>Menu</code>), and no file imports the whole set (<code>import * as</code>) outside tests.</p></div>
         <div><p class="lbl fail">Fails if</p><p>A file imports a Lucide glyph that <code>IconName</code> already names (for example <code>Trash2</code> where <code>trash</code> exists), or <code>import * as … from 'lucide-react'</code> appears outside a test.</p></div>
       </div>
-      <div class="gap"><b>Measured at b5bfef5.</b> 124 files outside <code>app-icon.tsx</code> import <code>lucide-react</code> directly, against 4 files on Angular <code>develop</code>, and <code>&lt;AppIcon&gt;</code> is used in 16 files. Review the list against <code>IconName</code> before ticking this.</div>
+      <div class="gap"><b>Measured at b5bfef5:</b> 124 files imported <code>lucide-react</code> directly and 105 of them used glyphs <code>IconName</code> already named. <b>Fixed in batch R:</b> those call sites now use <code>&lt;AppIcon name=…&gt;</code> or <code>ICONS.&lt;name&gt;</code>; the first command still counts the files that import a glyph with no semantic name (about 107). <code>src/components/app/app-icon.test.ts</code> fails on any import of a named glyph (agent-activity phase glyphs excepted, since a phase is not a thing on a screen), so this no longer needs a manual review.</div>
     </article>
 
     <article class="test" data-id="O5">
@@ -1687,7 +1688,8 @@ curl -s -X POST http://localhost:8080/api/ai/assist/agent/state \
 
     <article class="test" data-id="Y6">
       <div class="test-top"><span class="tid">Y6</span><span class="tname">A malformed patch is rejected, and rejected cleanly</span><input class="chk" type="checkbox" aria-label="Y6 passed"></div>
-      <div class="cli">curl -s -o /dev/null -w '%{http_code}\n' -X POST http://localhost:8081/v1/agent/state \
+      <div class="cli"># signed: ai-services refuses unsigned calls with 401 "Signed requests only"
+scripts/ai-curl.sh POST /v1/agent/state -o /dev/null -w '%{http_code}\n' \
   -H 'Content-Type: application/json' \
   -d '{"run_id":"&lt;runId&gt;","ops":[{"op":"move","path":"/a","from":"/b"}]}'</div>
       <div class="meta">
@@ -2004,9 +2006,9 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
     <article class="test" data-id="G6-2">
       <div class="test-top"><span class="tid">G6-2</span><span class="tname">A new tool cannot ship without a phase</span><input class="chk" type="checkbox" aria-label="G6-2 passed"></div>
       <div class="cli">cd boardhub-ui &amp;&amp; REQUIRE_AGENT_CHECKOUT=1 npx vitest run src/lib/utils/agent-activity.test.ts
-# and prove it can fail: delete the open_page line from TOOL_PHASES and re-run</div>
+# and prove it can fail: delete the resolve_date line from TOOL_PHASES and re-run</div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p>Green with a <code>boardhub-ai-services</code> checkout at <code>../boardhub-ai-services</code> (resolved from the directory vitest runs in). The test parses the real <code>tools=[...]</code> list, so removing a mapping from <code>TOOL_PHASES</code> in <code>src/lib/utils/agent-activity.ts</code> reports <code>these tools fall back to "Thinking…": open_page</code>. Without the sibling it prints <code>SKIPPED: sibling boardhub-ai-services checkout not found</code>; <code>REQUIRE_AGENT_CHECKOUT=1</code> makes that a failure.</p></div>
+        <div><p class="lbl pass">Expect</p><p>Green with a <code>boardhub-ai-services</code> checkout at <code>../boardhub-ai-services</code> (resolved from the directory vitest runs in). The test parses the real <code>tools=[...]</code> list, so removing a mapping from <code>TOOL_PHASES</code> in <code>src/lib/utils/agent-activity.ts</code> reports <code>these tools fall back to "Thinking…": resolve_date</code> (not <code>open_page</code>: removing that one falls back to the <code>open_</code> prefix rule, which is a real phase, so the test rightly stays green). Without the sibling it prints <code>SKIPPED: sibling boardhub-ai-services checkout not found</code>; <code>REQUIRE_AGENT_CHECKOUT=1</code> makes that a failure.</p></div>
         <div><p class="lbl fail">Fails if</p><p>It passes with a mapping removed, or it passes without the sibling and without the SKIPPED line. A worktree under <code>~/development/wt</code> has no <code>../boardhub-ai-services</code>, so run it with <code>REQUIRE_AGENT_CHECKOUT=1</code> to be sure it ran.</p></div>
       </div>
     </article>
@@ -2224,10 +2226,10 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
     </article>
 
     <article class="test" data-id="G9-8">
-      <div class="test-top"><span class="tid">G9-8</span><span class="tname">The AI service account has no published default</span><input class="chk" type="checkbox" aria-label="G9-8 passed"></div>
+      <div class="test-top"><span class="tid">G9-8</span><span class="tname">The AI service account's default is the dev seed's, and nothing more</span><input class="chk" type="checkbox" aria-label="G9-8 passed"></div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p>Comment out <code>MAGALES_SERVICE_*</code> in <code>.env</code>, restart <code>ai-services</code>: the log carries one explicit <code>MAGALES_SERVICE_USERNAME / MAGALES_SERVICE_PASSWORD are not set</code> error and AI answers read as empty. Restore them and it authenticates again. Neither compose file nor <code>.env.example</code> contains a working pair.</p></div>
-        <div><p class="lbl fail">Fails if</p><p>It authenticates with the variables unset — something is still supplying the default. That is what made finding 1 read as closed for three days while the credential was unchanged.</p></div>
+        <div><p class="lbl pass">Expect</p><p>Since batch 19 (infra <code>bed139a</code>) compose and <code>.env.example</code> default <code>MAGALES_SERVICE_USERNAME</code>/<code>MAGALES_SERVICE_PASSWORD</code> to the dev seed's <code>ai-service</code> / <code>P@ssw0rd</code> on purpose. That account is harmless by construction: logging in as it returns 200 and <code>GET /api/me</code> shows <code>roles: []</code>, <code>permissions: []</code>, <code>platformAdmin: false</code>. Outside dev the default cannot work: the seed only runs where compose lists it, and without <code>APP_SECURITY_ALLOW_DEV_CONFIG=true</code> the API refuses to boot while any ACTIVE user still holds a seeded password. Setting the variables in <code>.env</code> to another account and restarting <code>ai-services</code> makes it use that one.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The <code>ai-service</code> account holds any role, permission or platform-admin flag, or a non-dev configuration boots with a seeded password still active.</p></div>
       </div>
     </article>
   </section>
@@ -2256,8 +2258,8 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
     <article class="test" data-id="G10-3">
       <div class="test-top"><span class="tid">G10-3</span><span class="tname">Opening a record keeps the conversation</span><input class="chk" type="checkbox" aria-label="G10-3 passed"></div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p>From a <b>floating</b> panel, click a meeting mention. The panel docks, the record opens beside it, and the conversation is still there and still scrolled to the same answer.</p></div>
-        <div><p class="lbl fail">Fails if</p><p>The record loads underneath the panel, or the panel closes. Try it from fullscreen and floating both — only fullscreen was handled before.</p></div>
+        <div><p class="lbl pass">Expect</p><p>From a <b>floating</b> panel, click a meeting mention. The record opens in-app (no page reload), the panel stays where the user put it (floating keeps floating over the record; <code>openInApp</code> never changes the mode, in Angular as in React), and the conversation is still there and still scrolled to the same answer.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The page reloads, the panel closes, or the conversation is lost. Try it from fullscreen and floating both — only fullscreen was handled before.</p></div>
       </div>
     </article>
 
@@ -2620,7 +2622,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
     <article class="test" data-id="G16-4">
       <div class="test-top"><span class="tid">G16-4</span><span class="tname">Every tenant has its own roles</span><input class="chk" type="checkbox" aria-label="G16-4 passed"></div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p><code>select tenant_id, count(*) from roles group by tenant_id</code> returns a row per tenant, each with the <b>same</b> count — 8 on the seeded stack. Delete one tenant's roles and its <code>role_permissions</code>, restart the API, and they come back.</p></div>
+        <div><p class="lbl pass">Expect</p><p><code>select tenant_id, count(*) from roles group by tenant_id</code> returns a row per tenant, each with at least the same 7 system roles (AUDITOR, BOARD_CHAIRMAN, BOARD_MEMBER, BOARD_SECRETARY, GUEST, SYSTEM_ADMIN, TENANT_ADMIN; <code>is_system</code> true); a tenant with custom roles has more (acme 10 on a used stack). Delete one tenant's roles and its <code>role_permissions</code>, restart the API, and they come back.</p></div>
         <div><p class="lbl fail">Fails if</p><p>Only one tenant has any. Finding 61: both seed files hardcoded <code>tenant_id</code> to the demo tenant and guarded on <code>code</code> alone, so the second seeded tenant had <b>zero</b> roles. In a multi-tenant SaaS that is not a seeding detail — it is the shape of the product being wrong in the fixture everyone develops against.</p></div>
       </div>
     </article>
@@ -3246,10 +3248,10 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
     </article>
 
     <article class="test" data-id="G23-7">
-      <div class="test-top"><span class="tid">G23-7</span><span class="tname">An auditor's write is logged once and still succeeds</span><input class="chk" type="checkbox" aria-label="G23-7 passed"></div>
+      <div class="test-top"><span class="tid">G23-7</span><span class="tname">An auditor's write is logged once and refused</span><input class="chk" type="checkbox" aria-label="G23-7 passed"></div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p>As <code>test11</code>, <code>POST /api/decisions</code> with a valid body (board <code>aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa</code>). It returns 201 as before. <code>docker logs boardhub-api 2&gt;&amp;1 | grep AUTHZ_SHADOW_DENY | grep &lt;test11 id&gt;</code> shows exactly one line with <code>module=DECISIONS permission=decisions.create method=POST path=/decisions roles=[AUDITOR] reason=MISSING_PERMISSION serviceAccount=false</code>. Delete the probe decision afterwards.</p></div>
-        <div><p class="lbl fail">Fails if</p><p>The write is refused, or there are zero or two lines for it.</p></div>
+        <div><p class="lbl pass">Expect</p><p>As <code>test11</code>, <code>POST /api/decisions</code> with a valid body (board <code>aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa</code>). DECISIONS has been in ENFORCE since batch 18 (G27), so it returns <span class="num">403</span> <code>PERMISSION_DENIED</code> "Missing permission: decisions.create" (in batch 17's SHADOW mode it was 201). <code>docker logs boardhub-api 2&gt;&amp;1 | grep AUTHZ_DENY | grep &lt;test11 id&gt;</code> shows exactly one line with <code>module=DECISIONS permission=decisions.create method=POST path=/decisions roles=[AUDITOR] reason=MISSING_PERMISSION serviceAccount=false</code>. Nothing is written.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The write succeeds, or there are zero or two lines for it.</p></div>
       </div>
     </article>
 
@@ -3522,7 +3524,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
     <article class="test" data-id="G26-14">
       <div class="test-top"><span class="tid">G26-14</span><span class="tname">The live soak runs and reports every module</span><input class="chk" type="checkbox" aria-label="G26-14 passed"></div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p>From boardhub-infra, with <code>../boardhub</code> on the batch-17 branch: <code>python3 scripts/authz-soak.py --list</code> prints 174 gated handlers (173 since batch 18 removed the convert stub), and <code>--bodyless</code> prints the handlers the sweep sends with only random ids (review them before the first run) and skips <code>AiSettingsController#test</code>. Then <code>python3 scripts/authz-soak.py</code>: every user's <code>/me</code> matches the role catalog (no <code>DRIFT</code>), there is no <code>SIDE_EFFECT</code>, <code>MISMATCH</code>, <code>AUTHZ_SHADOW_ERROR</code> or <code>5XX</code> line anywhere (uploads with no file part now answer 400 <code>MISSING_PART</code> or <code>BAD_MULTIPART</code>; before the batch-17 fixes <code>POST /settings/branding/logo</code> and five other upload routes answered 500), and the table has a row per module. AUDIT, ROLES, SETTINGS and USERS are QUIET. In batch 17 DECISIONS and TASKS were BLOCKED (PER_RECORD); since batch 18 they run in ENFORCE and are QUIET, and every module is QUIET (G27-20). The run ends with <code>RESULT: PASS</code> and exit 0. Paste the table into the batch notes.</p></div>
+        <div><p class="lbl pass">Expect</p><p>From boardhub-infra, with <code>../boardhub</code> on the batch-17 branch: <code>python3 scripts/authz-soak.py --list</code> prints the gated handlers (174 in batch 17, 173 in batch 18, 213 on batch R), and <code>--bodyless</code> prints the handlers the sweep sends with only random ids (review them before the first run) and skips <code>AiSettingsController#test</code>. Then <code>python3 scripts/authz-soak.py</code>: every user's <code>/me</code> matches the role catalog (no <code>DRIFT</code>), there is no <code>SIDE_EFFECT</code>, <code>MISMATCH</code>, <code>AUTHZ_SHADOW_ERROR</code> or <code>5XX</code> line anywhere (uploads with no file part now answer 400 <code>MISSING_PART</code> or <code>BAD_MULTIPART</code>; before the batch-17 fixes <code>POST /settings/branding/logo</code> and five other upload routes answered 500), and the table has a row per module. AUDIT, ROLES, SETTINGS and USERS are QUIET. In batch 17 DECISIONS and TASKS were BLOCKED (PER_RECORD); since batch 18 they run in ENFORCE and are QUIET, and every module is QUIET (G27-20). The run ends with <code>RESULT: PASS</code> and exit 0. Since batch 21 a URL-rule 403 carries <code>code: FORBIDDEN</code> ("Access denied"); the script counts it under <code>url</code> as before. <code>POST /transactions/external/{number}/import</code> answers 503 <code>UPSTREAM_UNAVAILABLE</code> on a stack without the external transactions system; that is listed as an UPSTREAM warning, not a 5xx failure. Paste the table into the batch notes.</p></div>
         <div><p class="lbl fail">Fails if</p><p>The script cannot run, a wave-1 module (since batch 18, any module) is BLOCKED, any 2xx write, any 5xx, or an <code>UNCLASSIFIED</code> deny nobody can explain.</p></div>
       </div>
     </article>
@@ -3713,7 +3715,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
     <article class="test" data-id="G27-20">
       <div class="test-top"><span class="tid">G27-20</span><span class="tname">The live soak is QUIET for every module</span><input class="chk" type="checkbox" aria-label="G27-20 passed"></div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p>From boardhub-infra, with <code>../boardhub</code> on the batch-18 branch and the stack rebuilt: <code>python3 scripts/authz-soak.py --list</code> prints 173 gated handlers (the convert stub is gone). <code>python3 scripts/authz-soak.py</code> (about 2,000 requests; the sweep says 172 handlers because it skips <code>AiSettingsController#test</code>, which would call the real AI provider) has no <code>DRIFT</code>, <code>SIDE_EFFECT</code>, <code>MISMATCH</code>, <code>AUTHZ_SHADOW_ERROR</code> or <code>5XX</code> line; DECISIONS and TASKS show mode ENFORCE with <code>perR</code> 0, their record-rule denies under <code>rrule</code>, and the verdict <code>QUIET [assistant path unchecked until F46]</code>; every module is QUIET. Since batch 19 the script no longer prints that tag: the assistant's path is checked as the person (G28-4, G28-5), and a module's verdict instead notes any <code>via=assistant</code> or service-account <code>AUTHZ_</code> lines seen in the window. The run ends with <code>RESULT: PASS</code> and exit 0. The batch-18 run on 9 December 2026 sent 2,064 requests with 0 failures.</p></div>
+        <div><p class="lbl pass">Expect</p><p>From boardhub-infra, with <code>../boardhub</code> on the batch-18 branch and the stack rebuilt: <code>python3 scripts/authz-soak.py --list</code> prints the gated handlers (173 in batch 18; 213 on batch R). <code>python3 scripts/authz-soak.py</code> (about 2,000 requests, 2,544 on batch R; the sweep skips one handler because it skips <code>AiSettingsController#test</code>, which would call the real AI provider) has no <code>DRIFT</code>, <code>SIDE_EFFECT</code>, <code>MISMATCH</code>, <code>AUTHZ_SHADOW_ERROR</code> or <code>5XX</code> line; DECISIONS and TASKS show mode ENFORCE with <code>perR</code> 0, their record-rule denies under <code>rrule</code>, and the verdict <code>QUIET [assistant path unchecked until F46]</code>; every module is QUIET. Since batch 19 the script no longer prints that tag: the assistant's path is checked as the person (G28-4, G28-5), and a module's verdict instead notes any <code>via=assistant</code> or service-account <code>AUTHZ_</code> lines seen in the window. The run ends with <code>RESULT: PASS</code> and exit 0 (coded URL-rule 403s count under <code>url</code>; an unconfigured integration's 503 <code>UPSTREAM_UNAVAILABLE</code> is a warning, see G26-14). The batch-18 run on 9 December 2026 sent 2,064 requests with 0 failures; the batch R run on 13 December 2026 sent 2,544 with 0 failures.</p></div>
         <div><p class="lbl fail">Fails if</p><p>Any module is BLOCKED, any 2xx write or 5xx, or <code>RESULT: FAIL</code>.</p></div>
       </div>
     </article>
@@ -3721,10 +3723,10 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
     <article class="test" data-id="G27-21">
       <div class="test-top"><span class="tid">G27-21</span><span class="tname">The backend and UI proofs pass</span><input class="chk" type="checkbox" aria-label="G27-21 passed"></div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p>In boardhub: <code>./mvnw -q test -Dtest='PermissionCheckTest,PermissionWaveTwoEnforceTest,PermissionServiceChecksShadowTest,BoardLifecycleAccessTest,SignDelegationVisibilityTest,BadSortParameterTest,PermissionWaveOneEnforceTest,PermissionDivergenceMatrixTest,PermissionCoverageTest'</code> passes; the full run is 432 tests with 0 failures (8 known JDK 25 errors locally). The divergence baseline has 860 rows (679 INTENDED, 81 URL_STRICTER, 1 OPEN_QUESTION, 99 RECORD_RULE, no PER_RECORD); the RECORD_RULE rows cover the 13 ruled DECISIONS and TASKS handlers, <code>MinutesController#approve</code> and the sign-delegation revoke and delete, and coverage counts 221 writes, 170 gated, 51 exempt, 16 rule-mapped handlers and 7 rule beans. The CI run shows <code>NoSeedBootIT</code> and <code>RoleModelMigrationIT</code> green. In boardhub-ui: <code>npm run test:ci</code> passes (Vitest, <code>junit.xml</code> written), including <code>src/lib/permissions/permissions.test.ts</code>, <code>src/router.test.ts</code> (every Angular-guarded route and every R5 create/edit route has its gate), <code>src/pages/dashboard</code>, <code>src/pages/decision-detail/decision-detail.test.tsx</code> and <code>src/pages/task-detail/task-detail.test.tsx</code>.</p></div>
+        <div><p class="lbl pass">Expect</p><p>In boardhub: <code>./mvnw -q test -Dtest='PermissionCheckTest,PermissionWaveTwoEnforceTest,PermissionServiceChecksShadowTest,BoardLifecycleAccessTest,SignDelegationVisibilityTest,BadSortParameterTest,PermissionWaveOneEnforceTest,PermissionDivergenceMatrixTest,PermissionCoverageTest'</code> passes; the full run has 0 failures (771 tests on batch R, with the 8 known JDK 25 Mockito errors locally). The divergence baseline has 1,055 rows on batch R (855 INTENDED, 101 URL_STRICTER, 99 RECORD_RULE, no OPEN_QUESTION or PER_RECORD); the RECORD_RULE rows cover the ruled DECISIONS and TASKS handlers, <code>MinutesController#approve</code> and the sign-delegation revoke and delete, and <code>PermissionCoverageTest</code> pins the write count (268 writes, 210 gated, 58 exempt on batch R). The CI run shows <code>NoSeedBootIT</code> and <code>RoleModelMigrationIT</code> green. In boardhub-ui: <code>npm run test:ci</code> passes (Vitest, <code>junit.xml</code> written), including <code>src/lib/permissions/permissions.test.ts</code>, <code>src/router.test.ts</code> (every Angular-guarded route and every R5 create/edit route has its gate), <code>src/pages/decision-detail/decision-detail.test.tsx</code> and <code>src/pages/task-detail/task-detail.test.tsx</code>.</p></div>
         <div><p class="lbl fail">Fails if</p><p>Any test fails, or the divergence matrix finds a row not in <code>divergence-baseline.tsv</code>.</p></div>
       </div>
-      <div class="gap"><b>Lost in the port.</b> The Angular cross-repo citation specs (<code>REQUIRE_BACKEND_CHECKOUT=1</code>, which read the sibling boardhub to check the gates' cited lines) have no React equivalent: no React test reads <code>REQUIRE_BACKEND_CHECKOUT</code>.</div>
+      <div class="gap"><b>Lost in the port.</b> The Angular cross-repo citation specs (<code>REQUIRE_BACKEND_CHECKOUT=1</code>, which read the sibling boardhub to check the gates' cited lines) have no React equivalent: no React test reads <code>REQUIRE_BACKEND_CHECKOUT</code>. Nor is there a React test under <code>src/pages/dashboard</code> (the Angular dashboard spec was not ported).</div>
     </article>
 
     <article class="test" data-id="G27-22">
@@ -4261,8 +4263,8 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
     <article class="test" data-id="G30-25">
       <div class="test-top"><span class="tid">G30-25</span><span class="tname">Reminder offsets are bounded and de-duplicated; SMS goes after the commit</span><input class="chk" type="checkbox" aria-label="G30-25 passed"></div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p>As <code>test6</code>, on a probe meeting three weeks ahead, <code>POST /api/meetings/{id}/invitations/send</code> with <code>{"sendInPlatform":true,"reminderSchedule":["7d","7d","400d","99999999999d","12345678h","2x"]}</code>: 200, not 409 or 500. SQL <code>SELECT offset_label FROM meeting_reminders WHERE meeting_id='&lt;id&gt;' AND NOT is_deleted</code> is exactly one row, <code>7d</code>; the API log has an "Ignoring unrecognized reminder offset" line for each of the others. With SMS ticked and a phone on test3 (as G30-7), the <code>SMS MOCK</code> line appears only after the request returns, and a send that fails after the attendees are processed sends no SMS. In boardhub, <code>mvn -q test -Dtest=InvitationServiceTest</code> passes. Cleanup: clear test3's phone and delete the meeting.</p></div>
-        <div><p class="lbl fail">Fails if</p><p>A duplicate label answers 409, a huge offset answers 500 or is stored, or an SMS is sent for a rolled-back request.</p></div>
+        <div><p class="lbl pass">Expect</p><p>As <code>test6</code>, on a probe meeting three weeks ahead, <code>POST /api/meetings/{id}/invitations/send</code> with <code>{"sendInPlatform":true,"reminderSchedule":["7d","7d"]}</code>: 200, not 409, and SQL <code>SELECT offset_label FROM meeting_reminders WHERE meeting_id='&lt;id&gt;' AND NOT is_deleted</code> is exactly one row, <code>7d</code>. Each of <code>["400d"]</code>, <code>["99999999999d"]</code>, <code>["12345678h"]</code> and <code>["2x"]</code> answers <span class="num">400</span> <code>INVALID_REMINDER_OFFSET</code> and stores nothing (since batch 20, <code>7015eba</code>: an unreadable or out-of-range offset is refused, not silently ignored). With SMS ticked and a phone on test3 (as G30-7), the <code>SMS MOCK</code> line appears only after the request returns, and a send that fails after the attendees are processed sends no SMS. In boardhub, <code>mvn -q test -Dtest=InvitationServiceTest</code> passes. Cleanup: clear test3's phone and delete the meeting.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A duplicate label answers 409, a huge or unreadable offset answers 500, 200 or is stored, or an SMS is sent for a rolled-back request.</p></div>
       </div>
     </article>
 
@@ -4357,7 +4359,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
     <article class="test" data-id="G30-37">
       <div class="test-top"><span class="tid">G30-37</span><span class="tname">Committee profile fields and /boards/:id/edit</span><input class="chk" type="checkbox" aria-label="G30-37 passed"></div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p>As <code>test6</code>, Boards, create a committee "G30 probe profile": the form has committee nature, term start and end and meeting frequency, and the saved committee's page shows a profile row with them (and its quorum type). <b>Edit</b> opens <code>/boards/&lt;id&gt;/edit</code> with the form filled in; a change saves. As <code>test3</code> (no <code>boards.edit</code>) typing <code>/boards/&lt;id&gt;/edit</code> does not open the form. Cleanup: delete the probe committee as admin.</p></div>
+        <div><p class="lbl pass">Expect</p><p>As <code>admin</code> (creating a board or committee is TENANT_ADMIN/SUPER_ADMIN only: <code>POST /boards</code> in <code>SecurityConfig</code>; <code>test6</code> gets "Access denied"), Boards, create a committee "G30 probe profile": the form has committee nature, term start and end and meeting frequency, and the saved committee's page shows a profile row with them (and its quorum type). As <code>test6</code> (BOARD_SECRETARY, holds <code>boards.edit</code>), <b>Edit</b> opens <code>/boards/&lt;id&gt;/edit</code> with the form filled in; a change saves. As <code>test3</code> (no <code>boards.edit</code>) typing <code>/boards/&lt;id&gt;/edit</code> does not open the form. Cleanup: delete the probe committee as admin.</p></div>
         <div><p class="lbl fail">Fails if</p><p>A field is missing or not saved, Edit opens an empty form, or test3 reaches the edit form.</p></div>
       </div>
     </article>
@@ -4521,9 +4523,9 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
     </article>
 
     <article class="test" data-id="G31-17">
-      <div class="test-top"><span class="tid">G31-17</span><span class="tname">Every 4xx has a code, and the two lists match at 152</span><input class="chk" type="checkbox" aria-label="G31-17 passed"></div>
+      <div class="test-top"><span class="tid">G31-17</span><span class="tname">Every 4xx has a code, and the two lists match at 154</span><input class="chk" type="checkbox" aria-label="G31-17 passed"></div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p>In boardhub <code>grep -vc '^\s*#\|^\s*$' src/test/resources/api-error-codes.txt</code> is 152, and <code>mvn -q test -Dtest=ApiErrorCodeInventoryTest</code> passes (every code thrown in the source is listed, and none is <code>ERROR</code>). In boardhub-ui <code>API_ERROR_CODES</code> in <code>src/lib/utils/api-error-codes.ts</code> has the same 152, and <code>npx vitest run src/lib/utils/api-error-codes.test.ts</code> passes, each code with <code>en</code> and Arabic <code>ar</code> text, run from a checkout with <code>../boardhub</code> beside it so the inventory comparison actually runs. A request with another tenant's token answers <code>TENANT_MISMATCH</code> in both <code>code</code> and the old <code>errorCode</code>. Known gap: about 45 service checks still answer the generic <code>FORBIDDEN</code> (F152), which the UI shows as neutral text.</p></div>
+        <div><p class="lbl pass">Expect</p><p>In boardhub <code>grep -vc '^\s*#\|^\s*$' src/test/resources/api-error-codes.txt</code> is 154 (152 until batch R added <code>DUPLICATE_NATIONAL_ID</code> and <code>NOT_MEETING_PARTICIPANT</code>), and <code>mvn -q test -Dtest=ApiErrorCodeInventoryTest</code> passes (every code thrown in the source is listed, and none is <code>ERROR</code>). In boardhub-ui <code>API_ERROR_CODES</code> in <code>src/lib/utils/api-error-codes.ts</code> has the same 154, and <code>npx vitest run src/lib/utils/api-error-codes.test.ts</code> passes, each code with <code>en</code> and Arabic <code>ar</code> text, run from a checkout with <code>../boardhub</code> beside it so the inventory comparison actually runs. A request with another tenant's token answers <code>TENANT_MISMATCH</code> in both <code>code</code> and the old <code>errorCode</code>. Known gap: about 45 service checks still answer the generic <code>FORBIDDEN</code> (F152), which the UI shows as neutral text.</p></div>
         <div><p class="lbl fail">Fails if</p><p>The counts differ, a code has no Arabic text, or a 4xx body has no <code>code</code>.</p></div>
       </div>
       <div class="gap"><b>Run it where the sibling exists.</b> The inventory comparison returns early and silently (no skip line) when <code>../boardhub/src/test/resources/api-error-codes.txt</code> is missing, which is the case in a <code>~/development/wt</code> worktree.</div>
