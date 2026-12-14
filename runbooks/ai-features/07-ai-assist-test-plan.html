@@ -4791,6 +4791,179 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
 
   </section>
 
+  <section>
+    <div class="sec-head"><span class="sec-tag">G36</span><h2>Documents are private until shared, keep their versions and history; a draft meeting is seen only by its circle</h2></div>
+    <p class="sec-note">Owner decisions of 14 Dec 2026 (DC45/F170, DC46/F171; DC47 unchanged). Branches <code>feature/batch-r-sharing</code> (API, migration V38), <code>feature/react-sharing</code> (UI), <code>feature/ai-sharing</code> (assistant retrieval). Users (tenant <code>acme</code>, <code>test@123</code>): <code>test6</code> secretary of NRC and BOD, <code>test5</code> chair of NRC, <code>test1</code> chair of BOD and member of NRC, <code>test3</code> member of BOD and NRC, <code>test11</code> observer of BOD, <code>admin</code> (<code>P@ssw0rd</code>) tenant admin and chair of BOD, not on NRC. The API checks G36-1 to G36-15 are scripted: <code>python3 -I runbooks/ai-features/scripts/sharing_live.py</code> (needs the stack on 8080 and <code>docker</code> for the database lookups; it creates its own documents and a draft, and deletes the draft) prints one PASS/FAIL line per id. RESULT lines record the run of 2026-12-14.</p>
+
+    <article class="test" data-id="G36-1">
+      <div class="test-top"><span class="tid">G36-1</span><span class="tname">An upload is private to its owner, a tenant admin included</span><input class="chk" type="checkbox" aria-label="G36-1 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>test6</code>, upload a file in the Library. Its card shows the lock icon (<code>doc-access-private</code>) and <code>GET /api/documents/{id}</code> answers <code>myAccess: FULL</code>, <code>shared: false</code>. As <code>test3</code>, <code>test1</code> and <code>admin</code>: the document is in no Library list, and <code>/documents/{id}</code>, <code>/content</code>, <code>/history</code>, <code>/versions</code> and <code>/sharing</code> all answer 403 <code>DOCUMENT_ACCESS_DENIED</code>; <code>DELETE</code> by the admin is refused the same way. Opening <code>/library/{id}</code> as <code>test3</code> shows "You don't have access to this document" (<code>library-no-access</code>).</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Anyone but the owner lists, opens, downloads or deletes it; the tenant admin's role (every <code>documents.*</code> code) is enough to read it.</p></div>
+      </div>
+      <p class="sec-note" data-result="G36-1"><b>Run 2026-12-14:</b> PASS (API) and PASS in the browser: test3 opening /library/&lt;id&gt; sees the no-access state (ar).</p>
+    </article>
+
+    <article class="test" data-id="G36-2">
+      <div class="test-top"><span class="tid">G36-2</span><span class="tname">Share by email at Can view</span><input class="chk" type="checkbox" aria-label="G36-2 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>test6</code>, Share (<code>row-share</code>), type <code>test3</code>'s email (any case) and <code>nobody@nowhere.test</code>, separated by a comma, level Can view, Invite. The list shows <code>test6</code> "(You)" with Full access and <code>test3</code> with Can view; a toast names the email that matched nobody. <code>test3</code> gets a bell notification that opens <code>/library/{id}</code>, lists and downloads the file, but Edit details is absent and <code>PATCH</code> answers 403 <code>DOCUMENT_EDIT_DENIED</code>; inviting someone else answers 403 <code>DOCUMENT_SHARE_DENIED</code>. The dialog opens read-only for <code>test3</code>. <code>test1</code> still has no access.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The viewer can edit or share, an unknown email is silently dropped, or the invitee is not notified.</p></div>
+      </div>
+      <p class="sec-note" data-result="G36-2"><b>Run 2026-12-14:</b> PASS: email in capitals resolved, nobody@nowhere.test returned as unresolved, test3 notified once, viewer refused edit and share.</p>
+    </article>
+
+    <article class="test" data-id="G36-3">
+      <div class="test-top"><span class="tid">G36-3</span><span class="tname">Can edit renames, and the history names who did it</span><input class="chk" type="checkbox" aria-label="G36-3 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>test6</code> changes <code>test3</code> to Can edit. <code>test3</code> renames the document (Edit details). Version history → Activity shows, newest first: Renamed (by <code>test3</code>, from and to), Access changed (Can view → Can edit), Shared with <code>test3</code>, Created, each with the person and the time in the organisation's timezone.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A change is missing, shows the wrong person, or an editor can change confidentiality (Full access only: 403 <code>DOCUMENT_SHARE_DENIED</code>).</p></div>
+      </div>
+      <p class="sec-note" data-result="G36-3"><b>Run 2026-12-14:</b> PASS: history RENAMED (by test3), ACCESS_CHANGED, SHARED, CREATED.</p>
+    </article>
+
+    <article class="test" data-id="G36-4">
+      <div class="test-top"><span class="tid">G36-4</span><span class="tname">New versions are kept and an older one restores</span><input class="chk" type="checkbox" aria-label="G36-4 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>test3</code> (Can edit), Version history → Upload new version with a note. Versions lists v2 (current, by <code>test3</code>, with the note) and v1; downloading v1 gives the original file, the current download the new one. Restore v1 (confirm): a v3 appears, marked "restored from v1", and the current download is the original file again; v2 still downloads. A Can view person sees no Restore or Upload action (and the API answers 403).</p></div>
+        <div><p class="lbl fail">Fails if</p><p>An old file is lost, restore overwrites history instead of adding a version, or a viewer can restore.</p></div>
+      </div>
+      <p class="sec-note" data-result="G36-4"><b>Run 2026-12-14:</b> PASS: versions [2, 1]; v1 and v2 download their own bytes; restore gives v3 with the v1 file.</p>
+    </article>
+
+    <article class="test" data-id="G36-5">
+      <div class="test-top"><span class="tid">G36-5</span><span class="tname">General access: only invited, a board's members, everyone; confidential stays out of everyone</span><input class="chk" type="checkbox" aria-label="G36-5 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>General access "Everyone in the organisation" (Can view): <code>test11</code> and <code>admin</code> list it. Marking it confidential now is refused (409 <code>DOCUMENT_CONFIDENTIAL_ORG_WIDE</code>). "Members of NRC": <code>test1</code> lists it, <code>test11</code> and <code>admin</code> do not. Back to "Only people invited": <code>test1</code> loses it. On a confidential document the organisation option is disabled with a hint. General access never grants Full access.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A wider option does not widen, a narrower one does not narrow, or a confidential document opens to the whole organisation.</p></div>
+      </div>
+      <p class="sec-note" data-result="G36-5"><b>Run 2026-12-14:</b> PASS: organisation, NRC members and invited-only each widen or narrow as stated; confidential refused while organisation-wide.</p>
+    </article>
+
+    <article class="test" data-id="G36-6">
+      <div class="test-top"><span class="tid">G36-6</span><span class="tname">Advanced: who can grant the AI assistant access</span><input class="chk" type="checkbox" aria-label="G36-6 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Meaning: "Allow the AI assistant to read this document" (on by default) lets the assistant, acting for a person on their delegated token, read the document for anyone who can read it; off, the assistant reads it for nobody (not in its lists, searches or retrieved passages), while people still open it themselves. "Who can grant the AI assistant access" decides who may flip that switch: Only people with Full access (default) or Anyone with access; only Full access changes this policy. Check: as a Can view <code>test3</code>, the switch is disabled and the API answers 403 <code>DOCUMENT_AI_GRANT_DENIED</code>; changing the policy answers 403 <code>DOCUMENT_SHARE_DENIED</code>. <code>test6</code> turns AI access off: the change is in the history; <code>test3</code> still opens the file.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A viewer can flip the switch under the Full-access policy, or the switch changes what people (not the assistant) can read.</p></div>
+      </div>
+      <p class="sec-note" data-result="G36-6"><b>Run 2026-12-14:</b> PASS: viewer refused (DOCUMENT_AI_GRANT_DENIED, DOCUMENT_SHARE_DENIED); owner switched it; the person still reads the file.</p>
+    </article>
+
+    <article class="test" data-id="G36-7">
+      <div class="test-top"><span class="tid">G36-7</span><span class="tname">Remove takes the access away, and every change is audited</span><input class="chk" type="checkbox" aria-label="G36-7 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>test6</code> chooses Remove on <code>test3</code>: <code>test3</code> loses the document from every list and gets 403 <code>DOCUMENT_ACCESS_DENIED</code>. Settings → Audit (as <code>admin</code>) lists one PERMISSION_CHANGE row per invite, level change, general-access and AI-access change and removal on that document, each with the person who made it.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The removed person still reads it, or a change has no audit row.</p></div>
+      </div>
+      <p class="sec-note" data-result="G36-7"><b>Run 2026-12-14:</b> PASS: removed viewer 403; 9 PERMISSION_CHANGE audit rows on the document.</p>
+    </article>
+
+    <article class="test" data-id="G36-8">
+      <div class="test-top"><span class="tid">G36-8</span><span class="tname">A paper linked to a meeting reaches that meeting's participants</span><input class="chk" type="checkbox" aria-label="G36-8 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Upload a document linked to a scheduled BOD meeting (<code>sourceType=MEETING</code>, as the assistant's "save to the Library and link to the meeting" does). BOD's members and the meeting's attendees (<code>test3</code>, <code>test11</code>) read it without being invited, and its Share dialog shows the meeting under "Through linked records"; <code>test5</code> (not on BOD) does not. A paper linked to a draft meeting reaches only the draft's circle (G36-11); someone who cannot see a draft cannot link a paper to it (404).</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A participant needs an invite, or a non-participant reads it.</p></div>
+      </div>
+      <p class="sec-note" data-result="G36-8"><b>Run 2026-12-14:</b> PASS: paper linked to BOD meeting #13 read by test3 and test11 (attendee/members), not by test9; Share dialog lists the meeting.</p>
+    </article>
+
+    <article class="test" data-id="G36-9">
+      <div class="test-top"><span class="tid">G36-9</span><span class="tname">Existing documents after V38</span><input class="chk" type="checkbox" aria-label="G36-9 passed"></div>
+      <div class="cli">SELECT owner_id IS NULL AS ownerless, general_access, is_confidential, count(*) FROM documents WHERE NOT is_deleted GROUP BY 1,2,3;</div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>A document uploaded by a person is owned by them (<code>owner_id</code> = <code>created_by</code>) and private, except through its meeting, board or signature request. A seeded (SYSTEM) document has no owner and is open to the organisation for view, unless confidential: then its board's members, or nobody until a tenant admin transfers it (the seeded confidential financial report). Every document has a version row and a CREATED history line. <code>test3</code> still lists the seeded BOD minutes.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A document is ownerless that a person uploaded, a document has no version, or a confidential seed is open to everyone.</p></div>
+      </div>
+      <p class="sec-note" data-result="G36-9"><b>Run 2026-12-14:</b> PASS: 2 seeded documents open to the organisation, uploads owned by their uploader, every document has a version and a CREATED line; the confidential seed is RESTRICTED and ownerless.</p>
+    </article>
+
+    <article class="test" data-id="G36-10">
+      <div class="test-top"><span class="tid">G36-10</span><span class="tname">Transfer ownership: the owner, or a tenant admin once the owner is gone</span><input class="chk" type="checkbox" aria-label="G36-10 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>admin</code>, <code>POST /api/documents/{id}/transfer-ownership</code> on <code>test6</code>'s document answers 403 <code>OWNERSHIP_TRANSFER_DENIED</code> (the owner is active). <code>GET /api/documents/ownerless</code> lists, for a tenant admin only, the documents whose owner is gone (none, deleted or deactivated), metadata only. Transferring one of those to a named person works; the history says "Ownership transferred" by the admin (<code>byAdmin</code>) and an audit row is written; the admin still cannot read it unless they transferred it to themselves, which is then visible in both. The owner can transfer from the Share dialog's Advanced section and keeps Full access.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>An admin takes an active owner's document, or a transfer leaves no trace.</p></div>
+      </div>
+      <p class="sec-note" data-result="G36-10"><b>Run 2026-12-14:</b> PASS: admin refused on an active owner's document; /documents/ownerless lists 4 for the admin and refuses test3.</p>
+    </article>
+
+    <article class="test" data-id="G36-11">
+      <div class="test-top"><span class="tid">G36-11</span><span class="tname">A draft meeting is seen only by its creator, the chair and the secretary</span><input class="chk" type="checkbox" aria-label="G36-11 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p><code>test6</code> creates a meeting on NRC (a draft). <code>test6</code> (creator, secretary) and <code>test5</code> (chair) find it in Meetings, the calendar, search by number, the board's meetings and Drafts, and open it with its agenda. <code>test1</code> and <code>test3</code> (NRC members) and <code>admin</code> find it nowhere, and <code>/meetings/{id}</code> and every sub-route (agenda items, attendees, preparations, attachments and their downloads, the meeting chat, minutes, votes and board packs by meeting, the standalone agenda-item list and item) answer 404. The assistant asked "list my meetings" as <code>test3</code> does not mention it.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Anyone outside the circle sees its title, number or date anywhere, or gets 403 instead of 404.</p></div>
+      </div>
+      <p class="sec-note" data-result="G36-11"><b>Run 2026-12-14:</b> PASS: NRC draft by test6 seen by test6 and test5 in list, detail, agenda, search and calendar; test1, test3 and admin get nothing and 404. In the browser test3 does not see it, test5 sees it without Share.</p>
+    </article>
+
+    <article class="test" data-id="G36-12">
+      <div class="test-top"><span class="tid">G36-12</span><span class="tname">Counts leave out drafts the person cannot see</span><input class="chk" type="checkbox" aria-label="G36-12 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The DRAFT count of <code>GET /api/meetings/stats</code> and the dashboard's meetings tile is at least one lower for <code>test3</code> than for <code>test6</code> while the G36-11 draft exists; reports list it only for its circle.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A count includes a draft the person cannot open.</p></div>
+      </div>
+      <p class="sec-note" data-result="G36-12"><b>Run 2026-12-14:</b> PASS: DRAFT count test6 5 vs test3 0 in /meetings/stats and the dashboard.</p>
+    </article>
+
+    <article class="test" data-id="G36-13">
+      <div class="test-top"><span class="tid">G36-13</span><span class="tname">Only the creator shares a draft</span><input class="chk" type="checkbox" aria-label="G36-13 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>On the draft's page only <code>test6</code> sees Share (<code>meeting-share</code>); <code>test5</code> (chair) does not, and the API refuses the chair with 403 <code>MEETING_SHARE_DENIED</code> (a member who cannot see the draft gets 404). <code>test6</code> shares it with <code>test3</code>: <code>test3</code> is notified and now sees it everywhere G36-11 lists; <code>test1</code> still does not. Removing <code>test3</code> hides it again. Each share and removal writes a PERMISSION_CHANGE audit row on the meeting.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Someone other than the creator manages the shares, or a share does not grant (or a removal does not take away) sight of the draft.</p></div>
+      </div>
+      <p class="sec-note" data-result="G36-13"><b>Run 2026-12-14:</b> PASS: chair refused (MEETING_SHARE_DENIED), member 404; share to test3 grants sight and notifies; removal hides it; 2 audit rows. Browser: Share only for the creator (test6), dialog checked in ar and en.</p>
+    </article>
+
+    <article class="test" data-id="G36-14">
+      <div class="test-top"><span class="tid">G36-14</span><span class="tname">A draft is never announced</span><input class="chk" type="checkbox" aria-label="G36-14 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Sending invitations for the draft answers 409 <code>MEETING_IS_DRAFT</code> ("schedule the meeting first") and no attendee gets a notification, e-mail or SMS; a reminder of a draft waits unsent until the meeting is scheduled.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>An attendee outside the circle hears of the draft.</p></div>
+      </div>
+      <p class="sec-note" data-result="G36-14"><b>Run 2026-12-14:</b> PASS: 409 MEETING_IS_DRAFT; no notification row.</p>
+    </article>
+
+    <article class="test" data-id="G36-15">
+      <div class="test-top"><span class="tid">G36-15</span><span class="tname">Once scheduled, normal visibility applies</span><input class="chk" type="checkbox" aria-label="G36-15 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Schedule the draft (Submit, or the chair's approve and invite). <code>test3</code> and <code>admin</code> now see it as before; sharing it answers 409 <code>MEETING_NOT_DRAFT</code> and the Share button is gone.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A scheduled meeting stays hidden.</p></div>
+      </div>
+      <p class="sec-note" data-result="G36-15"><b>Run 2026-12-14:</b> PASS: scheduled meeting visible to test3 and admin; share answers MEETING_NOT_DRAFT.</p>
+    </article>
+
+    <article class="test" data-id="G36-16">
+      <div class="test-top"><span class="tid">G36-16</span><span class="tname">The assistant never quotes a document the person cannot read</span><input class="chk" type="checkbox" aria-label="G36-16 passed"></div>
+      <div class="cli">scripts/ai-curl.sh POST /v1/rag/ingest/magales
+scripts/ai-curl.sh POST /v1/rag/search -H 'Content-Type: application/json' -H "X-User-Token: $TOKEN" -d '{"query":"&lt;a phrase only in the private file&gt;"}'</div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>After an ingest, a search with <code>test6</code>'s token returns the private document's passage (<code>document:&lt;id&gt;</code>); with <code>test3</code>'s token it does not, and appears once <code>test3</code> is invited. In the assistant, <code>test3</code> asking about the file's content gets no quote of it. With AI access off, no person's assistant quotes it (its delegated token is refused by <code>GET /documents/readable</code>). The API cannot answer → no library passage at all.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A passage of a document reaches someone who cannot open it.</p></div>
+      </div>
+      <p class="sec-note" data-result="G36-16"><b>Run 2026-12-14:</b> PASS: /v1/rag/search with test6's token finds the private passage, test3's finds nothing until invited; /api/ai/assist as test3 (delegated) does not cite it with AI access off and cites it when on; test9 never gets it.</p>
+    </article>
+
+    <article class="test" data-id="G36-17">
+      <div class="test-top"><span class="tid">G36-17</span><span class="tname">The Share dialog and Version history read well in Arabic and English</span><input class="chk" type="checkbox" aria-label="G36-17 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>In both languages: the dialog has the invite field "Email or group, separated by commas" with suggestions (people, boards, roles), the level select and Invite; the access list with the owner "(You)" first; General access with its three options; Copy link (a toast; the link opens the document for people with access only); Advanced with the AI switch and policy. Version history is a side sheet with Versions and Activity. RTL in Arabic: the sheet opens from the reading side, icons and selects sit on the correct side, nothing in English.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A raw key, the other language, a broken RTL layout, or a control missing.</p></div>
+      </div>
+      <p class="sec-note" data-result="G36-17"><b>Run 2026-12-14:</b> PASS: Share dialog, Version history (Versions and Activity) and the draft Share dialog captured in ar (RTL) and en; no raw keys, no console errors. Activity names people in the reader's language (fixed during the run).</p>
+    </article>
+
+    <article class="test" data-id="G36-18">
+      <div class="test-top"><span class="tid">G36-18</span><span class="tname">Gates</span><input class="chk" type="checkbox" aria-label="G36-18 passed"></div>
+      <div class="cli">cd boardhub &amp;&amp; TZ=UTC mvn -q test
+cd boardhub-ui &amp;&amp; npx tsc -b &amp;&amp; npm run lint &amp;&amp; npm run test:ci &amp;&amp; npm run build
+cd boardhub-ai-services &amp;&amp; ./.venv/bin/python -m pytest -q</div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Green, apart from the 8 <code>JwtAuthenticationFilterTest</code>/<code>DecisionEscalationServiceTest</code> errors that are Mockito on JDK 25. <code>DocumentSharingTest</code> and <code>MeetingDraftVisibilityTest</code> cover every check above. Run the backend with the JVM in UTC (or after 03:00 Riyadh time): the test harness starts memberships on the machine's date, which is tomorrow in UTC between midnight and the UTC midnight.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Anything else is red.</p></div>
+      </div>
+      <p class="sec-note" data-result="G36-18"><b>Run 2026-12-14:</b> PASS: backend 793 tests, only the 8 known JDK 25 Mockito errors; UI tsc, lint, 763 tests and build green; ai-services 366 passed, 3 skipped.</p>
+    </article>
+  </section>
+
   <footer>
     <p>Sections <b>R</b>, <b>P</b> and <b>V</b> were added 29 August 2026; <b>D</b> and <b>X</b> on 30 August when reminder delivery closed the R9 gap; <b>K</b>, <b>W</b> and <b>Z</b> later the same day for the reminder card, the assistant's workspace and timezone handling; <b>L</b>, <b>Q</b>, <b>T</b> and <b>O</b> on 1 September for cross-lingual retrieval, precedent detection, the mid-run interrupt and the Lucide icon migration; <b>Y</b>, <b>H</b> and <b>J</b> on 4 September for the co-edited draft, reminder provenance and the date/page corrections; <b>G8</b> to <b>G11</b> on 4 September for the collected rating, the insert menu and one clock across the platform; <b>G12</b> on 5 September for standing, delegation and the Library upload, <b>G13</b> the same day for recovering from a service token the backend has stopped accepting, and <b>G14</b> on 6 September for the recording that nginx cut at sixty seconds and the transcript that was one phrase repeated; <b>G15</b> on 9 September for the substitute nomination whose screens shipped to <code>develop</code> before the endpoint behind them existed, and the enum value Postgres refused; <b>G16</b> on 12 September for fifteen migrations that had never once executed, the constraint that was holding them back, and a seed that only knew about one tenant; <b>G17</b> on 13 September for suspension that finally suspends and seats that are finally a limit; <b>G2</b>, <b>G3</b> and <b>G4</b> the same day for inline linking, agent navigation and activity disclosure; <b>G5</b> and <b>G6</b> for record-specific next actions and the activity phase every tool must have; and <b>G7</b> for the legibility round — visible links, a chip that moves, and answer affordances. <b>G21</b> was added on 2 November 2026 for the security batch that closes the holes before first exposure. <b>G22</b> was added on 8 December 2026 for one role model: role rows, custom roles, SUPER_ADMIN as a platform flag, and the Tenant Admin mode. <b>G23</b> was added the same day for <code>GET /api/me</code> and permission checks in shadow mode. <b>G24</b> was added the same day for the screens' gates in shadow, <b>G25</b> for the fixes to what the batch-16 hunter and reviewer found, and <b>G22-0</b> as the check to run before the V19 upgrade. <b>G26</b> was added the same day for step 5 wave 1 (batch 17): AUDIT, ROLES, SETTINGS and USERS in ENFORCE, V20's secretary and member codes, the chair approving minutes, self-service delegations and signatures, the localised refusal notice, rollback, the live soak script, and the fixes after its hunt and review (G26-16, G26-17); G23-2, G23-4, G23-6, G23-9 and the G23, G24 and G25 notes were updated to match. <b>G27</b> was added on 9 December 2026 for step 5 wave 2 (batch 18): DECISIONS and TASKS in ENFORCE with record rules for assignees, owners, participants and extension reviewers, the resigned-member clause, the 503 when a check cannot decide (F123), the secretary's board and committee status with structural changes kept for the tenant admin (F125), the ended chair term (F127), private sign delegations (F128), the removed convert stub (F129), and the New meeting and Delegations gates (F130), plus the fixes after its hunt and review (G27-22 to G27-25: working only on your own task, moving a task, the 503 from URL rules and service checks, and <code>BAD_SORT</code>); the G24, G25 and G26 notes and G26-1, G26-2, G26-9, G26-12, G26-13 and G26-14 were updated to match. <b>G28</b> was added on 9 December 2026 for batch 19: the assistant acts as the person who asked through a short-lived delegated token (F46), confined to the assistant's own calls, audited with <code>via=assistant</code> and the run id, refused for a deactivated user, and never logged; ai-services refuses a request with no person behind it and lets only a run's owner answer it; minutes are found by board; the service account is the role-less <code>ai-service</code>; and an <code>ADMIN_ONLY</code> tenant admin may feed the knowledge base and nothing more (F120, narrowed after the hunt: the upload takes <code>documents.upload</code> or <code>settings.edit</code>). G28-16 to G28-21 were added the same day for the hunt and review fixes: the proxy refuses a body it cannot stamp, the audit row names the created record, a resumed run uses the fresh token, the allowlist takes UUIDs only, service accounts are refused in every mode, and a deactivated user's delegated token stops at once. The R, H, G17, G21 and G27 notes and G22-11, G23-12, G27-1, G27-13, G27-20, G28-2, G28-14 and G28-15 were updated to match. <b>G29</b> was added on 9 December 2026 as the owner's local acceptance run for batches 18–19. <b>G30</b> was added on 10 December 2026 for batch 20: the <code>missing_features</code> merge and the four defects fixed before tender screenshots. G30-13 to G30-31 were added on 11 December 2026 for the fixes after the batch's hunt and review (lifecycle, nominations, governance documents, surveys, remuneration and appointments decided in every mode; ShedLock on every sweep; the conference link check allow-list; task export scoping; board pack filtering and download; MFA codes and challenges used once and sessions ended on activation; unique token ids; reminder bounds; Nafath scoping; LDAP not offered; quality-eval removed; external transactions behind <code>tasks.create</code>; no meetings on a dissolved or suspended committee; V28 and V29), and G30-32 to G30-40 for the UI polish (dates, labels, names, the drawer, integrations status, the committee profile and edit page, editable reminder offsets, the survey results toggle and the MFA re-login). G30-1, G30-2, G30-3, G30-5, G30-6, G30-7, G30-9, G30-10, G30-11 and G30-12 were updated to match: test3 can no longer submit a lifecycle request in SHADOW, MFA checks use probe users, a TOTP code works once, board packs carry only approved minutes, and the seeded settings audit names come from the API (F82). <b>G29-9</b> to <b>G29-12</b> were added the same day for the owner's batch-20 run. <b>G31</b> was added on 11 December 2026 for batch 21: secret ballots that stay secret (V32, sealed receipts, <code>/participants</code>), results hidden until visible, votes that close themselves (VS-2026-003) and refuse a late cast, eligibility, circular resolutions on a board, one vote per agenda item, <code>/me/meetings</code>, <code>/me/votes/pending</code> and <code>/me/signatures/pending</code>, the briefing's quorum flags and substitute, dual dates on the web, <code>/users</code> behind <code>users.view</code> and the picker directory (F142), coded and translated errors, committee discussions (V34), and the assistant's stream timeout and keepalives (F140), resumable picker (F141), tenant dates and <code>DATE_IN_PAST</code> (F139), reply language (F143) and directory lookup (G31-D1 to G31-D7). <b>G29-13</b> to <b>G29-15</b> were added the same day for the owner's batch-21 run; <b>G32</b> was added the same day for the standing Tender Compliance Check: G32-0 checks that a run is complete and stamped, and G32-1 to G32-3 re-prove the lines run 1 moved to «نعم» (committee discussion, secret ballot, attendance report); <b>G33</b> was added the same day for the product name: «BoardHub» in every language, never «مجالس»; G29-8 (F139 fixed) and G28-3 (the pick resumes the run) were updated to match. <b>G34</b> was added on 13 December 2026 for batch R (React migration): build, the UI lint rules, the Vitest suite, the route sweep, RTL, deep links, the R5 route gates, the assistant panel and the recording card; the same day O2, O3, O4, O6, G6-2, G8-11, G10-2, G15-8, G21-21, G24-5, G26-5, G27-7, G27-21, G31-17 and G31-18 were rewritten for the React app (same intent; their Angular wording is in git history). <b>G34-10</b> to <b>G34-16</b> were added the same day for recording every participant: three capture modes (online meeting in this browser with tab audio by default, in-room with echo cancellation, noise suppression and gain control off, desktop app with system audio on Windows and a clear macOS note), the blocking warning for a cancelled or silent share, the two level meters and the 30-second silent-participants warning; G34-11 to G34-16 are manual owner checks with a second participant. G34-9 and V3 were updated to match. V4 still records a deliberate gap, so read it before filing a bug. Baseline for sections A–I captured 28 August 2026 from the <code>boardhub</code> stack. The scheduled decision-escalation job adds a follow-up agenda item when a decision passes 7 days overdue, so the <span class="num">15</span> may drift upward on its own — re-read the count from the Agenda Items page before treating a mismatch as a bug.</p>
   </footer>
