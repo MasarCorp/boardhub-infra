@@ -253,15 +253,28 @@ def multipart_body():
     return body, "multipart/form-data; boundary=" + boundary
 
 
+# Since batch 21 a URL-rule 403 carries a code like every other error (SecurityConfig's
+# accessDeniedHandler: FORBIDDEN, "Access denied"); before that it had no code at all.
+URL_DENY_MESSAGE = "Access denied"
+# An integration this stack has not configured (the external transactions system) answers 503
+# UPSTREAM_UNAVAILABLE whatever the caller sends; that is the environment, not the gate.
+UPSTREAM_CODES = {"UPSTREAM_UNAVAILABLE"}
+
+
 def classify_response(status, raw):
-    """URL_DENY: Spring Security's 403 (no `code`). GATE_DENY: 403 PERMISSION_DENIED.
-    SERVICE_DENY: any other 403 with a code (it passed the gate). Otherwise the status class."""
+    """URL_DENY: Spring Security's URL-rule 403 (no `code`, or FORBIDDEN "Access denied" since batch 21).
+    GATE_DENY: 403 PERMISSION_DENIED. SERVICE_DENY: any other 403 with a code (it passed the gate).
+    UPSTREAM: 503 from an integration this stack does not configure. Otherwise the status class."""
+    data = json_or_none(raw)
+    code = data.get("code") if isinstance(data, dict) else None
     if status == 403:
-        data = json_or_none(raw)
-        code = data.get("code") if isinstance(data, dict) else None
         if code == "PERMISSION_DENIED":
             return "GATE_DENY"
-        return "SERVICE_DENY" if code else "URL_DENY"
+        if code is None or (code == "FORBIDDEN" and data.get("message") == URL_DENY_MESSAGE):
+            return "URL_DENY"
+        return "SERVICE_DENY"
+    if status == 503 and code in UPSTREAM_CODES:
+        return "UPSTREAM"
     if status == 401:
         return "UNAUTHENTICATED"
     if 200 <= status < 300:
@@ -485,6 +498,8 @@ def main():
         if q["kind"] == "2XX" and r["verb"] != "GET" and r["handler"] not in KNOWN_NOOPS:
             st["side_effect"] += 1
             failures.append("SIDE_EFFECT %d %s" % (q["status"], where))
+        if q["kind"] == "UPSTREAM":
+            warnings.append("UPSTREAM 503 (integration not configured here): %s" % where)
         if q["kind"] == "5XX":
             # Every sweep request is malformed or names an unknown id, so the API owes a 4xx. Uploads with
             # no file part answered 500 until batch 17 (now 400 MISSING_PART / BAD_MULTIPART).
