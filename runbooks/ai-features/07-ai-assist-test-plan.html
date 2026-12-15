@@ -4798,7 +4798,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
     <article class="test" data-id="G37-1">
       <div class="test-top"><span class="tid">G37-1</span><span class="tname">The HRDF screens branch builds, type-checks, lints and passes every unit test</span><input class="chk" type="checkbox" aria-label="G37-1 passed"></div>
       <div class="cli">cd boardhub-ui (worktree ~/development/wt/hrdf-int, branch feature/hrdf-screens) &amp;&amp; npx tsc -b --noEmit &amp;&amp; npx eslint . &amp;&amp; npx vitest run</div><div class="meta">
-        <div><p class="lbl pass">Expect</p><p>All exit 0. Result on 15 Dec: 149 files, 979 tests passed.</p></div>
+        <div><p class="lbl pass">Expect</p><p>All exit 0. Result on 15 Dec: 149 files, 979 tests passed; after DC88 (preview off) 982 tests passed on feature/hrdf-screens, feature/react-migration and develop (6d24838), and <code>npx vite build</code> exits 0 on develop.</p></div>
         <div><p class="lbl fail">Fails if</p><p>Any error or failing test.</p></div>
       </div>
       
@@ -4833,15 +4833,23 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl pass">Expect</p><p><code>HRDF_PREVIEW_WHEN_PENDING</code> in <code>voting-session-detail/hrdf/use-vote-rules.ts</code> is <code>false</code>, or the backend rules endpoint exists.</p></div>
         <div><p class="lbl fail">Fails if</p><p>Real users see proxy, postpone, tie or change-vote buttons that only show a pending toast.</p></div>
       </div>
-      <div class="gap">DC88.</div>
+      <div class="gap">DC88. Passed 15 Dec: the flag is <code>false</code> on develop 6d24838; three tests assert the controls stay hidden while the rules endpoints return 404 (they fail with the flag on).</div>
     </article>
     <article class="test" data-id="G37-6">
       <div class="test-top"><span class="tid">G37-6</span><span class="tname">Rows still waiting for data get a screenshot before the proposal is reused</span><input class="chk" type="checkbox" aria-label="G37-6 passed"></div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p>3.5, 4.0, 4.1.ج/د/و/ز, 5.3, 5.4, 12.4, 27.3 render with real data once their endpoints exist; then they can drop their month in the proposal.</p></div>
+        <div><p class="lbl pass">Expect</p><p>3.5, 4.0, 4.1.ج/د/و/ز, 5.3, 5.4, 12.4, 27.3 and 19.س render with real data once their endpoints exist; then they can drop their «نعم مع شهر الاستكمال» month in the proposal (since 15 Dec they are listed in 4.3 with months 2–3).</p></div>
         <div><p class="lbl fail">Fails if</p><p>The proposal claims them as available without a screen.</p></div>
       </div>
       
+    </article>
+    <article class="test" data-id="G37-7">
+      <div class="test-top"><span class="tid">G37-7</span><span class="tname">The proposal's resource plan matches the financial offer and the support promise</span><input class="chk" type="checkbox" aria-label="G37-7 passed"></div>
+      <div class="cli">pdftotext "tenders/HRDF-375037/proposal/Technical Proposal 375037 - Global Drive.pdf" - | grep -n "425\|1,423\|مرحلة التطوير\|جدول تناوب"</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Section 8.3 totals 425 person-days (PM+BA 50, architect 40, mobile 35, L1 200, L2 100), the same lines as <code>proposal/financial/financial-offer-breakdown.md</code>; no SAR amount in the technical PDF; no "1,423" and no «مرحلة التطوير»; section 12 promises a 24×7 rota of at least 4. Result on 15 Dec: passed (388 pages, 0 TOC mismatches).</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The technical offer shows a price, or its person-days differ from the financial lines.</p></div>
+      </div>
+      <div class="gap">Owner item T24 (licence years, tier prices, rota staffing).</div>
     </article>
   </section>
 
