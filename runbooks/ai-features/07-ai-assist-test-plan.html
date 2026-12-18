@@ -4802,6 +4802,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl pass">Expect</p><p>All pass. <code>ConferencingProvidersHttpTest</code> runs Teams (secret, certificate assertion, delegated), Zoom (S2S) and Webex (personal token, Service App refresh with a rotated refresh token saved, 401 retry) against a local HTTP stub: request shapes, join link and meeting id, 404 on delete counted as gone, no token in error messages. <code>PadesSignerTest</code> signs, verifies two incremental signatures and detects an edited byte, appended bytes, a revision appended and signed with another certificate, an expired certificate and a keystore path outside the tenant's folder. <code>DocumentSealServiceTest</code>: an asynchronous provider leaves the signer unsigned until its HMAC callback, a returned document that is not the one sent is refused, a refusal lets the signer retry, a replay adds nothing.</p></div>
         <div><p class="lbl fail">Fails if</p><p>Any failure (the 8 Mockito failures in <code>JwtAuthenticationFilterTest</code>/<code>DecisionEscalationServiceTest</code> on JDK 25 are unrelated and are not in this list).</p></div>
       </div>
+      <p class="sec-note" data-result="G35-1"><b>Run 2026-12-18 on develop after H1:</b> PASS: full backend suite on JDK 21 (Docker maven:3.9-eclipse-temurin-21), 844 tests, 0 failures, including every class listed; no JDK 25 Mockito errors on 21.</p>
     </article>
 
     <article class="test" data-id="G35-2">
@@ -4811,6 +4812,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl pass">Expect</p><p>All pass: four cards with their IT-admin help, a saved secret shown only as <i>Saved (ends in WXYZ)</i> with an empty box, the Webex personal token labelled temporary, Save sending only what changed (an empty secret box keeps the stored value), Test disabled while there are unsaved changes, and the five new codes (<code>CONFERENCING_PLATFORM_UNAVAILABLE</code>, <code>INTEGRATION_FIELD_NOT_ALLOWED</code>, <code>INTEGRATION_FIELD_INVALID</code>, <code>INTEGRATION_ENDPOINT_NOT_ALLOWED</code>, <code>SIGNING_FAILED</code>) in ar and en.</p></div>
         <div><p class="lbl fail">Fails if</p><p>Any failure, or a secret pre-filled in a box.</p></div>
       </div>
+      <p class="sec-note" data-result="G35-2"><b>Run 2026-12-18 on develop after H1:</b> PASS: full Vitest run 153 files, 1017 tests, includes src/pages/settings, meeting-create and api-error-codes.</p>
     </article>
 
     <article class="test" data-id="G35-3">
@@ -4820,6 +4822,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl pass">Expect</p><p><i>Schema migrations: applied 1 — [V37] — schema now at 37</i> (or later). <code>integration_configs</code> has <code>enabled</code>, <code>settings_json</code>, <code>secrets_enc</code>, <code>last_test_ok</code>; <code>signature_artifacts</code> exists. No platform rows are seeded: a tenant keeps the environment fallback until it saves.</p></div>
         <div><p class="lbl fail">Fails if</p><p>The API does not start, or the schema is not at 37.</p></div>
       </div>
+      <p class="sec-note" data-result="G35-3"><b>Run 2026-12-18 on develop after H1:</b> PASS: the API logs <code>up to date at 38</code>; <code>signature_artifacts</code> exists (V37 applied 13 Dec on this database).</p>
     </article>
 
     <article class="test" data-id="G35-4">
@@ -4828,6 +4831,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl pass">Expect</p><p>As <code>admin</code>, Settings → Integrations: <i>Online meeting platforms</i> with the default-platform select (None, Teams, Zoom, Webex), three cards (<code>pint-card-teams|zoom|webex</code>) each with an Enabled switch, status tag, its fields, <i>What your IT administrator must create</i>, Test connection and Save; then <i>Electronic signature</i> (<code>pint-card-esignature</code>, provider: Simple approval, Organisation seal (PAdES), Licensed trust service provider). Teams shows the sign-in method (secret / certificate / delegated organiser); Webex shows Service App (recommended), OAuth integration, Personal token (testing only, 12 hours). Right to left in Arabic, every label translated; no console errors.</p></div>
         <div><p class="lbl fail">Fails if</p><p>A missing card or help list, an English string in Arabic, a raw key, or a layout that breaks in RTL.</p></div>
       </div>
+      <p class="sec-note" data-result="G35-4"><b>Run 2026-12-18 on develop after H1:</b> PASS in Arabic only (headless Chrome as admin): the four cards <code>pint-card-teams|zoom|webex|esignature</code> render, RTL. English not run.</p>
     </article>
 
     <article class="test" data-id="G35-5">
@@ -4836,6 +4840,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl pass">Expect</p><p>As <code>test1</code>: <code>GET /api/settings/platform-integrations</code>, <code>PUT …/zoom</code>, <code>POST …/webex/test</code> and <code>PUT …/default-meeting-platform</code> all return <b>403</b>. <code>GET /api/conferencing/platforms</code> returns 200 with platform names only.</p></div>
         <div><p class="lbl fail">Fails if</p><p>A member can read or change the configuration, or the platforms list carries anything but names.</p></div>
       </div>
+      <p class="sec-note" data-result="G35-5"><b>Run 2026-12-18 on develop after H1:</b> PASS: test1 gets 403 on GET, PUT, test and default (<code>g35_live.py</code>).</p>
     </article>
 
     <article class="test" data-id="G35-6">
@@ -4845,6 +4850,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl fail">Fails if</p><p>A secret appears anywhere outside the encrypted column.</p></div>
       </div>
       <div class="gap"><b>Owner step.</b> Set <code>BOARDHUB_SECRETS_KEY</code> (32 bytes, base64: <code>openssl rand -base64 32</code>) on every deployment. Without it the key is derived from <code>JWT_SECRET</code> and a warning is logged at start-up; values written under the derived key stay readable after the key is set and move to it on their next save.</div>
+      <p class="sec-note" data-result="G35-6"><b>Run 2026-12-18 on develop after H1:</b> PASS: the list hides the keystore password, <code>secrets_enc</code> starts <code>v1d:</code> (derived key: <code>BOARDHUB_SECRETS_KEY</code> not set locally, owner step), password not in the table, the API logs or <code>settings_audit_log</code>; audit rows show set/cleared only.</p>
     </article>
 
     <article class="test" data-id="G35-7">
@@ -4853,6 +4859,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl pass">Expect</p><p>With <code>BOARDHUB_INTEGRATIONS_CONFERENCING_ZOOM_*</code> set and no saved Zoom row, the Zoom card shows <i>From server settings</i> and no values; meetings use the environment credentials. Saving the card (even disabled) makes the tenant's row decide: disabled means off. Covered by <code>PlatformIntegrationServiceTest.aTenantRowDecidesAndTheEnvironmentIsTheFallback</code>.</p></div>
         <div><p class="lbl fail">Fails if</p><p>Environment credentials are shown to the tenant, or a disabled tenant row still uses them.</p></div>
       </div>
+      <p class="sec-note" data-result="G35-7"><b>Run 2026-12-18 on develop after H1:</b> Not run live: covered by <code>PlatformIntegrationServiceTest</code> (passed in G35-1).</p>
     </article>
 
     <article class="test" data-id="G35-8">
@@ -4861,6 +4868,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl pass">Expect</p><p>Webex card, sign-in method <i>Personal token</i>, paste a token from developer.webex.com, Enabled, Save. The yellow note says the token is temporary and when it expires (12 hours after it was saved). Test connection (<code>GET /v1/people/me</code>) shows <i>Connected with a personal token (temporary: expires about …)</i>; the status tag turns <i>Connected</i> with the last-tested time.</p></div>
         <div><p class="lbl fail">Fails if</p><p>No temporary label, or the test fails with a valid token.</p></div>
       </div>
+      <p class="sec-note" data-result="G35-8"><b>Run 2026-12-18 on develop after H1:</b> BLOCKED: the Webex personal token in <code>.env</code> has expired; needs a fresh token from the owner.</p>
     </article>
 
     <article class="test" data-id="G35-9">
@@ -4871,6 +4879,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl fail">Fails if</p><p>Any step differs, or a meeting is left on Webex.</p></div>
       </div>
       <div class="gap"><b>Needs a live Webex token.</b> Personal tokens expire after 12 hours; with an expired one this check is an owner step with a fresh token (or, better, the Service App in G35-14).</div>
+      <p class="sec-note" data-result="G35-9"><b>Run 2026-12-18 on develop after H1:</b> BLOCKED: same expired Webex token; not run.</p>
     </article>
 
     <article class="test" data-id="G35-10">
@@ -4879,6 +4888,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl pass">Expect</p><p>New meeting, type Virtual or Hybrid, no link: an <i>Online meeting platform</i> select appears (<code>meeting-platform</code>) with <i>Default (Cisco Webex)</i> and the enabled platforms. API: <code>conferenceProvider: "zoom"</code> while Zoom is off returns <b>400 CONFERENCING_PLATFORM_UNAVAILABLE</b>; <code>"skype"</code> returns 400 <code>VALIDATION_ERROR</code>; making Zoom the default while it is off returns 400 <code>CONFERENCING_PLATFORM_UNAVAILABLE</code>; a Webex personal token saved more than 12 hours ago stops being offered. A vendor outage on an enabled platform never blocks the meeting (it saves without a link).</p></div>
         <div><p class="lbl fail">Fails if</p><p>The meeting silently gets no link on a platform that is off, or a vendor error blocks saving.</p></div>
       </div>
+      <p class="sec-note" data-result="G35-10"><b>Run 2026-12-18 on develop after H1:</b> PASS: an organiser choosing Zoom (not set up) gets 400 <code>CONFERENCING_PLATFORM_UNAVAILABLE</code>; an unknown platform 400 <code>VALIDATION_ERROR</code>.</p>
     </article>
 
     <article class="test" data-id="G35-11">
@@ -4888,6 +4898,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl fail">Fails if</p><p>Any step fails with valid credentials.</p></div>
       </div>
       <div class="gap"><b>Owner check, manual.</b> Needs a Microsoft 365 tenant with Teams licences and an Entra admin; BoardHub has none. The provider is covered by mocked HTTP in G35-1.</div>
+      <p class="sec-note" data-result="G35-11"><b>Run 2026-12-18 on develop after H1:</b> Owner check, not run (no Microsoft 365 tenant).</p>
     </article>
 
     <article class="test" data-id="G35-12">
@@ -4897,6 +4908,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl fail">Fails if</p><p>Any step fails with valid credentials.</p></div>
       </div>
       <div class="gap"><b>Owner check, manual.</b> Needs a Zoom account; covered by mocked HTTP in G35-1.</div>
+      <p class="sec-note" data-result="G35-12"><b>Run 2026-12-18 on develop after H1:</b> Owner check, not run (no Zoom account).</p>
     </article>
 
     <article class="test" data-id="G35-13">
@@ -4906,6 +4918,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl fail">Fails if</p><p>Any step fails with valid credentials.</p></div>
       </div>
       <div class="gap"><b>Owner check, manual.</b> Needs a Webex org with Control Hub admin rights.</div>
+      <p class="sec-note" data-result="G35-13"><b>Run 2026-12-18 on develop after H1:</b> Owner check, not run (no Webex org).</p>
     </article>
 
     <article class="test" data-id="G35-14">
@@ -4915,6 +4928,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl pass">Expect</p><p>Electronic signature card: provider <i>Organisation seal (PAdES, built in)</i>, key storage PKCS#12, upload the .p12, its password, Enabled, Save, <i>Sign a test PDF</i>: <i>Signed and verified a sample PDF with CN=… (SHA-256 …, valid until …). Self-signed: for testing only</i>. A wrong password fails without echoing it.</p></div>
         <div><p class="lbl fail">Fails if</p><p>The test fails with a good keystore, or a password appears in the message.</p></div>
       </div>
+      <p class="sec-note" data-result="G35-14"><b>Run 2026-12-18 on develop after H1:</b> PASS through the API (<code>esign_live.py</code>): PAdES with a self-signed dev keystore, Sign a test PDF answers signed and verified.</p>
     </article>
 
     <article class="test" data-id="G35-15">
@@ -4924,6 +4938,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl pass">Expect</p><p>Request on a minutes record, signers <code>admin</code> (Chairman) and <code>test1</code> (Secretary); send stamps <code>provider=PADES</code>; each sign returns 200 and fills the certificate serial; the request ends COMPLETED; <code>GET …/signed-document</code> returns a PDF (the minutes' content, Arabic shaped right to left); <code>…/verify</code> returns <code>valid: true</code>, 2 signatures, each intact and trusted (the organisation certificate's fingerprint), the last covering the whole file. Open it in Adobe Acrobat: two signatures, untrusted only because the dev seal is self-signed.</p></div>
         <div><p class="lbl fail">Fails if</p><p>A missing or invalid signature, a request that cannot complete, or a 200 for another tenant's request id.</p></div>
       </div>
+      <p class="sec-note" data-result="G35-15"><b>Run 2026-12-18 on develop after H1:</b> PASS: minutes request sent with provider PADES, signed by admin and test1, signed PDF downloaded (100230 bytes), verify valid with 2 intact signatures, request COMPLETED.</p>
     </article>
 
     <article class="test" data-id="G35-16">
@@ -4932,6 +4947,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl pass">Expect</p><p><code>PadesSignerTest</code>: one flipped byte inside the signed range gives <i>A signature does not match the document</i>; bytes appended after the last signature give <i>The document was modified after the last signature</i>; both <code>valid: false</code>. In Acrobat, editing the downloaded PDF marks the signatures invalid.</p></div>
         <div><p class="lbl fail">Fails if</p><p>A modified document verifies as valid.</p></div>
       </div>
+      <p class="sec-note" data-result="G35-16"><b>Run 2026-12-18 on develop after H1:</b> PASS by unit test only (<code>PadesSignerTest</code> in G35-1); the Acrobat step not run.</p>
     </article>
 
     <article class="test" data-id="G35-17">
@@ -4940,6 +4956,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl pass">Expect</p><p>With the Electronic signature card disabled (or provider <i>Simple approval</i>), sending stamps <code>provider=SIMPLE</code>, signing works as before (who, when, IP recorded) and <code>…/signed-document</code> is 404: nothing is cryptographically signed.</p></div>
         <div><p class="lbl fail">Fails if</p><p>Signing fails without a provider, or a PDF appears.</p></div>
       </div>
+      <p class="sec-note" data-result="G35-17"><b>Run 2026-12-18 on develop after H1:</b> PASS: card disabled with provider SIMPLE, send stamps provider=SIMPLE, signing records the time, <code>signed-document</code> 404. The card was left disabled.</p>
     </article>
 
     <article class="test" data-id="G35-18">
@@ -4949,6 +4966,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl pass">Expect</p><p><code>externalBaseUrl</code> of <code>https://169.254.169.254/…</code>, <code>https://127.0.0.1/…</code>, <code>https://10.0.0.5/…</code> or <code>http://…</code> returns 400 <code>INTEGRATION_ENDPOINT_NOT_ALLOWED</code> (checked again before every call); <code>keystorePath</code> <code>../../etc/passwd</code> returns 400 <code>INTEGRATION_FIELD_INVALID</code> (server paths work only inside <code>BOARDHUB_SIGNING_KEYSTORE_DIR/&lt;tenant slug&gt;</code>); an unknown field returns 400 <code>INTEGRATION_FIELD_NOT_ALLOWED</code>.</p></div>
         <div><p class="lbl fail">Fails if</p><p>Any of these is saved.</p></div>
       </div>
+      <p class="sec-note" data-result="G35-18"><b>Run 2026-12-18 on develop after H1:</b> PASS: four private or plain-http URLs give 400 <code>INTEGRATION_ENDPOINT_NOT_ALLOWED</code>, <code>../../etc/passwd</code> 400 <code>INTEGRATION_FIELD_INVALID</code>, an unknown field 400 <code>INTEGRATION_FIELD_NOT_ALLOWED</code>.</p>
     </article>
 
     <article class="test" data-id="G35-19">
@@ -4957,6 +4975,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl pass">Expect</p><p><code>POST /api/webhooks/esign/acme</code> with a wrong <code>X-Signature</code>, with none, and to an unknown slug all return the same <b>401</b>. With the tenant's callback secret, <code>X-Signature</code> = hex HMAC-SHA256 of the raw body is accepted.</p></div>
         <div><p class="lbl fail">Fails if</p><p>Any unauthenticated call is accepted, or the answers differ by slug.</p></div>
       </div>
+      <p class="sec-note" data-result="G35-19"><b>Run 2026-12-18 on develop after H1:</b> PASS for the refusals: wrong signature, none and unknown slug all 401. The accepted HMAC case is covered by <code>DocumentSealServiceTest</code> only.</p>
     </article>
 
     <article class="test" data-id="G35-20">
@@ -4965,6 +4984,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl pass">Expect</p><p><code>GET /api/settings/integrations</code> still lists the 12 legacy rows and none of <code>MEETING_TEAMS|ZOOM|WEBEX</code> or <code>ESIGNATURE</code>; <code>PUT /api/settings/integrations/{id}</code> on a card row or on another tenant's row returns 404.</p></div>
         <div><p class="lbl fail">Fails if</p><p>A card row is editable through the legacy endpoint, or another tenant's row is.</p></div>
       </div>
+      <p class="sec-note" data-result="G35-20"><b>Run 2026-12-18 on develop after H1:</b> PASS: the legacy list returns its 12 rows without the card rows; a legacy PUT on a card row 404. The other-tenant case was not run (no other tenant row locally).</p>
     </article>
 
     <article class="test" data-id="G35-21">
@@ -4974,6 +4994,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl fail">Fails if</p><p>The provider's documented API cannot be mapped with the template and pointers.</p></div>
       </div>
       <div class="gap"><b>Owner/partner check, manual.</b> Needs a contract and sandbox with a DGA-licensed provider (see <code>boardhub/docs/signing-providers.md</code>). Covered by a local stub in G35-1.</div>
+      <p class="sec-note" data-result="G35-21"><b>Run 2026-12-18 on develop after H1:</b> Owner/partner check, not run.</p>
     </article>
   </section>
 
@@ -4988,6 +5009,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl fail">Fails if</p><p>Anyone but the owner lists, opens, downloads or deletes it; the tenant admin's role (every <code>documents.*</code> code) is enough to read it.</p></div>
       </div>
       <p class="sec-note" data-result="G36-1"><b>Run 2026-12-14:</b> PASS (API) and PASS in the browser: test3 opening /library/&lt;id&gt; sees the no-access state (ar).</p>
+      <p class="sec-note" data-result="G36-1"><b>Run 2026-12-18 on develop after H1:</b> PASS (API, <code>sharing_live.py</code>: 14 of 15 scripted checks). In headless Chrome: admin opening <code>/library/&lt;test6's private id&gt;</code> sees the no-access state; library cards show 9 private and 5 shared icons.</p>
     </article>
 
     <article class="test" data-id="G36-2">
@@ -4997,6 +5019,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl fail">Fails if</p><p>The viewer can edit or share, an unknown email is silently dropped, or the invitee is not notified.</p></div>
       </div>
       <p class="sec-note" data-result="G36-2"><b>Run 2026-12-14:</b> PASS: email in capitals resolved, nobody@nowhere.test returned as unresolved, test3 notified once, viewer refused edit and share.</p>
+      <p class="sec-note" data-result="G36-2"><b>Run 2026-12-18 on develop after H1:</b> PASS (API, <code>sharing_live.py</code>: 14 of 15 scripted checks).</p>
     </article>
 
     <article class="test" data-id="G36-3">
@@ -5006,6 +5029,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl fail">Fails if</p><p>A change is missing, shows the wrong person, or an editor can change confidentiality (Full access only: 403 <code>DOCUMENT_SHARE_DENIED</code>).</p></div>
       </div>
       <p class="sec-note" data-result="G36-3"><b>Run 2026-12-14:</b> PASS: history RENAMED (by test3), ACCESS_CHANGED, SHARED, CREATED.</p>
+      <p class="sec-note" data-result="G36-3"><b>Run 2026-12-18 on develop after H1:</b> PASS (API, <code>sharing_live.py</code>: 14 of 15 scripted checks).</p>
     </article>
 
     <article class="test" data-id="G36-4">
@@ -5015,6 +5039,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl fail">Fails if</p><p>An old file is lost, restore overwrites history instead of adding a version, or a viewer can restore.</p></div>
       </div>
       <p class="sec-note" data-result="G36-4"><b>Run 2026-12-14:</b> PASS: versions [2, 1]; v1 and v2 download their own bytes; restore gives v3 with the v1 file.</p>
+      <p class="sec-note" data-result="G36-4"><b>Run 2026-12-18 on develop after H1:</b> PASS (API, <code>sharing_live.py</code>: 14 of 15 scripted checks).</p>
     </article>
 
     <article class="test" data-id="G36-5">
@@ -5024,6 +5049,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl fail">Fails if</p><p>A wider option does not widen, a narrower one does not narrow, or a confidential document opens to the whole organisation.</p></div>
       </div>
       <p class="sec-note" data-result="G36-5"><b>Run 2026-12-14:</b> PASS: organisation, NRC members and invited-only each widen or narrow as stated; confidential refused while organisation-wide.</p>
+      <p class="sec-note" data-result="G36-5"><b>Run 2026-12-18 on develop after H1:</b> PASS (API, <code>sharing_live.py</code>: 14 of 15 scripted checks).</p>
     </article>
 
     <article class="test" data-id="G36-6">
@@ -5033,6 +5059,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl fail">Fails if</p><p>A viewer can flip the switch under the Full-access policy, or the switch changes what people (not the assistant) can read.</p></div>
       </div>
       <p class="sec-note" data-result="G36-6"><b>Run 2026-12-14:</b> PASS: viewer refused (DOCUMENT_AI_GRANT_DENIED, DOCUMENT_SHARE_DENIED); owner switched it; the person still reads the file.</p>
+      <p class="sec-note" data-result="G36-6"><b>Run 2026-12-18 on develop after H1:</b> PASS (API, <code>sharing_live.py</code>: 14 of 15 scripted checks).</p>
     </article>
 
     <article class="test" data-id="G36-7">
@@ -5042,6 +5069,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl fail">Fails if</p><p>The removed person still reads it, or a change has no audit row.</p></div>
       </div>
       <p class="sec-note" data-result="G36-7"><b>Run 2026-12-14:</b> PASS: removed viewer 403; 9 PERMISSION_CHANGE audit rows on the document.</p>
+      <p class="sec-note" data-result="G36-7"><b>Run 2026-12-18 on develop after H1:</b> PASS (API, <code>sharing_live.py</code>: 14 of 15 scripted checks).</p>
     </article>
 
     <article class="test" data-id="G36-8">
@@ -5051,6 +5079,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl fail">Fails if</p><p>A participant needs an invite, or a non-participant reads it.</p></div>
       </div>
       <p class="sec-note" data-result="G36-8"><b>Run 2026-12-14:</b> PASS: paper linked to BOD meeting #13 read by test3 and test11 (attendee/members), not by test9; Share dialog lists the meeting.</p>
+      <p class="sec-note" data-result="G36-8"><b>Run 2026-12-18 on develop after H1:</b> PASS (API, <code>sharing_live.py</code>: 14 of 15 scripted checks).</p>
     </article>
 
     <article class="test" data-id="G36-9">
@@ -5061,6 +5090,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl fail">Fails if</p><p>A document is ownerless that a person uploaded, a document has no version, or a confidential seed is open to everyone.</p></div>
       </div>
       <p class="sec-note" data-result="G36-9"><b>Run 2026-12-14:</b> PASS: 2 seeded documents open to the organisation, uploads owned by their uploader, every document has a version and a CREATED line; the confidential seed is RESTRICTED and ownerless.</p>
+      <p class="sec-note" data-result="G36-9"><b>Run 2026-12-18 on develop after H1:</b> FAIL on this local database, not a develop defect: 7 documents uploaded on 15 Dec, after V38 had run (13 Dec) while the stack ran the pre-sharing <code>batch-r-backend-gaps</code> build, have no owner, no version and no history, and are RESTRICTED, so nobody (their uploader included) can see them. The seeded rows, the confidential seed (RESTRICTED) and every document created by a sharing build are as expected. A database that goes from V35 straight to develop does not hit this. To repair locally: set <code>owner_id = created_by</code> and add the version and CREATED rows as V38 does.</p>
     </article>
 
     <article class="test" data-id="G36-10">
@@ -5070,6 +5100,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl fail">Fails if</p><p>An admin takes an active owner's document, or a transfer leaves no trace.</p></div>
       </div>
       <p class="sec-note" data-result="G36-10"><b>Run 2026-12-14:</b> PASS: admin refused on an active owner's document; /documents/ownerless lists 4 for the admin and refuses test3.</p>
+      <p class="sec-note" data-result="G36-10"><b>Run 2026-12-18 on develop after H1:</b> PASS (API, <code>sharing_live.py</code>: 14 of 15 scripted checks).</p>
     </article>
 
     <article class="test" data-id="G36-11">
@@ -5079,6 +5110,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl fail">Fails if</p><p>Anyone outside the circle sees its title, number or date anywhere, or gets 403 instead of 404.</p></div>
       </div>
       <p class="sec-note" data-result="G36-11"><b>Run 2026-12-14:</b> PASS: NRC draft by test6 seen by test6 and test5 in list, detail, agenda, search and calendar; test1, test3 and admin get nothing and 404. In the browser test3 does not see it, test5 sees it without Share.</p>
+      <p class="sec-note" data-result="G36-11"><b>Run 2026-12-18 on develop after H1:</b> PASS (API, <code>sharing_live.py</code>: 14 of 15 scripted checks).</p>
     </article>
 
     <article class="test" data-id="G36-12">
@@ -5088,6 +5120,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl fail">Fails if</p><p>A count includes a draft the person cannot open.</p></div>
       </div>
       <p class="sec-note" data-result="G36-12"><b>Run 2026-12-14:</b> PASS: DRAFT count test6 5 vs test3 0 in /meetings/stats and the dashboard.</p>
+      <p class="sec-note" data-result="G36-12"><b>Run 2026-12-18 on develop after H1:</b> PASS (API, <code>sharing_live.py</code>: 14 of 15 scripted checks).</p>
     </article>
 
     <article class="test" data-id="G36-13">
@@ -5097,6 +5130,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl fail">Fails if</p><p>Someone other than the creator manages the shares, or a share does not grant (or a removal does not take away) sight of the draft.</p></div>
       </div>
       <p class="sec-note" data-result="G36-13"><b>Run 2026-12-14:</b> PASS: chair refused (MEETING_SHARE_DENIED), member 404; share to test3 grants sight and notifies; removal hides it; 2 audit rows. Browser: Share only for the creator (test6), dialog checked in ar and en.</p>
+      <p class="sec-note" data-result="G36-13"><b>Run 2026-12-18 on develop after H1:</b> PASS (API, <code>sharing_live.py</code>: 14 of 15 scripted checks).</p>
     </article>
 
     <article class="test" data-id="G36-14">
@@ -5106,6 +5140,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl fail">Fails if</p><p>An attendee outside the circle hears of the draft.</p></div>
       </div>
       <p class="sec-note" data-result="G36-14"><b>Run 2026-12-14:</b> PASS: 409 MEETING_IS_DRAFT; no notification row.</p>
+      <p class="sec-note" data-result="G36-14"><b>Run 2026-12-18 on develop after H1:</b> PASS (API, <code>sharing_live.py</code>: 14 of 15 scripted checks).</p>
     </article>
 
     <article class="test" data-id="G36-15">
@@ -5115,6 +5150,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
         <div><p class="lbl fail">Fails if</p><p>A scheduled meeting stays hidden.</p></div>
       </div>
       <p class="sec-note" data-result="G36-15"><b>Run 2026-12-14:</b> PASS: scheduled meeting visible to test3 and admin; share answers MEETING_NOT_DRAFT.</p>
+      <p class="sec-note" data-result="G36-15"><b>Run 2026-12-18 on develop after H1:</b> PASS (API, <code>sharing_live.py</code>: 14 of 15 scripted checks).</p>
     </article>
 
     <article class="test" data-id="G36-16">
@@ -5126,6 +5162,7 @@ scripts/ai-curl.sh POST /v1/rag/search -H 'Content-Type: application/json' -H "X
         <div><p class="lbl fail">Fails if</p><p>A passage of a document reaches someone who cannot open it.</p></div>
       </div>
       <p class="sec-note" data-result="G36-16"><b>Run 2026-12-14:</b> PASS: /v1/rag/search with test6's token finds the private passage, test3's finds nothing until invited; /api/ai/assist as test3 (delegated) does not cite it with AI access off and cites it when on; test9 never gets it.</p>
+      <p class="sec-note" data-result="G36-16"><b>Run 2026-12-18 on develop after H1:</b> Not run (needs an ingest pass and the assistant).</p>
     </article>
 
     <article class="test" data-id="G36-17">
@@ -5135,6 +5172,7 @@ scripts/ai-curl.sh POST /v1/rag/search -H 'Content-Type: application/json' -H "X
         <div><p class="lbl fail">Fails if</p><p>A raw key, the other language, a broken RTL layout, or a control missing.</p></div>
       </div>
       <p class="sec-note" data-result="G36-17"><b>Run 2026-12-14:</b> PASS: Share dialog, Version history (Versions and Activity) and the draft Share dialog captured in ar (RTL) and en; no raw keys, no console errors. Activity names people in the reader's language (fixed during the run).</p>
+      <p class="sec-note" data-result="G36-17"><b>Run 2026-12-18 on develop after H1:</b> Partly: the Share dialog opens from the card menu (<code>action-share</code>) on develop in Arabic; the full dialog walk-through in both languages was not run.</p>
     </article>
 
     <article class="test" data-id="G36-18">
@@ -5147,6 +5185,7 @@ cd boardhub-ai-services &amp;&amp; ./.venv/bin/python -m pytest -q</div>
         <div><p class="lbl fail">Fails if</p><p>Anything else is red.</p></div>
       </div>
       <p class="sec-note" data-result="G36-18"><b>Run 2026-12-14:</b> PASS: backend 793 tests, only the 8 known JDK 25 Mockito errors; UI tsc, lint, 763 tests and build green; ai-services 366 passed, 3 skipped.</p>
+      <p class="sec-note" data-result="G36-18"><b>Run 2026-12-18 on develop after H1:</b> PASS: backend 844 tests on JDK 21 plus the boot ITs (<code>NoSeedBootIT</code>, <code>RoleModelMigrationIT</code>) after updating them for V37 and V38; UI tsc 0, lint 0, 1017 tests, build OK; ai-services 369 passed (with <code>BOARDHUB_UI_DIR</code>; no F95 page-catalog failures).</p>
     </article>
   </section>
 
@@ -5161,6 +5200,7 @@ cd boardhub-ai-services &amp;&amp; ./.venv/bin/python -m pytest -q</div>
         <div><p class="lbl fail">Fails if</p><p>Any error or failing test.</p></div>
       </div>
       
+      <p class="sec-note" data-result="G37-1"><b>Run 2026-12-18 on develop after H1:</b> PASS on develop 1835aaf (same tree as the merged branch): tsc 0, eslint 0, Vitest 153 files / 1017 tests.</p>
     </article>
     <article class="test" data-id="G37-2">
       <div class="test-top"><span class="tid">G37-2</span><span class="tname">Every screen-type compliance row has a screen that shows the requirement</span><input class="chk" type="checkbox" aria-label="G37-2 passed"></div>
@@ -5169,6 +5209,7 @@ cd boardhub-ai-services &amp;&amp; ./.venv/bin/python -m pytest -q</div>
         <div><p class="lbl fail">Fails if</p><p>A row in the proposal answered «نعم» whose screen is missing or broken.</p></div>
       </div>
       
+      <p class="sec-note" data-result="G37-2"><b>Run 2026-12-18 on develop after H1:</b> Not run (106 screenshots checked by eye on 15 Dec; needs a person).</p>
     </article>
     <article class="test" data-id="G37-3">
       <div class="test-top"><span class="tid">G37-3</span><span class="tname">The secure viewer renders Arabic PDFs correctly and offline</span><input class="chk" type="checkbox" aria-label="G37-3 passed"></div>
@@ -5177,6 +5218,7 @@ cd boardhub-ai-services &amp;&amp; ./.venv/bin/python -m pytest -q</div>
         <div><p class="lbl fail">Fails if</p><p>Garbled Arabic, a stuck "!" or any request to a CDN.</p></div>
       </div>
       
+      <p class="sec-note" data-result="G37-3"><b>Run 2026-12-18 on develop after H1:</b> PASS in headless Chrome: the seeded Arabic PDF (annual agenda 2027) renders correctly with the watermark, no red "!", no request leaves localhost. The 404 on <code>/api/annotations</code> is the P5 contract endpoint, not built yet.</p>
     </article>
     <article class="test" data-id="G37-4">
       <div class="test-top"><span class="tid">G37-4</span><span class="tname">Behaviour behind the screens works end to end (backend by 31 Dec 2026)</span><input class="chk" type="checkbox" aria-label="G37-4 passed"></div>
@@ -5185,6 +5227,7 @@ cd boardhub-ai-services &amp;&amp; ./.venv/bin/python -m pytest -q</div>
         <div><p class="lbl fail">Fails if</p><p>Any screen still shows «غير متاح بعد على الخادم» or a rule is shown but not enforced.</p></div>
       </div>
       <div class="gap"><b>Open until the backend lands (31 Dec).</b> Owner decision DC84.</div>
+      <p class="sec-note" data-result="G37-4"><b>Run 2026-12-18 on develop after H1:</b> Open until the backend lands (DC84).</p>
     </article>
     <article class="test" data-id="G37-5">
       <div class="test-top"><span class="tid">G37-5</span><span class="tname">Preview of unimplemented vote controls is off before any merge toward develop</span><input class="chk" type="checkbox" aria-label="G37-5 passed"></div>
@@ -5193,6 +5236,7 @@ cd boardhub-ai-services &amp;&amp; ./.venv/bin/python -m pytest -q</div>
         <div><p class="lbl fail">Fails if</p><p>Real users see proxy, postpone, tie or change-vote buttons that only show a pending toast.</p></div>
       </div>
       <div class="gap">DC88. Passed 15 Dec: the flag is <code>false</code> on develop 6d24838; three tests assert the controls stay hidden while the rules endpoints return 404 (they fail with the flag on).</div>
+      <p class="sec-note" data-result="G37-5"><b>Run 2026-12-18 on develop after H1:</b> PASS: <code>HRDF_PREVIEW_WHEN_PENDING = false</code> on develop; the voting-session-detail tests (32) pass.</p>
     </article>
     <article class="test" data-id="G37-6">
       <div class="test-top"><span class="tid">G37-6</span><span class="tname">Rows still waiting for data get a screenshot before the proposal is reused</span><input class="chk" type="checkbox" aria-label="G37-6 passed"></div>
@@ -5201,6 +5245,7 @@ cd boardhub-ai-services &amp;&amp; ./.venv/bin/python -m pytest -q</div>
         <div><p class="lbl fail">Fails if</p><p>The proposal claims them as available without a screen.</p></div>
       </div>
       
+      <p class="sec-note" data-result="G37-6"><b>Run 2026-12-18 on develop after H1:</b> Open, waits for data (not run).</p>
     </article>
     <article class="test" data-id="G37-7">
       <div class="test-top"><span class="tid">G37-7</span><span class="tname">The proposal's resource plan matches the financial offer and the support promise</span><input class="chk" type="checkbox" aria-label="G37-7 passed"></div>
@@ -5209,6 +5254,7 @@ cd boardhub-ai-services &amp;&amp; ./.venv/bin/python -m pytest -q</div>
         <div><p class="lbl fail">Fails if</p><p>The technical offer shows a price, or its person-days differ from the financial lines.</p></div>
       </div>
       <div class="gap">Owner item T24 (licence years, tier prices, rota staffing).</div>
+      <p class="sec-note" data-result="G37-7"><b>Run 2026-12-18 on develop after H1:</b> NOT AS WRITTEN: the submitted PDF (17 Dec) no longer has the 425 person-day table (section 8.3 is now a role availability table), so "425" is not found. Still true: no SAR price, no "1,423", no «مرحلة التطوير», and section 12 promises a rota of at least 4. The check text needs the owner's update.</p>
     </article>
   </section>
 
