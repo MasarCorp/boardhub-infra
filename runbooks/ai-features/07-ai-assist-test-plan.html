@@ -314,7 +314,7 @@
       <div><b>First load</b> hard-refresh (<code>⌘⇧R</code>)</div>
       <div><b>Baseline</b> 28 Aug 2026 · <b>+R/P/V</b> 29 Aug 2026</div>
       <div><b>2nd account</b> <code>test.member</code> / <code>Test@1234</code></div>
-      <div><b>Checks</b> 481 · <b>UI</b> React (batch R, 13 Dec 2026)</div>
+      <div><b>Checks</b> 527 · <b>UI</b> React (batch R, 13 Dec 2026)</div>
       <div><b>Containers</b> <code>boardhub-*</code> <span style="opacity:.7">(renamed from magales-* on 30 Aug)</span></div>
     </div>
   </header>
@@ -4946,7 +4946,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
       <div class="test-top"><span class="tid">G35-18</span><span class="tname">Refused input: private provider URLs, paths outside the keystore folder, unknown fields</span><input class="chk" type="checkbox" aria-label="G35-18 passed"></div>
       <div class="cli">python3 -I g35_live.py</div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p><code>externalBaseUrl</code> of <code>https://169.254.169.254/…</code>, <code>https://127.0.0.1/…</code>, <code>https://10.0.0.5/…</code> or <code>http://…</code> returns 400 <code>INTEGRATION_ENDPOINT_NOT_ALLOWED</code> (checked again before every call); <code>keystorePath</code> <code>../../etc/passwd</code> returns 400 <code>INTEGRATION_FIELD_INVALID</code> (server paths work only inside <code>BOARDHUB_SIGNING_KEYSTORE_DIR/(server paths work only inside <code>BOARDHUB_SIGNING_KEYSTORE_DIR</code>)lt;tenant slug(server paths work only inside <code>BOARDHUB_SIGNING_KEYSTORE_DIR</code>)gt;</code>); an unknown field returns 400 <code>INTEGRATION_FIELD_NOT_ALLOWED</code>.</p></div>
+        <div><p class="lbl pass">Expect</p><p><code>externalBaseUrl</code> of <code>https://169.254.169.254/…</code>, <code>https://127.0.0.1/…</code>, <code>https://10.0.0.5/…</code> or <code>http://…</code> returns 400 <code>INTEGRATION_ENDPOINT_NOT_ALLOWED</code> (checked again before every call); <code>keystorePath</code> <code>../../etc/passwd</code> returns 400 <code>INTEGRATION_FIELD_INVALID</code> (server paths work only inside <code>BOARDHUB_SIGNING_KEYSTORE_DIR/&lt;tenant slug&gt;</code>); an unknown field returns 400 <code>INTEGRATION_FIELD_NOT_ALLOWED</code>.</p></div>
         <div><p class="lbl fail">Fails if</p><p>Any of these is saved.</p></div>
       </div>
     </article>
@@ -4993,7 +4993,7 @@ cd /tmp &amp;&amp; REQUIRE_UI_CHECKOUT=1 python -m pytest -q &lt;path&gt;/tests/
     <article class="test" data-id="G36-2">
       <div class="test-top"><span class="tid">G36-2</span><span class="tname">Share by email at Can view</span><input class="chk" type="checkbox" aria-label="G36-2 passed"></div>
       <div class="meta">
-        <div><p class="lbl pass">Expect</p><p>As <code>test6</code>, Share (<code>row-share</code>), type <code>test3</code>'s email (any case) and <code>nobody@nowhere.test</code>, separated by a comma, level Can view, Invite. The list shows <code>test6</code> "(You)" with Full access and <code>test3</code> with Can view; a toast names the email that matched nobody. <code>test3</code> gets a bell notification that opens <code>/library/{id}</code>, lists and downloads the file, but Edit details is absent and <code>PATCH</code> answers 403 <code>DOCUMENT_EDIT_DENIED</code>; inviting someone else answers 403 <code>DOCUMENT_SHARE_DENIED</code>. The dialog opens read-only for <code>test3</code>. <code>test1</code> still has no access.</p></div>
+        <div><p class="lbl pass">Expect</p><p>As <code>test6</code>, Share (the card's menu <code>doc-actions</code> → <code>action-share</code>, or <code>library-share</code> in the viewer), type <code>test3</code>'s email (any case) and <code>nobody@nowhere.test</code>, separated by a comma, level Can view, Invite. The list shows <code>test6</code> "(You)" with Full access and <code>test3</code> with Can view; a toast names the email that matched nobody. <code>test3</code> gets a bell notification that opens <code>/library/{id}</code>, lists and downloads the file, but Edit details is absent and <code>PATCH</code> answers 403 <code>DOCUMENT_EDIT_DENIED</code>; inviting someone else answers 403 <code>DOCUMENT_SHARE_DENIED</code>. The dialog opens read-only for <code>test3</code>. <code>test1</code> still has no access.</p></div>
         <div><p class="lbl fail">Fails if</p><p>The viewer can edit or share, an unknown email is silently dropped, or the invitee is not notified.</p></div>
       </div>
       <p class="sec-note" data-result="G36-2"><b>Run 2026-12-14:</b> PASS: email in capitals resolved, nobody@nowhere.test returned as unresolved, test3 notified once, viewer refused edit and share.</p>
