@@ -5231,6 +5231,7 @@ cd boardhub-ai-services &amp;&amp; ./.venv/bin/python -m pytest -q</div>
       <div class="gap"><b>Open until the backend lands (31 Dec).</b> Owner decision DC84.</div>
       <p class="sec-note" data-result="G37-4"><b>Run 2026-12-18 on develop after H1:</b> Open until the backend lands (DC84).</p>
       <p class="sec-note" data-result="G37-4"><b>Run 2026-12-19, wave 1 (P4, P2, P1a) on the local stack from feature/hrdf-backend-w1 + feature/hrdf-backend-w1-ui:</b> PARTLY: 40 live API checks pass and 0 fail (G37-9 to G37-43). Real now: minutes pre-review, circular minutes and their deadline job, auto signature request on approve, placements, initials, saved signature, reservations, delegate and on-behalf signing, library PDF signing; committee rules, leadership quorum, F151 quorum, proxies with chair approval, casting vote, postpone, rating, reject reason, vote change, discussion request, authority review, prepared copy; committee roles, profile, rapporteur, capacity, override matrix (stored), creation/modification/extension with the decision file, change log with names. Still open: P3/P5/P6/P7/P8 and P1b (enforcement of overrides 2.3, sub-committee access 3.4.أ, confidentiality scope 3.1.ب), the absence alert (G37-26, needs P3 attendance), P4 reading P2 signature positions (G37-31), the meeting-minutes signers need P3 final attendance (set by SQL on the probe), and the merge to develop. Headless Chrome on the committee, rules, minutes, signature, voting and meeting-create screens: no page errors and no «غير متاح بعد» text; the only API errors were 404 /venues (P3) and 403 on the change log for a secretary without audit.view.</p>
+      <p class="sec-note" data-result="G37-4"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PARTLY: 61 live API checks for P3, P5, P6 and the integrator fixes (G37-26, G37-44 to G37-81 with their b rows, G37-112 to G37-119) and headless-Chrome checks in 12 rows (G37-112, G37-114, G37-116 to G37-125; ar and en at 390 px). Every one passes (G37-51b from the 19:07 UTC job run). Two bugs were found and fixed on the branches: the absence alert's in-app notice was lost when the secretary ended the meeting (backend 0cb2988, G37-26), and the token pages sent their URL as Referer on the boot call; the circular-minutes picker also left out the board of directors (UI c326e14). Real now (protected rows): P3 9.1, 10, 13.4, 13.6, 13.7, 14.0, 14.6, 14.8, 14.9, 14.10, 15, 19.هـ, 28; P5 12.1, 12.2, 12.3, 30.4, 3.3.ن, 21.0, 21.1, 21.5, 21.6; P6 5.1, 5.2, 20.0, 22.0, 22.1, 22.2, 22.3 (PARTIAL by design while no SMS gateway is set), 23.1, 24.4, 24.8, 24.10; and the wave-1 rows that waited on P3: 3.3.ي (absence alert), 3.3.هـ (chair approves a delegation), 3.3.ح (notice), 3.3.ك (automatic communication), 23.2 (positions now used by P4, G37-115). F198 is enforced: confidential agenda papers only for the board's live governing members and the uploader. Still open: F210 on the decision path (no API links a decision to its vote, G37-115); the voting page learns of a sent DECISION request only from the 409 (G37-116); P7, P8 and P1b (wave 3); and the merge of wave 2 to develop. The board-pack virus-scan exclusion is still a guard only (no scanner, every upload CLEAN); do not count it as a passing scan check.</p>
     </article>
     <article class="test" data-id="G37-5">
       <div class="test-top"><span class="tid">G37-5</span><span class="tname">Preview of unimplemented vote controls is off before any merge toward develop</span><input class="chk" type="checkbox" aria-label="G37-5 passed"></div>
@@ -5417,6 +5418,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl fail">Fails if</p><p>No alert, or one per meeting.</p></div>
       </div>
       <p class="sec-note" data-result="G37-26"><b>Run 2026-12-19, wave 1 (boardhub feature/hrdf-backend-w1 0d2acc9, boardhub-ui feature/hrdf-backend-w1-ui, local stack, probe committee «لجنة فحص الموجة الأولى 034801»):</b> BLOCKED: nothing writes ABSENT until P3 (wave 2) records final attendance. The listener is in place; re-run after wave 2.</p>
+      <p class="sec-note" data-result="G37-26"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: after fix 0cb2988, meetings ended by the secretary test9, absentee test4: (status, end, in-app alerts to test9) [(&#x27;ATTENDED&#x27;, 200, 0), (&#x27;ABSENT&#x27;, 200, 0), (&#x27;ABSENT&#x27;, 200, 0), (&#x27;ABSENT&#x27;, 200, 1), (&#x27;ABSENT&#x27;, 200, 1)]; new mails to test9=1 Before the fix the in-app alert was lost whenever the secretary ended the meeting (mail only); fixed in 0cb2988 with a test.</p>
     </article>
     <article class="test" data-id="G37-27">
       <div class="test-top"><span class="tid">G37-27</span><span class="tname">A reject needs a reason (3.3.م) <small>(P2, wave 1)</small></span><input class="chk" type="checkbox" aria-label="G37-27 passed"></div>
@@ -5457,6 +5459,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl fail">Fails if</p><p>The copy or positions are lost.</p></div>
       </div>
       <p class="sec-note" data-result="G37-31"><b>Run 2026-12-19, wave 1 (boardhub feature/hrdf-backend-w1 0d2acc9, boardhub-ui feature/hrdf-backend-w1-ui, local stack, probe committee «لجنة فحص الموجة الأولى 034801»):</b> PASS: txt 400 FILE_TYPE_NOT_ALLOWED; member upload 403; secretary upload 200 name=copy.pdf; member reads copy 200; outsider test6 403; member PUT positions 403; secretary PUT 200; read 3; non-voter 400 SIGNER_NOT_ELIGIBLE; grep: no class under signature/ or minutes/ reads VoteSignaturePosition</p>
+      <p class="sec-note" data-result="G37-31"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> P4 now reads the positions (F210): see G37-115, including the open link from a decision to its vote.</p>
     </article>
     <article class="test" data-id="G37-33">
       <div class="test-top"><span class="tid">G37-33</span><span class="tname">The old ballot constraint is gone after Flyway and ddl-auto <small>(P2, wave 1)</small></span><input class="chk" type="checkbox" aria-label="G37-33 passed"></div>
@@ -5537,6 +5540,494 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl fail">Fails if</p><p>Rows without the member's name or without old values.</p></div>
       </div>
       <p class="sec-note" data-result="G37-43"><b>Run 2026-12-19, wave 1 (boardhub feature/hrdf-backend-w1 0d2acc9, boardhub-ui feature/hrdf-backend-w1-ui, local stack, probe committee «لجنة فحص الموجة الأولى 034801»):</b> PASS: Board audit rows=17; membership rows naming the member=10 (e.g. {&quot;change&quot;:&quot;MEMBER_UPDATED&quot;,&quot;membershipId&quot;:&quot;3ed8161e-36e1-4ed6-b92c-86d00581f11c&quot;,&quot;userId&quot;:&quot;aa000001-ae50-0000-0000-00000); profile UPDATE old={&quot;formationReference&quot;:&quot;4512/1447&quot;} new={&quot;formationReference&quot;:&quot;drifted&quot;}</p>
+    </article>
+    <article class="test" data-id="G37-44">
+      <div class="test-top"><span class="tid">G37-44</span><span class="tname">Final attendance at the end of a meeting (13.4) <small>(P3, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-44 passed"></div>
+      <div class="cli">As test9 PATCH /api/meetings/&lt;id&gt;/end {attendance:[{attendeeId,status}]} with an attendee of another meeting, then the real rows; as test3 the same; PATCH /api/meetings/&lt;id&gt;/attendance to correct</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>A foreign attendee → 400 ATTENDEE_NOT_IN_MEETING and the meeting stays IN_PROGRESS; a member → 403; the rows are stored; quorumMet follows the final rows and the correction.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>quorumMet ignores the final rows, or a member can end the meeting.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-44"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: foreign attendee 400 ATTENDEE_NOT_IN_MEETING; member end 403 FORBIDDEN; status after refusal IN_PROGRESS; end 200 COMPLETED quorumRequired=2 quorumMet=True; rows ABSENT,ABSENT,ABSENT,ATTENDED,ATTENDED_REMOTE; correction test2 ABSENT 200 quorumMet=False</p>
+    </article>
+    <article class="test" data-id="G37-45">
+      <div class="test-top"><span class="tid">G37-45</span><span class="tname">Escalation to a named person (13.6) <small>(P3, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-45 passed"></div>
+      <div class="cli">As test9 POST /api/meetings/&lt;m&gt;/preparations/&lt;p&gt;/escalate {targetUserId, reason}; check notifications and MailHog for the target</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The target gets one in-app notification and one mail; the row shows target, time and reason; an unknown target → 400 USER_NOT_ACTIVE; an empty body still works.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>No mail, or the row loses the target.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-45"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: prep 201; empty-body escalate 200; escalate 200 to=True reason=تأخر التجهيز at=2026-12-19T18:26:08.536760796; in-app to test5 +1; mails to test5 +1; unknown user 400 USER_NOT_ACTIVE</p>
+    </article>
+    <article class="test" data-id="G37-46">
+      <div class="test-top"><span class="tid">G37-46</span><span class="tname">Delegation waits for the chair (3.3.هـ) <small>(P3, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-46 passed"></div>
+      <div class="cli">Rule delegationNeedsChairApproval on; as test3 PATCH .../attendees/me/delegate {delegateUserId}; as test2 (vice) and test1 (chair) PATCH .../attendees/&lt;aid&gt;/delegation/approve twice; reject another</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>PENDING_CHAIR_APPROVAL and the chair notified; the vice → 403 NOT_BOARD_CHAIR; the chair → APPROVED; again → 409 DELEGATION_NOT_PENDING; reject clears the substitute.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Anyone but the chair decides, or reject leaves the substitute.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-46"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: delegate 200 PENDING_CHAIR_APPROVAL; chair DELEGATION_PENDING_APPROVAL notifications=1; vice approve 403 NOT_BOARD_CHAIR; chair approve 200 APPROVED; again 409 DELEGATION_NOT_PENDING; reject 200 delegatedTo=None attendance=PENDING; test4 pending 200 PENDING_CHAIR_APPROVAL</p>
+    </article>
+    <article class="test" data-id="G37-46b">
+      <div class="test-top"><span class="tid">G37-46b</span><span class="tname">Ending with a pending delegation; corrections until the minutes are approved <small>(P3, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-46b passed"></div>
+      <div class="cli">End with the pending row as ATTENDED, with DELEGATED and no substitute, then without the pending row; the chair decides after the end; correct; approve the minutes; correct again</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>409 DELEGATION_NOT_DECIDED; 400; 200; 409 MEETING_ENDED; correction 200 (the pending row 409 DELEGATION_NOT_DECIDED); after approval 409 ATTENDANCE_LOCKED.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The pending row is finalised, or attendance changes after approved minutes.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-46b"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: start 200; end with pending test4 ATTENDED 409 DELEGATION_NOT_DECIDED; DELEGATED without substitute 400 VALIDATION_ERROR; end without the pending row 200 COMPLETED quorumMet=True; rows test1=ATTENDED/-,test2=ATTENDED/-,test3=DELEGATED/APPROVED,test4=DELEGATED/PENDING_CHAIR_APPROVAL,test5=PENDING/REJECTED; chair decides after the end 409 MEETING_ENDED; correction 200; correcting the pending row 409 DELEGATION_NOT_DECIDED; minutes 201 submit 200 approve 200 APPROVED; correction after approval 409 ATTENDANCE_LOCKED</p>
+    </article>
+    <article class="test" data-id="G37-46c">
+      <div class="test-top"><span class="tid">G37-46c</span><span class="tname">The substitute is not counted <small>(P3, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-46c passed"></div>
+      <div class="cli">SQL on the probe: attendance rows that count for signers and remuneration</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Only ATTENDED and ATTENDED_REMOTE count; the DELEGATED row does not.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A DELEGATED row counts.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-46c"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: pool rows=2 (test1, test2; test3 DELEGATED excluded)</p>
+    </article>
+    <article class="test" data-id="G37-47">
+      <div class="test-top"><span class="tid">G37-47</span><span class="tname">Minimum notice (3.3.ح) <small>(P3, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-47 passed"></div>
+      <div class="cli">Rule minimumNoticeDays 7; a meeting 3 days out: POST .../approve-and-invite and .../invitations/send; a meeting 10 days out</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>409 NOTICE_TOO_SHORT on both for 3 days; 200 for 10 days.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Invitations go out inside the notice period.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-47"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: submit 200; approve-and-invite 409 NOTICE_TOO_SHORT; invitations/send 409 NOTICE_TOO_SHORT msg=&#x27;The committee requires invitations at least 7 day(s) before the meeting; 2 whole day(s) re&#x27;; 10 days out send 200 None</p>
+    </article>
+    <article class="test" data-id="G37-48">
+      <div class="test-top"><span class="tid">G37-48</span><span class="tname">Item discussion and the guest link (14.8) <small>(P3, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-48 passed"></div>
+      <div class="cli">Post as members; GET as test10 and test7; invite a guest by e-mail twice; open the mailed link with no Authorization and post</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Participants read each other; non-participants 403 NOT_MEETING_PARTICIPANT; a repeat invite 409 GUEST_ALREADY_INVITED; a member inviting 403; the mail links to /guest/discussion/&lt;token&gt;; the guest reads and posts (201) on that one item; no e-mail address is shown; an unknown token 404.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A guest reaches another item, or the token is stored in clear.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-48"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: post 201; member read 200 n=1; outsider test10 (member of other boards) GET 403 NOT_MEETING_PARTICIPANT, POST 403; test7 GUEST 403 NOT_MEETING_PARTICIPANT; by design (ItemDiscussionService.isParticipant: meetings.edit holders) test6 tenant BOARD_SECRETARY of other boards reads 200 and posts 201, tenant admin reads 200; bad email 400 EMAIL_INVALID; invite 201; repeat 409 GUEST_ALREADY_INVITED; member invite 403; mail link http://localhost:4200/guest/discussion/r12z1-tVBM9b924h4XJLf...; public GET (no Authorization) 200 item=البند الأول expiresAt=2026-12-28T13:26:39; guest POST 201 mine=True; no &#x27;@&#x27; in guest view; member now sees 2; item 2 []; unknown token 404; raw token stored=0</p>
+    </article>
+    <article class="test" data-id="G37-48b">
+      <div class="test-top"><span class="tid">G37-48b</span><span class="tname">Withdrawing a guest link <small>(P3, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-48b passed"></div>
+      <div class="cli">DELETE .../discussion/guests/&lt;gid&gt;; GET and POST the link</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Each guest row shows its expiry (meeting end + 7 days); after withdrawal GET and POST → 410 GUEST_LINK_EXPIRED.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The link still works.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-48b"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: before 200; guests list 200 expiresAt=[&#x27;2026-12-28T13:26:39&#x27;, &#x27;2026-12-28T13:26:39&#x27;]; withdraw 204; GET after 410 GUEST_LINK_EXPIRED; POST after 410 GUEST_LINK_EXPIRED</p>
+    </article>
+    <article class="test" data-id="G37-49">
+      <div class="test-top"><span class="tid">G37-49</span><span class="tname">Discussion export PDF (14.9) <small>(P3, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-49 passed"></div>
+      <div class="cli">GET /api/meetings/&lt;id&gt;/discussions/export?lang=ar|en; pdftotext</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Agenda order whatever the request order; the guest marked; the Arabic PDF reads right to left.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Items out of order or broken Arabic.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-49"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: en 200 application/pdf;charset=UTF-8 16911 bytes, &#x27;First item&#x27; at 70 &lt; &#x27;Second item&#x27; at 292, guest marked=True; ar 200 17854 bytes; ar text: pdftotext gives Arabic presentation forms in RTL order «البند 1: البند الأول» then the posts, item 1 before item 2; files scratchpad/w2live/p3-discussion-ar.pdf, p3-discussion-en.pdf</p>
+    </article>
+    <article class="test" data-id="G37-50">
+      <div class="test-top"><span class="tid">G37-50</span><span class="tname">The presenter (15) <small>(P3, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-50 passed"></div>
+      <div class="cli">GET/PUT /api/meetings/&lt;id&gt;/presenter as presenter, follower and another member; after the end</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The follower reads the new state within 3 s; NOT_PRESENTER for others; handover works; after the end 409.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A non-presenter moves the page.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-50"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: initial 200 presenter=None; start 200; follower GET 200 in 5 ms item matches=True; non-presenter 403 NOT_PRESENTER; handover 200; new presenter page 200 page=2; end 200; after end 409 MEETING_NOT_IN_PROGRESS</p>
+    </article>
+    <article class="test" data-id="G37-51">
+      <div class="test-top"><span class="tid">G37-51</span><span class="tname">Scheduling polls (9.1) <small>(P3, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-51 passed"></div>
+      <div class="cli">POST /api/scheduling-polls with 2 invitees; vote as an invitee, a non-invitee, with a foreign slot, after the deadline; close with a meeting</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Invitees notified; outsider 404; 403 NOT_POLL_INVITEE; 400 SLOT_NOT_IN_POLL; 409 POLL_DEADLINE_PASSED; close → SCHEDULED with the meeting linked.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A non-invitee votes or a late vote counts.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-51"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: create 201; SCHEDULING_POLL_INVITED=2; test6 GET 404; test10 vote 403 NOT_POLL_INVITEE; invitee vote 200 votes=1; foreign slot 400 SLOT_NOT_IN_POLL; in invitee list=True; past deadline vote 409 POLL_DEADLINE_PASSED; close 200 poll status=SCHEDULED; close links the meeting (poll.meetingId); the meeting itself stays DRAFT and keeps its time: start=2026-12-24T09:59:01. Hourly reminder job (cron 0 7 * * * *): see G37-51b</p>
+    </article>
+    <article class="test" data-id="G37-51b">
+      <div class="test-top"><span class="tid">G37-51b</span><span class="tname">Poll reminder job <small>(P3, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-51b passed"></div>
+      <div class="cli">After minute 7 of the hour (UTC): <code>select recipient_id from notifications where event='SCHEDULING_POLL_REMINDER' and reference_id='&lt;poll&gt;'</code></div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>One reminder to the invitee who has not voted, none to the one who has.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>No reminder, or a repeat.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-51b"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: open poll 7f360a59 (deadline today, test3 voted, test4 not): at 19:07:00 UTC the job created 1 SCHEDULING_POLL_REMINDER, to test4 only, and stamped reminder_sent_at (so it is not sent again); poll 513de383 (deadline tomorrow, outside the 24 h window) got none</p>
+    </article>
+    <article class="test" data-id="G37-52">
+      <div class="test-top"><span class="tid">G37-52</span><span class="tname">Venues (28) <small>(P3, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-52 passed"></div>
+      <div class="cli">POST /api/venues (maps link off the allow-list, valid, duplicate name, as a member); a meeting with venueId; DELETE while booked; book an inactive venue</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>400 INVALID_LINK; 201; 409 VENUE_NAME_TAKEN; 403; the name on the meeting; the manager notified on submit; 409 VENUE_IN_USE; 409 VENUE_NOT_ACTIVE.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A booked venue is deleted.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-52"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: evil maps url 400 INVALID_LINK; create 201; duplicate name 409 VENUE_NAME_TAKEN; member create 403; member list 200; meeting venueNameAr=قاعة فحص P3 192412; VENUE_BOOKED to manager test2 on draft +0, after submit 200 +1; delete in use 409 VENUE_IN_USE; deactivate 200; booking inactive 409 VENUE_NOT_ACTIVE</p>
+    </article>
+    <article class="test" data-id="G37-53">
+      <div class="test-top"><span class="tid">G37-53</span><span class="tname">Board-pack notes (10) <small>(P3, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-53 passed"></div>
+      <div class="cli">POST/GET/DELETE /api/board-packs/&lt;id&gt;/notes as author, secretary, admin, another member</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>A PRIVATE note is seen by its author only (admin included); SHARED notes reach readers; 403 NOT_NOTE_AUTHOR; the author deletes (204).</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A private note leaks.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-53"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: private 201; shared 201; test4 sees [&#x27;SHARED&#x27;]; author sees 2; secretary sees [&#x27;SHARED&#x27;]; admin 403; other deletes 403 NOT_NOTE_AUTHOR; author deletes 204</p>
+    </article>
+    <article class="test" data-id="G37-53b">
+      <div class="test-top"><span class="tid">G37-53b</span><span class="tname">The merged board pack holds only open papers <small>(P3, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-53b passed"></div>
+      <div class="cli">Pack a meeting with an ALL paper, a VIEW_ONLY one and a MEMBERS_ONLY one; download as a member; pdftotext; as admin and test6 (boards.edit, not on the board) download and notes</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Only the ALL paper's text is merged; the others are «ملف مقيّد — يُفتح من المنصة» without their names; builders who are not readers get 403 on download and notes.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A restricted paper&#x27;s text or name is in the PDF.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-53b"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: uploads [201, 201, 201]; VIEW_ONLY 200; MEMBERS_ONLY 200 None; submit 200; pack 201; generate 200 PUBLISHED; items 200 sections=[cover, «البند الأول», all-paper.pdf, «ملف مقيّد — يُفتح من المنصة» ×2 (en &#x27;Restricted file — open it in BoardHub&#x27;), ...]; PDF agenda lists «المرفقات: all-paper.pdf، ملف مقيّد…، ملف مقيّد…» and the restricted rows read «يُطّلع عليه داخل المنصة»; member download 200 27051 bytes: ALL paper in=True, view-only in=False, members-only in=False, «ملف مقيّد» in PDF text=True; admin (tenant admin, not on board) details 200 download 403 notes 403; test6 (BOARD_SECRETARY, boards.edit, not on board) download 403 notes 403; PDF scratchpad/w2live/p3-boardpack-member.pdf</p>
+    </article>
+    <article class="test" data-id="G37-54">
+      <div class="test-top"><span class="tid">G37-54</span><span class="tname">Carry-over names the real previous meeting (19.هـ) <small>(P3, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-54 passed"></div>
+      <div class="cli">GET /api/meetings/by-board/&lt;board&gt;?sort=startTime,desc on a board with more than 50 meetings</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The latest meeting comes first.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>An old meeting is offered.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-54"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: board meetings=59; sorted page first=True (أحدث اجتماع للفحص); unsorted page of 50 contains latest=True</p>
+    </article>
+    <article class="test" data-id="G37-55">
+      <div class="test-top"><span class="tid">G37-55</span><span class="tname">No regression on meeting reads (14.6, 13.7) <small>(P3, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-55 passed"></div>
+      <div class="cli">GET meeting detail, calendar, attendees</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>200 each.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any error.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-55"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: detail 200; calendar 200 None; attendees 200</p>
+    </article>
+    <article class="test" data-id="G37-56">
+      <div class="test-top"><span class="tid">G37-56</span><span class="tname">Annotations persist (12.1) <small>(P5, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-56 passed"></div>
+      <div class="cli">As test3 POST /api/annotations (NOTE as one point, HIGHLIGHT); log in again; GET</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Both come back.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>They are lost.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-56"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: POST private 201, shared 201; new login GET -&gt; 6 rows incl. both; rects y=[0.5]</p>
+    </article>
+    <article class="test" data-id="G37-57">
+      <div class="test-top"><span class="tid">G37-57</span><span class="tname">PRIVATE annotations are private (12.2) <small>(P5, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-57 passed"></div>
+      <div class="cli">GET /api/annotations as test4 and admin</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>test4 does not see test3's PRIVATE note. Admin cannot read this confidential paper at all (403), so an admin who can read the file is not proven here.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>B sees it.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-57"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: test4 sees private=False; admin GET 403 ATTACHMENT_NOT_VISIBLE</p>
+    </article>
+    <article class="test" data-id="G37-57b">
+      <div class="test-top"><span class="tid">G37-57b</span><span class="tname">PRIVATE annotations against a reader who manages the file (12.2) <small>(P5, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-57b passed"></div>
+      <div class="cli">On an open paper of the P3 probe: test3 POST a PRIVATE note; GET /api/annotations as test9 (secretary, uploader, can open the file) and admin</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>test9 opens the file (200) and does not see the note; admin cannot open the paper at all (403, not a reader under F198).</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A reader other than the author sees a PRIVATE note.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-57b"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: admin /view 403 (not a reader); secretary test9 /view 200; test3 PRIVATE note 201; secretary GET annotations 200 rows=0 includes the private note=False</p>
+    </article>
+    <article class="test" data-id="G37-58">
+      <div class="test-top"><span class="tid">G37-58</span><span class="tname">Sharing annotations (12.3) <small>(P5, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-58 passed"></div>
+      <div class="cli">Share with test4 only; share with an outsider; PATCH/DELETE as test4</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>test4 sees it, test5 does not; 400 ANNOTATION_AUDIENCE_INVALID; 403 ANNOTATION_AUTHOR_ONLY.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>D sees it or B edits it.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-58"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: test4 sees share=True; test5 (not listed) sees=False; share with outsider test2 400 ANNOTATION_AUDIENCE_INVALID; test4 PATCH 403 ANNOTATION_AUTHOR_ONLY; DELETE 403 ANNOTATION_AUTHOR_ONLY</p>
+    </article>
+    <article class="test" data-id="G37-59">
+      <div class="test-top"><span class="tid">G37-59</span><span class="tname">«ملاحظاتي» comes from the API (12.4, DC96) <small>(P5, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-59 passed"></div>
+      <div class="cli">GET /api/annotations; the viewer's «ملاحظاتي» count</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The mine flag comes from the server; the viewer shows the count (6 for test3).</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Local-only notes.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-59"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: test3 rows mine=[True, True, True, True, True, True]; GET /annotations is a server list (rows have authorName, createdAt)</p>
+    </article>
+    <article class="test" data-id="G37-60">
+      <div class="test-top"><span class="tid">G37-60</span><span class="tname">Download watermark (30.4) <small>(P5, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-60 passed"></div>
+      <div class="cli">GET .../attachments/&lt;a&gt;/download and /api/documents/&lt;id&gt;/content as a member and as the owner; PUT /api/settings/policies {watermarkDownloads:false}; again; set it back</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The member's PDF carries the name and time on every page; the owner's does not; with the setting off neither does. The UI's downloaded PDF is stamped too (G37-112).</p></div>
+        <div><p class="lbl fail">Fails if</p><p>No stamp, or a stamp with the setting off.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-60"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: policy before=True; attachment: member 200 stamped text len=279 sample=&#x27;\u202b\u202aALL paper\u202c\u202c\n\n\u202bﻟﺪﻭ \u202a20\u202c\u202c\n\u202bﺢ ﺍ \u202a26\u202c\u202c\n\u202bﺻﺎﻟ \u202a-1\u202c\u202c\n\u202b\u202a2\u202c\u202c\u202bﻤﻦ \u202a19\u202c\u202c\n\u202bﺮﻱ ﻟﺮﺣ \u202a21\u202c\u202c\n\u202bﻭﺳ&#x27;, owner 200 text=&#x27;ALL paper&#x27;; library share 200, member 200 stamped len=285, owner 200 text=&#x27;watermark probe&#x27;; policy off PUT 200 False: attachment 200 &#x27;ALL paper&#x27;, library 200 &#x27;watermark probe&#x27;; restored PUT 200 -&gt; True UI: Settings › السياسات shows the switch «علامة مائية على الملفات المنزّلة» (on, matching the restored policy); the PDF downloaded in Chrome by test3 is stamped (G37-112).</p>
+    </article>
+    <article class="test" data-id="G37-61">
+      <div class="test-top"><span class="tid">G37-61</span><span class="tname">View-only papers (3.3.ن) <small>(P5, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-61 passed"></div>
+      <div class="cli">VIEW_ONLY PDF: member /download, member /view, secretary /download</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>403 ATTACHMENT_VIEW_ONLY; 200; 200.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A member downloads it.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-61"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: member download 403 ATTACHMENT_VIEW_ONLY; member view 200; secretary download 200</p>
+    </article>
+    <article class="test" data-id="G37-62">
+      <div class="test-top"><span class="tid">G37-62</span><span class="tname">MEMBERS_ONLY and SELECTED papers (3.3.ن, 14.0) <small>(P5, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-62 passed"></div>
+      <div class="cli">Lists and /view as the guest, test4, test3 (selected) and the chair; GET .../visibility</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Non-readers' lists omit the file and /view → 403 ATTACHMENT_NOT_VISIBLE; the selected user and the chair open it.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A non-reader opens it.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-62"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: guest list has MEMBERS_ONLY=False, guest view 403 ATTACHMENT_NOT_VISIBLE; test4 list has SELECTED=False, view 403 ATTACHMENT_NOT_VISIBLE; listed test3 view 200; chair view 200; member MEMBERS_ONLY view 200; visibility 200 {&#x27;mode&#x27;: &#x27;SELECTED&#x27;, &#x27;userIds&#x27;: [&#x27;aa000001-ae50-0000-0000-000000000003&#x27;]}</p>
+    </article>
+    <article class="test" data-id="G37-63">
+      <div class="test-top"><span class="tid">G37-63</span><span class="tname">Library retention, committee filter, versions (21.0) <small>(P5, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-63 passed"></div>
+      <div class="cli">Upload with category MINUTES and boardId; GET /api/documents?boardId=; new version and restore; DELETE as secretary and admin</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>retentionUntil set; the filter is server side; versions and restore work; 409 DOCUMENT_UNDER_RETENTION; the override role → 204; a committee you are not on → 403.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Deletion under retention.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-63"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: upload 201 retentionUntil=2036-12-19 boardId=326950f7-4940-405d-aeff-8e16d9dd3964; ?boardId 200 n=1 (others in result=0) vs all n=15; version 200; versions 200 n=2; restore 200; secretary DELETE 409 DOCUMENT_UNDER_RETENTION; admin share 200; admin DELETE 204; non-member boardId upload 403 PERMISSION_DENIED</p>
+    </article>
+    <article class="test" data-id="G37-64">
+      <div class="test-top"><span class="tid">G37-64</span><span class="tname">Private upload (21.1) <small>(P5, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-64 passed"></div>
+      <div class="cli">As test4 GET the document, its content and the list</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>403 DOCUMENT_ACCESS_DENIED and not listed.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>B sees it.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-64"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: B GET 403 DOCUMENT_ACCESS_DENIED; content 403 DOCUMENT_ACCESS_DENIED; in B&#x27;s list=False</p>
+    </article>
+    <article class="test" data-id="G37-65">
+      <div class="test-top"><span class="tid">G37-65</span><span class="tname">DC45 sharing (21.5) <small>(P5, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-65 passed"></div>
+      <div class="cli">Invite VIEW; the viewer invites; remove</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>200 then read; 403 DOCUMENT_SHARE_DENIED; 403 after removal.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A viewer shares.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-65"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: invite 200; B GET 200; B invites 403 DOCUMENT_SHARE_DENIED; remove 200; B GET after 403 DOCUMENT_ACCESS_DENIED</p>
+    </article>
+    <article class="test" data-id="G37-66">
+      <div class="test-top"><span class="tid">G37-66</span><span class="tname">Sequential routes (21.6) <small>(P5, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-66 passed"></div>
+      <div class="cli">POST /api/documents/&lt;id&gt;/routes {kind: APPROVAL, mode: SEQUENTIAL, recipientIds:[X,Y]}; approve as Y early, as X; reject without and with a reason</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>A viewer → 403; only X notified, then Y; 409 DOCUMENT_ROUTE_NOT_YOUR_TURN; 400 DOCUMENT_ROUTE_COMMENT_REQUIRED; REJECTED closes it and X loses access; 409 DOCUMENT_ROUTE_CLOSED after.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Y is asked first, or access stays after the route.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-66"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: viewer route 403 DOCUMENT_SHARE_DENIED; create 201; DOCUMENT_ROUTED X+1 Y+0; pending X=True Y=False; X content 200; Y early approve 409 DOCUMENT_ROUTE_NOT_YOUR_TURN; X approve 200 IN_PROGRESS; Y notified +1, pending=True; reject no comment 400 DOCUMENT_ROUTE_COMMENT_REQUIRED; reject 200 REJECTED; X content after 403; act after close 409 DOCUMENT_ROUTE_CLOSED</p>
+    </article>
+    <article class="test" data-id="G37-66b">
+      <div class="test-top"><span class="tid">G37-66b</span><span class="tname">Route kinds <small>(P5, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-66b passed"></div>
+      <div class="cli">One-step APPROVAL; an INITIALS route with /approve and /initial</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>COMPLETED on approve; 409 DOCUMENT_ROUTE_ACTION_INVALID then 200 COMPLETED. The kind is spelled INITIALS.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Wrong action accepted.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-66b"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: approval route 201 -&gt; approve 200 COMPLETED; INITIALS route 201 None; approve on it 409 DOCUMENT_ROUTE_ACTION_INVALID; initial 200 COMPLETED</p>
+    </article>
+    <article class="test" data-id="G37-67">
+      <div class="test-top"><span class="tid">G37-67</span><span class="tname">Library PDF signed as DOCUMENT (21.6 signature) <small>(P5, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-67 passed"></div>
+      <div class="cli">As G37-19</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>COMPLETED and the signed document downloads.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Not sealed.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-67"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: create 201 titleAr=توقيع مستند الفحص titleEn=None; signer 201; send 200; sign 200; status COMPLETED; signed-document 200 14937 bytes</p>
+    </article>
+    <article class="test" data-id="G37-68">
+      <div class="test-top"><span class="tid">G37-68</span><span class="tname">Draft circular with its attachment (5.1) <small>(P6, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-68 passed"></div>
+      <div class="cli">As test3 and test9 POST /api/circulars {titleAr, contentAr, attachmentIds}; another user's document as attachment</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Member 403; secretary 201 DRAFT; a member cannot open the draft (404); 400 CIRCULAR_ATTACHMENT_INVALID.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A member creates or reads a draft.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-68"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: member POST 403; secretary POST 201 status=DRAFT attachments=[&#x27;p6-annex.pdf&#x27;]; member GET draft 404; someone else&#x27;s doc 400 CIRCULAR_ATTACHMENT_INVALID</p>
+    </article>
+    <article class="test" data-id="G37-69">
+      <div class="test-top"><span class="tid">G37-69</span><span class="tname">Publishing numbers circulars (5.2) <small>(P6, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-69 passed"></div>
+      <div class="cli">POST /api/circulars/&lt;id&gt;/publish; again; without targets; 4 at once</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>CIR-2026-0001; 409 CIRCULAR_NOT_DRAFT; 400 CIRCULAR_NO_TARGETS; 4 distinct numbers.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Duplicate numbers.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-69"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: publish 200 number=CIR-2026-0001; again 409 CIRCULAR_NOT_DRAFT; no targets 400 CIRCULAR_NO_TARGETS; 4 concurrent [(200, &#x27;CIR-2026-0002&#x27;), (200, &#x27;CIR-2026-0003&#x27;), (200, &#x27;CIR-2026-0004&#x27;), (200, &#x27;CIR-2026-0005&#x27;)]</p>
+    </article>
+    <article class="test" data-id="G37-70">
+      <div class="test-top"><span class="tid">G37-70</span><span class="tname">Who is told about a circular (5.3, DC96) <small>(P6, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-70 passed"></div>
+      <div class="cli">Notifications CIRCULAR_PUBLISHED</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Members of the target committee get one; the publisher and outsiders none.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The outsider is told.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-70"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: member test3=1; publisher test9=0; outsider test10=0; total rows=5 (board has 5 other members)</p>
+    </article>
+    <article class="test" data-id="G37-71">
+      <div class="test-top"><span class="tid">G37-71</span><span class="tname">The circular banner (5.4, DC96) <small>(P6, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-71 passed"></div>
+      <div class="cli">GET /api/circulars/active; open the attachment; acknowledge twice; an expired circular</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Shown until acknowledged or expired; the member reads the attachment; the outsider 404 and 403 on the document.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The banner never goes, or an outsider reads.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-71"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: in active before ack=True; member doc 200 content 200 application/pdf;charset=UTF-8; outsider GET 404 ack 404 doc 403; ack 204/204; gone after ack=True; expired one hidden=True</p>
+    </article>
+    <article class="test" data-id="G37-71b">
+      <div class="test-top"><span class="tid">G37-71b</span><span class="tname">Archive and delete <small>(P6, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-71b passed"></div>
+      <div class="cli">POST .../archive; DELETE a published circular</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>200 ARCHIVED; 409 CIRCULAR_NOT_DRAFT.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A published circular is deleted.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-71b"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: archive 200 ARCHIVED; delete 409 CIRCULAR_NOT_DRAFT</p>
+    </article>
+    <article class="test" data-id="G37-72">
+      <div class="test-top"><span class="tid">G37-72</span><span class="tname">One direct conversation per pair (20.0) <small>(P6, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-72 passed"></div>
+      <div class="cli">8 parallel POST /api/chat/direct/&lt;user&gt;; self; unknown; add a member</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>One id and one row; 400 CHAT_DIRECT_SELF; 404; 409 CHAT_DIRECT_FIXED_MEMBERS.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Two rows.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-72"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: 8 parallel opens statuses=[200] distinct ids=1; rows with the pair key=1; self 400 CHAT_DIRECT_SELF; unknown user 404; add member 409 CHAT_DIRECT_FIXED_MEMBERS</p>
+    </article>
+    <article class="test" data-id="G37-73">
+      <div class="test-top"><span class="tid">G37-73</span><span class="tname">Linking a decision to a committee (22.0) <small>(P6, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-73 passed"></div>
+      <div class="cli">POST /api/decisions/&lt;id&gt;/committees twice; as a member</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>201, 201, one row; member 403.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A repeat errors or duplicates.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-73"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: member 403; link 201; repeat 201; rows=1; decision agendaItemId=7a218969-168b-4f60-a185-ba627b222d8a</p>
+    </article>
+    <article class="test" data-id="G37-74">
+      <div class="test-top"><span class="tid">G37-74</span><span class="tname">Decision extract PDF (22.1) <small>(P6, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-74 passed"></div>
+      <div class="cli">GET /api/decisions/&lt;id&gt;/extract?lang=ar|fr; pdftotext</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>A PDF with the number and the Hijri year; fr → 400 DECISION_EXTRACT_LANG_INVALID.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>No Hijri date.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-74"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: ar 200 application/pdf;charset=UTF-8 17180 bytes; number in text=True; Hijri year 14xx or هـ in text=True; lang=fr 400 DECISION_EXTRACT_LANG_INVALID; saved scratchpad/w2live/p6-extract-ar.pdf</p>
+    </article>
+    <article class="test" data-id="G37-75">
+      <div class="test-top"><span class="tid">G37-75</span><span class="tname">Task sources (22.2, 14.10) <small>(P6, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-75 passed"></div>
+      <div class="cli">POST /api/tasks with source DECISION and AGENDA_ITEM</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>source and sourceId kept.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The source is lost.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-75"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: decision task 201 source=DECISION decisionId ok=True; item task 201 source=AGENDA_ITEM sourceId ok=True</p>
+    </article>
+    <article class="test" data-id="G37-76">
+      <div class="test-top"><span class="tid">G37-76</span><span class="tname">Decision communication (22.3) <small>(P6, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-76 passed"></div>
+      <div class="cli">POST /api/decisions/&lt;id&gt;/communications {channels:[SMS,LETTER], departments}; as a member; no channel; no recipient</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>201 PENDING settling to PARTIAL (no SMS gateway); one OUTGOING transaction; member 403; 400 DECISION_COMMUNICATION_NO_CHANNEL / _NO_RECIPIENT.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>SENT without SMS.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-76"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: member 403; secretary 201 answer status=PENDING settled=PARTIAL recipientCount=1; OUTGOING transactions=1; no channel 400 DECISION_COMMUNICATION_NO_CHANNEL; no recipient 400 DECISION_COMMUNICATION_NO_RECIPIENT</p>
+    </article>
+    <article class="test" data-id="G37-77">
+      <div class="test-top"><span class="tid">G37-77</span><span class="tname">Automatic communication (3.3.ك) <small>(P6, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-77 passed"></div>
+      <div class="cli">Rule on; create a decision</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>One automatic entry; members get DECISION_COMMUNICATED.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>No entry.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-77"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: rules PUT 200 ; decision 201; log rows=1 automatic=True status=SENT sentByNameAr absent=True; member notification=1</p>
+    </article>
+    <article class="test" data-id="G37-78">
+      <div class="test-top"><span class="tid">G37-78</span><span class="tname">Decision signature request (23.1) <small>(P6, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-78 passed"></div>
+      <div class="cli">POST /api/signature-requests {documentType: DECISION} with 2 signers; send; sign</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>SENT and signed in order.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Refused.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-78"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: create 201 documentType=DECISION; signers 201/201; send 200 SENT; chair signs 200</p>
+    </article>
+    <article class="test" data-id="G37-79">
+      <div class="test-top"><span class="tid">G37-79</span><span class="tname">Private tasks (24.4) <small>(P6, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-79 passed"></div>
+      <div class="cli">A PRIVATE task: test4 list, GET, search, counts; observer, admin, assignee</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Hidden from test4 (404, not listed, counts unchanged); visible to the observer, admin and assignee.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>test4 sees it.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-79"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: create 201; test4 get 404 in list=False search hits=0 kpis 16-&gt;16; admin kpis 16-&gt;17; observer test10 200; admin 200; assignee 200</p>
+    </article>
+    <article class="test" data-id="G37-80">
+      <div class="test-top"><span class="tid">G37-80</span><span class="tname">External task link (24.10) <small>(P6, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-80 passed"></div>
+      <div class="cli">A task for an e-mail address; open the mailed link with no Authorization; status, note, evidence; a bad token</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Mail links to /external/tasks/&lt;token&gt;; 200 without owner ids; a disallowed status 409; note and evidence 200; javascript: link 400; 404 EXTERNAL_TASK_LINK_INVALID.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The link shows internal data.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-80"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: no assignee 400 TASK_ASSIGNEE_REQUIRED; bad email 400 EMAIL_INVALID; create 201; mail link=http://localhost:4200/external/tasks/3-LnSLY-F9hSDSQVvw9wxOd...; GET 200 allowedStatuses=[&#x27;RECEIVED&#x27;, &#x27;IN_PROGRESS&#x27;] ownerId exposed=False; FINISHED 409 EXTERNAL_TASK_STATUS_NOT_ALLOWED; IN_PROGRESS 200; notes via link=1 (internal note hidden=True); evidence 200 n=1; javascript: link 400 VALIDATION_ERROR; invalid token 404 EXTERNAL_TASK_LINK_INVALID</p>
+    </article>
+    <article class="test" data-id="G37-80b">
+      <div class="test-top"><span class="tid">G37-80b</span><span class="tname">Expired external link <small>(P6, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-80b passed"></div>
+      <div class="cli">Expire a probe link by SQL; GET</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>410 EXTERNAL_TASK_LINK_EXPIRED.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Still works.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-80b"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: before 200; after expires_at moved to the past 410 EXTERNAL_TASK_LINK_EXPIRED</p>
+    </article>
+    <article class="test" data-id="G37-81">
+      <div class="test-top"><span class="tid">G37-81</span><span class="tname">Task from chat (24.8) <small>(P6, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-81 passed"></div>
+      <div class="cli">POST /api/tasks {source: CHAT, sourceConversationId, sourceMessageId} as a member and a non-member</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>201 with both ids; 403 TASK_SOURCE_NOT_CONVERSATION_MEMBER; 400 TASK_SOURCE_MESSAGE_MISMATCH.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A non-member makes one.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-81"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: message 200; non-member test3 403 TASK_SOURCE_NOT_CONVERSATION_MEMBER; member test5 201 source=CHAT ids kept=True; other conversation 400 TASK_SOURCE_MESSAGE_MISMATCH</p>
+    </article>
+    <article class="test" data-id="G37-112">
+      <div class="test-top"><span class="tid">G37-112</span><span class="tname">Agenda-paper read rule and the secure viewer (F198, 3.3.ن) <small>(P5 + UI, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-112 passed"></div>
+      <div class="cli">Confidential committee: /download and /view on both routes as test2 (outsider), test7 (GUEST invitee), admin; /view headers; view-only .docx; a draft meeting. Then in Chrome as test3 open /agenda-items/&lt;item&gt;, download the PDF, open the .docx; as admin, test7, test2</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>403 ATTACHMENT_NOT_VISIBLE for all three, 0 rows in their lists; /view inline + nosniff + CSP sandbox; .docx /view 415, /download 403; draft 404. UI: the PDF loads through /view; Download gives a stamped PDF; the .docx shows «لا يمكن عرض هذا النوع…» with no Download; admin and test2 see no papers.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Anyone outside the live governing members and uploader opens a confidential paper.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-112"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: test2 meeting/download conf 403 ATTACHMENT_NOT_VISIBLE; test2 meeting/view conf 403 ATTACHMENT_NOT_VISIBLE; test2 standalone/download conf 403 ATTACHMENT_NOT_VISIBLE; test2 standalone/view conf 403 ATTACHMENT_NOT_VISIBLE; test7 meeting/download conf 403 ATTACHMENT_NOT_VISIBLE; test7 meeting/view conf 403 ATTACHMENT_NOT_VISIBLE; test7 standalone/download conf 403 ATTACHMENT_NOT_VISIBLE; test7 standalone/view conf 403 ATTACHMENT_NOT_VISIBLE; admin meeting/download conf 403 ATTACHMENT_NOT_VISIBLE; admin meeting/view conf 403 ATTACHMENT_NOT_VISIBLE; admin standalone/download conf 403 ATTACHMENT_NOT_VISIBLE; admin standalone/view conf 403 ATTACHMENT_NOT_VISIBLE; lists: outsider 200 n=0, admin 200 n=0, guest 200 has ALL=True has conf=False; guest ALL download 200; member conf view 200 PASS: 200 type=application/pdf;charset=UTF-8 disp=inline; filename=&quot;=?UTF-8?Q?paper-all.pdf?=&quot;; filename*=UTF- nosniff=nosniff csp=sandbox PASS: view 415 ATTACHMENT_NOT_PREVIEWABLE; download 403 ATTACHMENT_VIEW_ONLY; canDownload docx=False all=True; viewUrl=/meetings/205d1acd-44cb-460c-acc1-35ff71b4c5c5/agenda-items/dc98ad6c-2e83-44ea-b097-4a3518f7a9a2/attachments/976a8a07-e4dc-47f7-80b0-cfa92fb6c829/view PASS: before submit: test3 GET attachments list on the draft meeting -&gt; 404 (p5_setup.py run) UI PASS: test3's viewer called /view (200) and the download /download (200); pdftotext of the downloaded file shows the name and time tiles over «ALL paper»; the .docx showed «لا يمكن عرض هذا النوع من الملفات في العارض.» with no Download button; admin and test2 saw no papers, test7 saw 3. Shots att-test3-*.png.</p>
+    </article>
+    <article class="test" data-id="G37-113">
+      <div class="test-top"><span class="tid">G37-113</span><span class="tname">POST /documents cannot point at a stored file (F229) <small>(backend, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-113 passed"></div>
+      <div class="cli">POST /api/documents {filePath: another tenant's key | own key | absent}; GET .../content</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>400 DOCUMENT_FILE_PATH_NOT_ALLOWED twice; absent → 201 with a pending-upload placeholder and /content 404.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A record reads another file.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-113"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: foreign key 400 DOCUMENT_FILE_PATH_NOT_ALLOWED; own stored key 400 DOCUMENT_FILE_PATH_NOT_ALLOWED; absent 201, stored path=&#x27;pending-upload/746c683a-02da-43ba-8f9e-e634d5db8a86&#x27;, content 404 NOT_FOUND</p>
+    </article>
+    <article class="test" data-id="G37-114">
+      <div class="test-top"><span class="tid">G37-114</span><span class="tname">Signature titles in two languages (F205) <small>(backend + UI, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-114 passed"></div>
+      <div class="cli">POST /api/signature-requests {titleAr, titleEn}; {title}; {}; open /signature/&lt;id&gt; in ar and en</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Both titles stored and returned; title alone fills titleAr; none → 400 VALIDATION_ERROR; the page shows «طلب توقيع فحص اللغة» in Arabic and «Language probe request» in English.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>One language shows the other&#x27;s title.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-114"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: both 201 titleAr=طلب توقيع P6 titleEn=P6 signing title=P6 signing; GET titleEn=P6 signing; title only 201 titleAr=عنوان قديم titleEn=None; none 400 VALIDATION_ERROR UI PASS: request 48828e35 at 390 px: ar heading «طلب توقيع فحص اللغة», en heading «Language probe request».</p>
+    </article>
+    <article class="test" data-id="G37-115">
+      <div class="test-top"><span class="tid">G37-115</span><span class="tname">Vote signature positions become default boxes (F210, 23.2) <small>(backend, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-115 passed"></div>
+      <div class="cli">Save positions (PUT /api/voting-sessions/&lt;id&gt;/signature-positions); a DRAFT request with sourceType VOTING_SESSION, then one on a decision with votingSessionId; add signers; GET .../placements</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>A 24 x 8 SIGNATURE box at each saved position (shrunk at the page edge); none for a signer without a position.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>No box, or a box for the wrong signer.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-115"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: positions PUT 200; request 201 status=DRAFT; signers 201/201/201; placements 200 n=2: test3 SIGNATURE p1 x10.0 y70.0 w24.0 h8.0; test4 SIGNATURE p1 x90.0 y95.0 w10.0 h5.0; test5 (no position) has no box PASS: decision 201; request 201 documentType=DECISION documentId ok=True; signer 201; placements 200 [{&#x27;id&#x27;: &#x27;bc2cd125-7146-4be8-bbf2-48a5120c0ee6&#x27;, &#x27;signerId&#x27;: &#x27;aa000001-ae50-0000-0000-000000000001&#x27;, &#x27;kind&#x27;: &#x27;SIGNATURE&#x27;, &#x27;page&#x27;: 1, &#x27;x&#x27;: 30.0, &#x27;y&#x27;: 40.0, &#x27;width&#x27;: 24.0, &#x27;height&#x27;: 8.0}] GAP: on the decision path the box appears only when the decision carries voting_session_id, and no API sets it (set by SQL on the probe). «Send for signature» on a real decision gets no default boxes until the owner decides how a decision is linked to its vote.</p>
+    </article>
+    <article class="test" data-id="G37-116">
+      <div class="test-top"><span class="tid">G37-116</span><span class="tname">No voting after the result goes for signature (F211, 23.4) <small>(backend + UI, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-116 passed"></div>
+      <div class="cli">Vote 201; send a request on the vote's result; vote, change, casting vote; cancel the request; vote. In Chrome open /voting/&lt;session&gt; as test4 (not voted) and test3 (voted)</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>409 VOTE_SIGNATURE_SENT for all three; voting works again after cancel. UI: the refusal shows «أُرسلت نتيجة التصويت للتوقيع…» and the vote/change controls go.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A vote changes after the result is sent.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-116"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: first vote 201; send 200 SENT; new vote 409 VOTE_SIGNATURE_SENT; change 409 VOTE_SIGNATURE_SENT; session flags={}; cancel 200 CANCELLED; vote after cancel 201 PASS: send 200; vote 409 VOTE_SIGNATURE_SENT; casting vote 409 VOTE_SIGNATURE_SENT UI PASS (after the refusal): test4's form → POST 409 → banner «أُرسلت نتيجة التصويت للتوقيع، فلا يمكن التصويت أو تغيير الصوت.», form gone; test3's «تغيير الصوت» → 409 → the same text as an alert, change button gone. NOTE: the page knows ahead only of a request on the prepared copy; for a DECISION or VOTING_SESSION request it learns from the 409. Shot vote-locked-test3.png.</p>
+    </article>
+    <article class="test" data-id="G37-117">
+      <div class="test-top"><span class="tid">G37-117</span><span class="tname">Circular minutes only from the board&#x27;s officers (F227, 25.0) <small>(backend + UI, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-117 passed"></div>
+      <div class="cli">POST /api/minutes/circular as test3, test6 (secretary elsewhere), test9 (this board's secretary), admin. In Chrome /minutes/circulate as a BOARD_SECRETARY with no officer seat (probe user w2probe-sec), test9, test6, admin</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>403 FORBIDDEN; 403 NOT_BOARD_OFFICER; 201; 201. UI: the probe user sees «لا يرسل المحضر بالتمرير إلا رئيس المجلس أو أمينه أو مقرره…»; test9 and test6 see only their boards; admin sees all.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A secretary of another board circulates.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-117"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: plain member test3 (no minutes.create) 403 FORBIDDEN; test6 BOARD_SECRETARY not on the board 403 NOT_BOARD_OFFICER; test6 as MEMBER of the board 403 NOT_BOARD_OFFICER; own secretary test9 201; tenant admin 201; chair test1 (BOARD_MEMBER, no minutes.create) 403 FORBIDDEN UI PASS after fix c326e14: w2probe-sec gets the message and an empty picker; test9 sees its 8 boards; test6 3 (with «مجلس الإدارة الرئيسي»); admin 11. Before the fix test6's picker had 2 boards and missed «مجلس الإدارة الرئيسي» (its secretary seat), because /committees/my leaves out the board of directors. NOTE: a chair whose tenant role is BOARD_MEMBER has no minutes.create, so is refused before the officer check (owner to confirm).</p>
+    </article>
+    <article class="test" data-id="G37-118">
+      <div class="test-top"><span class="tid">G37-118</span><span class="tname">Who may publish circulars <small>(backend + UI, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-118 passed"></div>
+      <div class="cli">POST /api/circulars as test3, test1, test6, test9, admin; /me permissions; in Chrome /circulars and /circulars/create as test3, test1, test9</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Members and a BOARD_MEMBER chair 403; secretaries and admin 201. UI: only test9 sees «تعميم جديد»; test3 and test1 are sent to /dashboard from /circulars/create.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A member publishes.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-118"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: POST /circulars test3(member) 403, test1(chair, BOARD_MEMBER) 403, test6(BOARD_SECRETARY) 201, test9 201, admin 201; /me permissions has circulars.publish: test3=False test9=True UI PASS: newCircular buttons test3 0, test1 0, test9 1; /circulars/create → /dashboard for test3 and test1.</p>
+    </article>
+    <article class="test" data-id="G37-119">
+      <div class="test-top"><span class="tid">G37-119</span><span class="tname">Record a decision directly (F222) <small>(backend + UI, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-119 passed"></div>
+      <div class="cli">POST /api/decisions with a blank number, then the same number; as a member; a meeting of another board. In Chrome /decisions/create as admin with a blank number, then that number</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>201 with an auto number; 409 DECISION_NUMBER_EXISTS; 403; 400 BOARD_MEETING_MISMATCH. UI: 201 → /decisions/&lt;id&gt;; the duplicate shows «رقم القرار مستخدم من قبل.»</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A duplicate number is saved.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-119"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: member 403; secretary blank number 201 → W2P6-192547-D-2026-001 agendaItemId ok=True issuedDate=2026-12-19; duplicate 409 DECISION_NUMBER_EXISTS; typed number 201 W2-192547; other board&#x27;s meeting 400 BOARD_MEETING_MISMATCH UI PASS: first save 201 W1-034801-D-2026-001 and the page moved to the decision; the duplicate → 409 DECISION_NUMBER_EXISTS shown as «رقم القرار مستخدم من قبل.»; test3 and test1 are sent away from /decisions/create. Shots decision-*.png.</p>
+    </article>
+    <article class="test" data-id="G37-120">
+      <div class="test-top"><span class="tid">G37-120</span><span class="tname">Public token pages (14.8, 24.10) <small>(UI, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-120 passed"></div>
+      <div class="cli">Open the guest and external links from MailHog in a fresh browser at 390 px in ar and en; post; open a withdrawn, an expired and a bad link</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>No Authorization header, only /api/public/** (plus the token-less tenant context), no-referrer from the first request, posts land, 410 and 404 states.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The token leaks or a signed-in call is made.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-120"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: /guest/discussion/&lt;token&gt; and /external/tasks/&lt;token&gt; (ar and en, 390 px): the only API calls are GET /api/auth/tenant-context and /api/public/** with no Authorization header; <code>&lt;meta name=referrer content=no-referrer&gt;</code> present; the guest's post (201) and the external note (200) appear in the thread; withdrawn guest link → 410 and «انتهت صلاحية الرابط»; expired task link → 410 «انتهت صلاحية رابط المهمة»; a bad token → 404 «الرابط غير صالح». FIXED in the UI (c326e14): the boot call to /auth/tenant-context ran before the page's meta and carried the token URL in its Referer; the policy is now set first in boot(); rerun on the rebuilt UI: every call, tenant context included, goes with no Referer. Shots none-guest-live-*, none-ext-*.</p>
+    </article>
+    <article class="test" data-id="G37-121">
+      <div class="test-top"><span class="tid">G37-121</span><span class="tname">End-meeting dialog and attendance correction (13.4, 3.3.هـ) <small>(UI, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-121 passed"></div>
+      <div class="cli">Meeting with an approved substitute and a pending delegation; end in the UI; correct; approve the minutes; correct</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>DELEGATED offered only with an approved substitute; the pending row is locked and not sent; corrections until the minutes are approved, then ATTENDANCE_LOCKED text.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The pending row is sent.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-121"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: as test9 on a live meeting with test3's substitute approved and test4's delegation pending: the dialog offers «بالإنابة» only on test3's row, test4's row reads «الإنابة بانتظار قرار الرئيس» with no choices, and PATCH /end carried 4 rows (test4 left out) → 200. «تصحيح الحضور» → PATCH /attendance 200 and «حُفظ الحضور النهائي»; after the minutes were approved the same action → 409 ATTENDANCE_LOCKED shown as «اعتُمد محضر الاجتماع، فلا يمكن تعديل الحضور.» Shots end-dialog-*.png. Note: the correction button stays visible after approval (the server refuses it).</p>
+    </article>
+    <article class="test" data-id="G37-122">
+      <div class="test-top"><span class="tid">G37-122</span><span class="tname">Board pack page for builders who are not readers <small>(UI, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-122 passed"></div>
+      <div class="cli">/board-packs/&lt;id&gt; as test6, admin, test3</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>No Download or notes and no toast for builders; restricted papers named «ملف مقيّد».</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A 403 toast, or a restricted name.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-122"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: board pack «حزمة فحص P3»: test6 (boards.edit, not on the board) and admin see no Download and no notes panel, a lock banner instead, and no toast (the page's GET /notes is the 403 that tells it so); test3 (member) sees Download and the notes; papers 4 and 5 read «ملف مقيّد — يُفتح من المنصة» for everyone; the merged PDF holds only all-paper.pdf (G37-53b). Shots pack-*.png. Seen in passing (develop, not wave 2): a plain member also sees «أرشفة» and «إضافة ملحق»; the server refuses with 403.</p>
+    </article>
+    <article class="test" data-id="G37-123">
+      <div class="test-top"><span class="tid">G37-123</span><span class="tname">Library routes in the UI (21.6) <small>(UI, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-123 passed"></div>
+      <div class="cli">Route a file to test4 by API; as test4 approve, then reject a second route; the file menu as viewer and owner</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>«waiting for you» strip; approve; reject needs a reason; viewers have no Route.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A viewer can route.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-123"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: test9 routed a probe PDF to test4; test4's library shows «مستندات بانتظار موافقتك أو تأشيرك (1)», the panel's approve → POST /approve 200; a second route: «رفض» with no reason is blocked with «اذكر سبب الرفض.», with a reason → POST /reject 200; test3 (VIEW share) has Share but no «تحويل» in the file menu on 3 files, test9 (FULL) has both. Note: after acting, the panel says «ليس لديك صلاحية الوصول إلى هذا المستند.» because the route closed and with it test4's access (by design, G37-66).</p>
+    </article>
+    <article class="test" data-id="G37-124">
+      <div class="test-top"><span class="tid">G37-124</span><span class="tname">New pages at phone width in RTL and LTR <small>(UI, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-124 passed"></div>
+      <div class="cli">Headless Chrome, 390 x 844, ar and en, every wave-2 page</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>No overflow, no errors, right direction.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Broken layout or raw codes.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-124"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: at 390 px in ar (dir=rtl) and en (dir=ltr): /decisions/create, /minutes/circulate, /library, /meetings/polls and a poll, /venues (empty and with a venue), /circulars, /circulars/create, a circular, /board-packs and a pack, a decision, a voting session, a meeting with a venue, and the two public pages: no page errors, no failed API call, no horizontal page scroll, no «غير متاح بعد», no raw error code. Wide tables (venues, poll grid) scroll inside their card. Shots admin-*-390.png, test9-*-390.png, none-*-390.png.</p>
+    </article>
+    <article class="test" data-id="G37-125">
+      <div class="test-top"><span class="tid">G37-125</span><span class="tname">Decision «Send for signature» (23.1, F210) <small>(UI, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-125 passed"></div>
+      <div class="cli">/decisions/&lt;id&gt; › Send for signature in English</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>documentType DECISION with the decision's id, both titles.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>An uploaded copy instead.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-125"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: as test9 in English on decision W2-192547: «Send for signature» → POST /signature-requests {title: «اعتماد القرار W2-192547», titleAr: same, titleEn: «Approval of decision W2-192547», documentType: DECISION, documentId: the decision id} 201, signer 201, then /signature/&lt;id&gt;. Default boxes from the vote's positions: see G37-115.</p>
     </article>
   </section>
 
