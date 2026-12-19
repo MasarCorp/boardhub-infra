@@ -85,6 +85,8 @@ CONDITION_AR = "تقديم دراسة مخاطر محدّثة قبل اعتما�
 CONDITION_EN = "Submit an updated risk assessment before approving the second phase"
 
 LOC_AR = "المقر الرئيسي — الرياض، قاعة مجلس الإدارة"
+# Meetings have one location field, read by Arabic and English users alike.
+LOC_MEETING = "المقر الرئيسي، الرياض — قاعة مجلس الإدارة / Head office, Riyadh, Board Room"
 
 # Meetings. status = final status the seed drives the meeting to.
 # rsvp: username -> CONFIRMED / DECLINED / PENDING (PENDING = left as invited).

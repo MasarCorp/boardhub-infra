@@ -109,9 +109,20 @@ programme. Majed: user access review (accounts only). Reem: compliance review of
 document shared, task assigned) and land in each character's bell; the sharing changes on the private
 report are in the audit log (`PERMISSION_CHANGE`) and in the document's History.
 
-**AI Agent.** The seed pulls minutes, decisions and the documents the no-role `ai-service` login may read
-into the afaq knowledge base (`POST /v1/rag/ingest/magales`). Ask as Lamar: «وش آخر قرارات المجلس عن المشروع؟»
+**AI Agent.** The seed pulls minutes, decisions and library documents into the afaq knowledge base
+(`POST /v1/rag/ingest/magales`, signed; about 35 sources, 56 chunks). The index holds every document, and
+each answer keeps only the passages the asking person may open (`GET /documents/readable`): asked about the
+Updated Financial Report, Majed got no figures from it. Ask as Lamar: «وش آخر قرارات المجلس عن المشروع؟»
 (`python3 seed/ask_ai.py lamar "وش آخر قرارات المجلس عن المشروع؟" ar`).
+
+### Capturing screenshots
+* Set the browser time zone to **Asia/Riyadh** (Playwright `timezoneId: 'Asia/Riyadh'`, or the OS clock).
+  The app shows times in the viewer's zone: from a UTC+1 machine Board Meeting 04/2026 reads 07:00, from
+  Riyadh 09:00.
+* The UI language is the `EN`/`ع` toggle in the top bar, kept per browser in `localStorage['boardhub.lang']`.
+  The web app does not read the user's `preferredLanguage` (it is set to `en` for James for the API and
+  mobile), so in James's browser click `EN` once (or preset `boardhub.lang = en`).
+* Sign in at http://localhost:14200/login with the username and the demo password.
 
 ## Real vs simulated
 

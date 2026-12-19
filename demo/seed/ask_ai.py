@@ -31,11 +31,25 @@ with urllib.request.urlopen(req, timeout=300) as r:
             continue
         events.append(ev)
         if isinstance(ev, dict):
+            if ev.get("type") not in (None, "delta", "TEXT_MESSAGE_CONTENT"):
+                continue
             for k in ("delta", "token", "text", "content"):
                 if isinstance(ev.get(k), str):
                     text.append(ev[k])
                     break
 print("ANSWER:\n" + "".join(text))
-cites = [e for e in events if isinstance(e, dict) and any(k in e for k in ("citations", "sources", "references"))]
-print("\nCITATION EVENTS:", json.dumps(cites, ensure_ascii=False)[:3000])
+def find_refs(o, out):
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k in ("citations", "sources", "references", "refs") and v:
+                out.append(v)
+            else:
+                find_refs(v, out)
+    elif isinstance(o, list):
+        for v in o:
+            find_refs(v, out)
+    return out
+refs = find_refs(events, []) + [e for e in events if isinstance(e, list) and e and isinstance(e[0], dict) and "n" in e[0]]
+open(__import__("os").path.join(__import__("os").path.dirname(__file__), "..", ".state", "ai-events.json"), "w").write(json.dumps(events, ensure_ascii=False, indent=1))
+print("\nREFERENCES:", json.dumps(refs[-1] if refs else [], ensure_ascii=False)[:3000])
 print("\nEVENT TYPES:", sorted({str(e.get("type") or e.get("event")) for e in events if isinstance(e, dict)}))

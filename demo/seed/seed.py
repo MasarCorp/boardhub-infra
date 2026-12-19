@@ -279,9 +279,9 @@ def step_meetings(api: Api, uid: dict):
         if not mt:
             mt = L.post("/meetings", {
                 "meetingNumber": spec["number"], "titleAr": spec["titleAr"], "titleEn": spec["titleEn"],
-                "description": f"{spec['titleAr']} — {spec['titleEn']} (بيانات وهمية / fictional demo data)",
+                "description": f"{spec['titleAr']}\n{spec['titleEn']}\n(بيانات وهمية — fictional demo data)",
                 "startTime": spec["start"], "endTime": spec["end"],
-                "location": D.LOC_AR if spec["type"] != "VIRTUAL" else "اجتماع مرئي / Online meeting",
+                "location": D.LOC_MEETING if spec["type"] != "VIRTUAL" else "اجتماع مرئي / Online meeting",
                 "videoLink": None, "meetingType": spec["type"],
                 "quorumRequired": (D.BOARD if spec["board"] == "board" else next(c for c in D.COMMITTEES if c["key"] == spec["board"]))["quorumRequired"],
                 "boardId": IDS[f"board:{spec['board']}"], "language": "AR"})
