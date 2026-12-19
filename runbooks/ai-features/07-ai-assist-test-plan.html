@@ -5193,6 +5193,7 @@ cd boardhub-ai-services &amp;&amp; ./.venv/bin/python -m pytest -q</div>
   <section>
     <div class="sec-head"><span class="sec-tag">G37</span><h2>HRDF tender screens (F183)</h2></div>
     <p class="sec-note">About 115 screens built 15 Dec on <code>feature/hrdf-screens</code> (packages P1–P8 merged) so the HRDF 375037 compliance rows can be answered «نعم» with a screenshot. The UI is real; much of the behaviour needs the backend by 31 Dec. Not merged to develop.</p>
+    <p class="sec-note"><b>Wave 2 note (board pack, P3):</b> the merged board pack leaves out a paper whose virus-scan status is set and not CLEAN. That exclusion is a guard only: no scanner is wired today, so every upload is CLEAN and no paper is left out for this reason. Do not count it as a passing virus-scan check.</p>
 
     <article class="test" data-id="G37-1">
       <div class="test-top"><span class="tid">G37-1</span><span class="tname">The HRDF screens branch builds, type-checks, lints and passes every unit test</span><input class="chk" type="checkbox" aria-label="G37-1 passed"></div>
