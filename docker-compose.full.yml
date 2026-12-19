@@ -121,6 +121,10 @@ services:
       APP_TENANCY_HOST_SUFFIXES: "magales.app,magales.local,magales.test"
       APP_TENANCY_SIGNUP_DEV_HINT: "true"
       APP_TENANCY_VERIFICATION_BASE_URL: "http://localhost:4200/verify-email"
+      # HRDF wave 2 (P3/P6): the web app's address for links in e-mail (guest item discussion, "open in BoardHub",
+      # external task links). The API falls back to APP_WEB_BASE_URL, then http://localhost:4200, and logs an ERROR
+      # outside a dev stack when it is unset. Override in .env for a shared host.
+      APP_PUBLIC_WEB_BASE_URL: "${APP_PUBLIC_WEB_BASE_URL:-http://localhost:4200}"
       # ── Role permissions on writes (F41/F43, authorisation step 5, waves 1–2) ──
       # Waves 1–2 enforce AUDIT, DECISIONS, ROLES, SETTINGS, TASKS and USERS (403 code PERMISSION_DENIED and an
       # AUTHZ_DENY log line); every other module stays SHADOW, the API default. Only list modules

@@ -39,6 +39,10 @@ data:
   APP_TENANCY_ALLOW_DEFAULT_TENANT: "false"
   APP_TENANCY_HOST_SUFFIXES: "boardhub.example.com"
   APP_TENANCY_VERIFICATION_BASE_URL: "https://boardhub.example.com/verify-email"
+  # HRDF wave 2 (P3/P6): the web app's address for links in e-mail (guest item discussion, "open in BoardHub",
+  # external task links). Use the tenant-neutral address the UI serves. Unset, links point to localhost and the API
+  # logs an ERROR at start-up.
+  APP_PUBLIC_WEB_BASE_URL: "https://boardhub.example.com"
   # The default "_platform" slug cannot be a sub-domain, and the production UI sends no tenant
   # header. With this the operator signs in at platform.<host suffix>.
   BOOTSTRAP_PLATFORM_TENANT_SLUG: "platform"
