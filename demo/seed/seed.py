@@ -261,6 +261,20 @@ def step_boards(api: Api, uid: dict):
                                                        "endDate": "2027-12-31",
                                                        "hasVotingRight": role not in ("SECRETARY", "OBSERVER")})
         log(f"board: {spec['code']} members ok")
+        # Boards start as DRAFT; the board page's Activate button does this same call once a chair and
+        # a secretary are in place (PATCH /boards/{id}/status?status=ACTIVE).
+        if m.get(f"/boards/{b['id']}").get("status") == "DRAFT":
+            m.patch(f"/boards/{b['id']}/status", params={"status": "ACTIVE"})
+            log(f"board: {spec['code']} -> ACTIVE")
+
+
+def step_branding(api: Api):
+    """Settings → Branding: the organisation names, through the real settings API (PUT /settings/branding)."""
+    m = api.as_("majed")
+    cur = m.get("/settings/branding") or {}
+    if cur.get("organizationNameAr") != D.ORG_AR or cur.get("organizationNameEn") != D.ORG_EN:
+        m.put("/settings/branding", {"organizationNameAr": D.ORG_AR, "organizationNameEn": D.ORG_EN})
+        log("settings: branding organisation names set")
 
 
 def board_members(spec_key):
@@ -583,15 +597,19 @@ def ai_call(ai_base: str, method: str, path: str, body=None, timeout=600):
         return json.loads(r.read() or b"null")
 
 
-def step_ai_ingest(ai_base: str):
+def step_ai_ingest(ai_base: str, minimum: int = 0):
     """Pull minutes, decisions and the documents the no-role ai-service login may read into the afaq
     knowledge base (POST /v1/rag/ingest/magales; chunk ids are deterministic, so a re-run updates)."""
     try:
         r = ai_call(ai_base, "POST", "/v1/rag/ingest/magales")
         log(f"ai: ingest documents={r.get('documents')} chunks={r.get('chunks_indexed')} errors={r.get('errors')}")
+        if minimum and (r.get("documents") or 0) < minimum:
+            sys.exit(f"ai: ingest indexed {r.get('documents')} sources, expected at least {minimum}")
         return r
     except Exception as e:  # noqa: BLE001
         log(f"ai: ingest FAILED: {e}")
+        if minimum:
+            sys.exit(1)
         return None
 
 
@@ -717,14 +735,21 @@ def main() -> None:
     ap.add_argument("--api", default="http://127.0.0.1:18080/api")
     ap.add_argument("--ai", default="http://127.0.0.1:18081")
     ap.add_argument("--skip-ai", action="store_true")
+    ap.add_argument("--ingest-only", action="store_true",
+                    help="only pull the records into the AI knowledge base, and fail unless at least --min-sources are indexed")
+    ap.add_argument("--min-sources", type=int, default=30)
     ap.add_argument("--ids", default=str(HERE.parent / ".state" / "ids.json"))
     a = ap.parse_args()
     api = Api(a.api)
+    if a.ingest_only:
+        step_ai_ingest(a.ai, a.min_sources)
+        return
     wait_healthy(api)
     tid = step_tenant(api)
     step_bootstrap_sql(tid)
     uid = step_users(api, tid)
     step_boards(api, uid)
+    step_branding(api)
     step_meetings(api, uid)
     step_decisions(api, uid)
     step_minutes(api, uid)

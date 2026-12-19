@@ -35,8 +35,10 @@ if [[ "$MODE" == "--build" ]]; then "$HERE/build-images.sh"; fi
 if [[ "$MODE" != "--seed" ]]; then
   echo "== tearing down bhdemo (containers + volumes)"
   "${DC[@]}" down -v --remove-orphans
-  echo "== starting bhdemo"
-  "${DC[@]}" up -d --no-build
+  # ai-services logs in as the ai-service account at start-up and backs off for an hour if that user
+  # does not exist yet, so it starts only after the seed has created it (below).
+  echo "== starting bhdemo (without ai-services)"
+  "${DC[@]}" up -d --no-build postgres redis minio mailhog opensearch api ui
 fi
 
 echo "== waiting for the API"
@@ -49,5 +51,15 @@ done
   --font-dir "${BHDEMO_API_SRC:-$HOME/development/wt/mkt-demo-boardhub}/src/main/resources/fonts"
 
 echo "== seeding afaq"
-(cd seed && python3 seed.py)
+(cd seed && python3 seed.py --skip-ai)
+
+echo "== starting ai-services (the ai-service login exists now)"
+"${DC[@]}" up -d --no-build --force-recreate ai-services
+for i in $(seq 1 60); do
+  [[ "$(docker inspect -f '{{.State.Health.Status}}' bhdemo-ai-services 2>/dev/null)" == healthy ]] && break
+  sleep 5
+done
+
+echo "== AI ingest (fails unless at least 30 sources are indexed)"
+(cd seed && python3 seed.py --ingest-only --min-sources 30)
 "${DC[@]}" ps

@@ -57,7 +57,10 @@ Record IDs change on every reset; after a seed they are in `demo/.state/ids.json
 
 **Board and committees.** مجلس الإدارة / Board of Directors (`AFQ-BOD`) and five committees: لجنة المراجعة
 Audit (`AFQ-AC`), لجنة الاستثمار Investment (`AFQ-IC`), اللجنة التنفيذية Executive (`AFQ-EC`), لجنة المخاطر Risk
-(`AFQ-RC`), لجنة الحوكمة Governance (`AFQ-GC`), each with a chair, members and Lamar as secretary.
+(`AFQ-RC`), لجنة الحوكمة Governance (`AFQ-GC`), each with a chair, members and Lamar as secretary. All six
+are **ACTIVE** (activated the way the board page's Activate button does it, once chair and secretary exist).
+Settings → Branding carries the organisation names «مجموعة آفاق التنمية» / "Afaq Development Group"
+(`PUT /settings/branding`); colours and logo stay the BoardHub defaults.
 
 **Meetings.**
 
@@ -165,7 +168,9 @@ demo/build-images.sh          # bhdemo-api, bhdemo-ui, bhdemo-ai-services, one a
 demo/reset.sh                 # wipe bhdemo volumes, start, seed (about 5–10 minutes)
 ```
 
-* `demo/reset.sh` — tear down `bhdemo` containers **and volumes**, start, seed.
+* `demo/reset.sh` — tear down `bhdemo` containers **and volumes**, start everything but ai-services, seed,
+  then start ai-services (it logs in as the `ai-service` account the seed creates, and backs off for an
+  hour if that user is missing) and run the AI ingest, failing unless at least 30 sources are indexed.
 * `demo/reset.sh --build` — rebuild the images first.
 * `demo/reset.sh --seed` — keep the data and re-run the seed (idempotent: nothing is duplicated).
 * Stop without wiping: `docker compose -p bhdemo -f demo/compose.demo.yml stop`.
