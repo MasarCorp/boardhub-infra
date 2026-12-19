@@ -677,7 +677,7 @@ UPDATE decisions SET completed_date = DATE '2026-10-14' WHERE tenant_id = {T} AN
                  "07_minutes_BOD-02": "2026-06-24 10:00", "08_resolution": "2026-06-15 12:00",
                  "09_minutes_AC-04": "2026-12-09 13:00", "10_minutes_BOD-01": "2026-03-25 10:00",
                  "11_decision_follow-up": "2026-12-15 09:00", "12_committee_report": "2026-12-10 10:00",
-                 "13_minutes_BOD-03": "2026-10-01 10:00", "05_updated_financial_report_v1": "2026-12-10 10:00"}
+                 "13_minutes_BOD-03": "2026-10-01 10:00", "05_updated_financial_report": "2026-12-10 10:00"}
     for prefix, c in doc_dates.items():
         sql.append(f"UPDATE documents SET created_at = TIMESTAMP {q(c)} WHERE tenant_id = {T} AND file_name LIKE {q(prefix + '%')};")
     sql.append(f"""
