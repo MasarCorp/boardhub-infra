@@ -30,3 +30,8 @@ charts/*.tgz
 
 # Logs
 *.log
+
+# Marketing demo: generated secrets, build contexts, previews
+demo/.state/
+demo/seed/docs/_preview/
+demo/seed/__pycache__/

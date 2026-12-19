@@ -1,0 +1,236 @@
+# ────────────────────────────────────────────────────────────
+# BoardHub marketing demo stack (project "bhdemo")
+#
+# An isolated, resettable copy of the product for screenshots and recordings. It shares nothing
+# with the developer stack (docker-compose.dev.yml, project "boardhub"): its own containers,
+# volumes, network and host ports, all bound to 127.0.0.1. Seeded with the fictional tenant
+# "afaq" (Afaq Development Group) by demo/seed/seed.py. Start, wipe and reseed with demo/reset.sh.
+#
+# Images bhdemo-api, bhdemo-ai-services and bhdemo-ui are built by demo/build-images.sh from
+# read-only worktrees of origin/develop (see demo/README.md); this file never builds.
+#
+# Secrets are never written here. Provider keys (OPENROUTER_API_KEY …) come by reference from
+# boardhub-infra/.env through `docker compose --env-file`; demo-only values (the demo JWT secret)
+# come from demo/.state/demo.env, which reset.sh generates and git ignores.
+#
+# Host ports: UI 14200 · API 18080 · AI 18081 · Postgres 15432 · MinIO 19000/19001 · MailHog 18025
+# Redis, OpenSearch and MailHog SMTP stay internal.
+# ────────────────────────────────────────────────────────────
+
+name: bhdemo
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg15
+    container_name: bhdemo-postgres
+    environment:
+      POSTGRES_DB: magales
+      POSTGRES_USER: magales
+      POSTGRES_PASSWORD: magales-dev
+    ports:
+      - "127.0.0.1:15432:5432"
+    volumes:
+      - bhdemo-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U magales -d magales"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: bhdemo-redis
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  minio:
+    image: minio/minio:latest
+    container_name: bhdemo-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: magales
+      MINIO_ROOT_PASSWORD: magales-dev-secret
+    ports:
+      - "127.0.0.1:19000:9000"
+      - "127.0.0.1:19001:9001"
+    volumes:
+      - bhdemo-miniodata:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Every e-mail the demo sends lands here and nowhere else (web UI on 18025, SMTP internal only).
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: bhdemo-mailhog
+    ports:
+      - "127.0.0.1:18025:8025"
+    restart: unless-stopped
+
+  api:
+    image: bhdemo-api:latest
+    container_name: bhdemo-api
+    # The Docker VM is shared with the developer stack: cap the demo so it cannot starve it.
+    mem_limit: 1600m
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mailhog:
+        condition: service_started
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: magales
+      DB_USER: magales
+      DB_PASSWORD: magales-dev
+      JWT_SECRET: "${BHDEMO_JWT_SECRET:?run demo/reset.sh, it generates demo/.state/demo.env}"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      S3_ENDPOINT: http://minio:9000
+      S3_ACCESS_KEY: magales
+      S3_SECRET_KEY: magales-dev-secret
+      S3_BUCKET: magales-docs
+      APP_SECURITY_ALLOW_DEV_CONFIG: "true"
+      # The stock dev seed (acme/globex, roles, ai-service) runs, then demo/seed adds afaq.
+      APP_SQL_INIT_LOCATIONS: "classpath:schema-repairs-postgres.sql,classpath:data-postgres.sql"
+      APP_API_DOCS_ENABLED: "true"
+      APP_TENANCY_SIGNUP_ENABLED: "false"
+      APP_AI_ALLOW_TENANT_ENDPOINTS: "true"
+      # localhost:14200 has no tenant sub-domain, so the UI lands in the demo tenant.
+      APP_TENANCY_ALLOW_DEFAULT_TENANT: "true"
+      APP_TENANCY_DEFAULT_TENANT_SLUG: "afaq"
+      APP_TENANCY_HOST_SUFFIXES: "magales.app,magales.local,magales.test"
+      APP_TENANCY_SIGNUP_DEV_HINT: "false"
+      APP_TENANCY_VERIFICATION_BASE_URL: "http://localhost:14200/verify-email"
+      # Same module modes as the developer stack on develop.
+      APP_AUTHZ_MODULES_AUDIT: "ENFORCE"
+      APP_AUTHZ_MODULES_DECISIONS: "ENFORCE"
+      APP_AUTHZ_MODULES_ROLES: "ENFORCE"
+      APP_AUTHZ_MODULES_SETTINGS: "ENFORCE"
+      APP_AUTHZ_MODULES_TASKS: "ENFORCE"
+      APP_AUTHZ_MODULES_USERS: "ENFORCE"
+      APP_AUTHZ_MODULES_MEETINGS: "SHADOW"
+      APP_AUTHZ_MODULES_AGENDA: "SHADOW"
+      APP_AUTHZ_MODULES_MINUTES: "SHADOW"
+      APP_AUTHZ_MODULES_DOCUMENTS: "SHADOW"
+      APP_AUTHZ_MODULES_VOTING: "SHADOW"
+      APP_AUTHZ_MODULES_COMMITTEES: "SHADOW"
+      APP_AUTHZ_MODULES_BOARDS: "SHADOW"
+      APP_AUTHZ_MODULES_REPORTS: "SHADOW"
+      APP_AUTHZ_SERVICE_ACCOUNT_USERNAMES: "ai-service"
+      BOOTSTRAP_SUPER_ADMIN_EMAIL: ""
+      BOOTSTRAP_SUPER_ADMIN_PASSWORD: ""
+      SAYNEE_WEBHOOK_SECRET: ""
+      AI_SERVICES_BASE_URL: "http://ai-services:8081"
+      APP_AI_DELEGATED_TOKEN_TTL: "10m"
+      AI_SERVICE_HMAC_SECRET: "bhdemo-ai-hmac-secret-local-only-32-chars-min"
+      NAFATH_SIMULATION_ENABLED: "false"
+      # No external sends: SMS goes to the mock sender (logged only); Nafath, LDAP, Teams/Zoom/Webex,
+      # ERP and correspondence integrations have no credentials in the afaq tenant, so nothing calls out.
+      BOARDHUB_INTEGRATIONS_SMS_MOCK: "true"
+      MAIL_HOST: mailhog
+      MAIL_PORT: "1025"
+      MAIL_AUTH: "false"
+      MAIL_STARTTLS: "false"
+      MAIL_FROM: "noreply@example.com"
+    ports:
+      - "127.0.0.1:18080:8080"
+    restart: unless-stopped
+
+  opensearch:
+    image: opensearchproject/opensearch:2.17.1
+    container_name: bhdemo-opensearch
+    mem_limit: 900m
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: "true"
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      bootstrap.memory_lock: "true"
+      OPENSEARCH_JAVA_OPTS: "-Xms384m -Xmx384m"
+    ulimits:
+      memlock: { soft: -1, hard: -1 }
+      nofile: { soft: 65536, hard: 65536 }
+    volumes:
+      - bhdemo-opensearchdata:/usr/share/opensearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  ai-services:
+    image: bhdemo-ai-services:latest
+    container_name: bhdemo-ai-services
+    mem_limit: 1200m
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      opensearch:
+        condition: service_healthy
+    environment:
+      MAGALES_INTERNAL_BASE_URL: "http://api:8080/api"
+      # No-role service login the dev seed creates; the demo seed adds the same user to afaq.
+      MAGALES_SERVICE_USERNAME: "ai-service"
+      MAGALES_SERVICE_PASSWORD: "P@ssw0rd"
+      AI_SERVICE_HMAC_SECRET: "bhdemo-ai-hmac-secret-local-only-32-chars-min"
+      DEFAULT_PROVIDER: "openrouter"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      OPENSEARCH_URL: "http://opensearch:9200"
+      # Provider keys by reference from boardhub-infra/.env (never copied into this repo).
+      OPENROUTER_API_KEY: "${OPENROUTER_API_KEY:-}"
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"
+      GROQ_API_KEY: "${GROQ_API_KEY:-}"
+      OLLAMA_BASE_URL: "http://host.docker.internal:11434"
+      TRANSCRIBE_PROVIDER: "openrouter"
+      TRANSCRIBE_OPENROUTER_MODEL: "elevenlabs/scribe-v2"
+      WHISPER_MODEL: "medium"
+      EMBEDDING_MODEL: "${EMBEDDING_MODEL:-openrouter/qwen/qwen3-embedding-8b}"
+      EMBEDDING_DIM: "${EMBEDDING_DIM:-1024}"
+      OCR_PROVIDER: "${OCR_PROVIDER:-vision}"
+      OCR_VISION_MODEL: "${OCR_VISION_MODEL:-google/gemini-2.5-flash}"
+      HF_HOME: "/models/hf"
+      INSIGHTS_TENANTS_CSV: "afaq"
+      INSIGHTS_REFRESH_MINUTES: "30"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - bhdemo-aimodelcache:/models
+    ports:
+      - "127.0.0.1:18081:8081"
+    restart: unless-stopped
+
+  ui:
+    image: bhdemo-ui:latest
+    container_name: bhdemo-ui
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:14200:80"
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://127.0.0.1:80/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  bhdemo-pgdata:
+  bhdemo-miniodata:
+  bhdemo-aimodelcache:
+  bhdemo-opensearchdata:
