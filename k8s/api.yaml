@@ -89,6 +89,17 @@ spec:
             - name: BOOTSTRAP_SUPER_ADMIN_PASSWORD
               valueFrom:
                 secretKeyRef: { name: boardhub-secrets, key: BOOTSTRAP_SUPER_ADMIN_PASSWORD }
+            # HRDF wave 3 (P7): push secrets. Optional, so a Secret created without them starts the pod with push off.
+            # (APP_PUSH_FCM_SERVICE_ACCOUNT_FILE / APP_PUSH_APNS_PRIVATE_KEY_FILE take a mounted path instead.)
+            - name: APP_PUSH_WEB_VAPID_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef: { name: boardhub-secrets, key: APP_PUSH_WEB_VAPID_PRIVATE_KEY, optional: true }
+            - name: APP_PUSH_FCM_SERVICE_ACCOUNT_JSON
+              valueFrom:
+                secretKeyRef: { name: boardhub-secrets, key: APP_PUSH_FCM_SERVICE_ACCOUNT_JSON, optional: true }
+            - name: APP_PUSH_APNS_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef: { name: boardhub-secrets, key: APP_PUSH_APNS_PRIVATE_KEY, optional: true }
           # Health at /api/actuator/health (context path is /api). Mail indicator is
           # disabled via MANAGEMENT_HEALTH_MAIL_ENABLED=false so health is UP without a mailer.
           readinessProbe:

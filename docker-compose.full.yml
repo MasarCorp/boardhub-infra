@@ -125,6 +125,26 @@ services:
       # external task links). The API falls back to APP_WEB_BASE_URL, then http://localhost:4200, and logs an ERROR
       # outside a dev stack when it is unset. Override in .env for a shared host.
       APP_PUBLIC_WEB_BASE_URL: "${APP_PUBLIC_WEB_BASE_URL:-http://localhost:4200}"
+      # ── HRDF wave 3 (P7): push credentials, read from .env (see .env.example). Blank leaves a platform off
+      # (deliveries logged SKIPPED "not configured"). The VAPID private key, FCM service account and APNs key are
+      # secrets: set them only in .env, never here. A _FILE value is a path inside this container (mount it).
+      APP_PUSH_WEB_VAPID_PUBLIC_KEY: "${APP_PUSH_WEB_VAPID_PUBLIC_KEY:-}"
+      APP_PUSH_WEB_VAPID_PRIVATE_KEY: "${APP_PUSH_WEB_VAPID_PRIVATE_KEY:-}"
+      APP_PUSH_WEB_SUBJECT: "${APP_PUSH_WEB_SUBJECT:-mailto:noreply@boardhub.app}"
+      APP_PUSH_FCM_SERVICE_ACCOUNT_JSON: "${APP_PUSH_FCM_SERVICE_ACCOUNT_JSON:-}"
+      APP_PUSH_FCM_SERVICE_ACCOUNT_FILE: "${APP_PUSH_FCM_SERVICE_ACCOUNT_FILE:-}"
+      APP_PUSH_APNS_KEY_ID: "${APP_PUSH_APNS_KEY_ID:-}"
+      APP_PUSH_APNS_TEAM_ID: "${APP_PUSH_APNS_TEAM_ID:-}"
+      APP_PUSH_APNS_PRIVATE_KEY: "${APP_PUSH_APNS_PRIVATE_KEY:-}"
+      APP_PUSH_APNS_PRIVATE_KEY_FILE: "${APP_PUSH_APNS_PRIVATE_KEY_FILE:-}"
+      APP_PUSH_APNS_DEFAULT_BUNDLE_ID: "${APP_PUSH_APNS_DEFAULT_BUNDLE_ID:-}"
+      # ── HRDF wave 3 (P8, row 30.1): sessions, sign-in rate limits and the audit chain (the API defaults)
+      APP_JWT_ACCESS_MINUTES: "${APP_JWT_ACCESS_MINUTES:-15}"
+      APP_SESSION_CHECK_CACHE_SECONDS: "${APP_SESSION_CHECK_CACHE_SECONDS:-30}"
+      APP_AUTH_RATE_LIMIT_PER_IP: "${APP_AUTH_RATE_LIMIT_PER_IP:-20}"
+      APP_AUTH_RATE_LIMIT_PER_TENANT: "${APP_AUTH_RATE_LIMIT_PER_TENANT:-600}"
+      APP_AUTH_REFUSAL_AUDIT_WINDOW_SECONDS: "${APP_AUTH_REFUSAL_AUDIT_WINDOW_SECONDS:-60}"
+      APP_AUDIT_INTEGRITY_REFRESH_MIN_SECONDS: "${APP_AUDIT_INTEGRITY_REFRESH_MIN_SECONDS:-60}"
       # ── Role permissions on writes (F41/F43, authorisation step 5, waves 1–2) ──
       # Waves 1–2 enforce AUDIT, DECISIONS, ROLES, SETTINGS, TASKS and USERS (403 code PERMISSION_DENIED and an
       # AUTHZ_DENY log line); every other module stays SHADOW, the API default. Only list modules
