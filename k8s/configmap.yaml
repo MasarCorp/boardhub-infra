@@ -43,6 +43,21 @@ data:
   # external task links). Use the tenant-neutral address the UI serves. Unset, links point to localhost and the API
   # logs an ERROR at start-up.
   APP_PUBLIC_WEB_BASE_URL: "https://boardhub.example.com"
+  # HRDF wave 3 (P7): push, the non-secret half. Blank leaves a platform off (deliveries logged SKIPPED). The VAPID
+  # private key, the FCM service account JSON and the APNs .p8 key are in boardhub-secrets (api.yaml reads them).
+  APP_PUSH_WEB_VAPID_PUBLIC_KEY: ""
+  APP_PUSH_WEB_SUBJECT: "mailto:noreply@boardhub.app"
+  APP_PUSH_APNS_KEY_ID: ""
+  APP_PUSH_APNS_TEAM_ID: ""
+  APP_PUSH_APNS_DEFAULT_BUNDLE_ID: ""
+  # HRDF wave 3 (P8, row 30.1): sessions, sign-in rate limits (429 RATE_LIMITED; the ingress must forward the client
+  # address) and the audit-chain re-check interval. These are the API defaults.
+  APP_JWT_ACCESS_MINUTES: "15"
+  APP_SESSION_CHECK_CACHE_SECONDS: "30"
+  APP_AUTH_RATE_LIMIT_PER_IP: "20"
+  APP_AUTH_RATE_LIMIT_PER_TENANT: "600"
+  APP_AUTH_REFUSAL_AUDIT_WINDOW_SECONDS: "60"
+  APP_AUDIT_INTEGRITY_REFRESH_MIN_SECONDS: "60"
   # The default "_platform" slug cannot be a sub-domain, and the production UI sends no tenant
   # header. With this the operator signs in at platform.<host suffix>.
   BOOTSTRAP_PLATFORM_TENANT_SLUG: "platform"
