@@ -5204,7 +5204,8 @@ cd boardhub-ai-services &amp;&amp; ./.venv/bin/python -m pytest -q</div>
       
       <p class="sec-note" data-result="G37-1"><b>Run 2026-12-18 on develop after H1:</b> PASS on develop 1835aaf (same tree as the merged branch): tsc 0, eslint 0, Vitest 153 files / 1017 tests.</p>
       <p class="sec-note" data-result="G37-1"><b>Run 2026-12-26, wave 4 on develop (boardhub 7caaf22, boardhub-ui 91637df; local stack at Flyway V77; probes tagged w4; scripts and screenshots in the session scratchpad hrdf/w4/ and hrdf/shots/w4-*):</b> PASS: develop worktree w4-ui 91637df: npm ci (node_modules was missing) exit 0; npm run typecheck (tsc -b --noEmit) exit 0; npm run lint (eslint .) exit 0 with no findings; npx vitest run exit 0: 171 files, 1272 tests passed; git status clean afterwards.</p>
-    </article>
+          <p class="sec-note" data-result="G37-1"><b>Run 2026-12-26, after F228 B3 merged (boardhub-ui develop 3b208c5):</b> The G37 browser rows above ran on 91637df. B3 touches only the assistant answer card and the meeting-pack AI pane. On 3b208c5: tsc 0, eslint 0, Vitest 172 files / 1298 tests passed; the stack UI image was rebuilt from 3b208c5 and a sweep of 16 pages (dashboard, boards, meetings, a meeting pack, decisions, minutes, library, voting, surveys, board packs, circulars, audit, settings, notification settings, reports, assistant) as admin at ar 1440 and en 390 showed no page error, no failed API call and the right direction; only /settings at 390 en scrolls 6 px sideways (an off-screen icon row; not touched by B3).</p>
+</article>
     <article class="test" data-id="G37-2">
       <div class="test-top"><span class="tid">G37-2</span><span class="tname">Every screen-type compliance row has a screen that shows the requirement</span><input class="chk" type="checkbox" aria-label="G37-2 passed"></div>
       <div class="meta">
