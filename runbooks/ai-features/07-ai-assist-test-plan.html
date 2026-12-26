@@ -5233,6 +5233,7 @@ cd boardhub-ai-services &amp;&amp; ./.venv/bin/python -m pytest -q</div>
       <p class="sec-note" data-result="G37-4"><b>Run 2026-12-19, wave 1 (P4, P2, P1a) on the local stack from feature/hrdf-backend-w1 + feature/hrdf-backend-w1-ui:</b> PARTLY: 40 live API checks pass and 0 fail (G37-9 to G37-43). Real now: minutes pre-review, circular minutes and their deadline job, auto signature request on approve, placements, initials, saved signature, reservations, delegate and on-behalf signing, library PDF signing; committee rules, leadership quorum, F151 quorum, proxies with chair approval, casting vote, postpone, rating, reject reason, vote change, discussion request, authority review, prepared copy; committee roles, profile, rapporteur, capacity, override matrix (stored), creation/modification/extension with the decision file, change log with names. Still open: P3/P5/P6/P7/P8 and P1b (enforcement of overrides 2.3, sub-committee access 3.4.أ, confidentiality scope 3.1.ب), the absence alert (G37-26, needs P3 attendance), P4 reading P2 signature positions (G37-31), the meeting-minutes signers need P3 final attendance (set by SQL on the probe), and the merge to develop. Headless Chrome on the committee, rules, minutes, signature, voting and meeting-create screens: no page errors and no «غير متاح بعد» text; the only API errors were 404 /venues (P3) and 403 on the change log for a secretary without audit.view.</p>
       <p class="sec-note" data-result="G37-4"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PARTLY: 61 live API checks for P3, P5, P6 and the integrator fixes (G37-26, G37-44 to G37-81 with their b rows, G37-112 to G37-119) and headless-Chrome checks in 12 rows (G37-112, G37-114, G37-116 to G37-125; ar and en at 390 px). Every one passes (G37-51b from the 19:07 UTC job run). Two bugs were found and fixed on the branches: the absence alert's in-app notice was lost when the secretary ended the meeting (backend 0cb2988, G37-26), and the token pages sent their URL as Referer on the boot call; the circular-minutes picker also left out the board of directors (UI c326e14). Real now (protected rows): P3 9.1, 10, 13.4, 13.6, 13.7, 14.0, 14.6, 14.8, 14.9, 14.10, 15, 19.هـ, 28; P5 12.1, 12.2, 12.3, 30.4, 3.3.ن, 21.0, 21.1, 21.5, 21.6; P6 5.1, 5.2, 20.0, 22.0, 22.1, 22.2, 22.3 (PARTIAL by design while no SMS gateway is set), 23.1, 24.4, 24.8, 24.10; and the wave-1 rows that waited on P3: 3.3.ي (absence alert), 3.3.هـ (chair approves a delegation), 3.3.ح (notice), 3.3.ك (automatic communication), 23.2 (positions now used by P4, G37-115). F198 is enforced: confidential agenda papers only for the board's live governing members and the uploader. Still open: F210 on the decision path (no API links a decision to its vote, G37-115); the voting page learns of a sent DECISION request only from the 409 (G37-116); P7, P8 and P1b (wave 3); and the merge of wave 2 to develop. The board-pack virus-scan exclusion is still a guard only (no scanner, every upload CLEAN); do not count it as a passing scan check.</p>
       <p class="sec-note" data-result="G37-4"><b>Run 2026-12-20, DC115 (boardhub feature/hrdf-backend-w2 21c2caf; boardhub-ui feature/hrdf-backend-w2-ui 09ac1ae; local stack rebuilt (api and ui only), Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412» and «… P6 192547»):</b> DC115: item discussions limited to the meeting's readers (G37-48, G37-48b, new G37-48c) and the F210 decision path closed through the API (POST /decisions votingSessionId, G37-115). New error codes DECISION_VOTE_ALREADY_LINKED, DECISION_VOTE_BOARD_MISMATCH, DECISION_VOTE_MEETING_MISMATCH, DECISION_VOTE_NO_RESULT. Still open: G37-116 (the voting page learns of a sent DECISION request only from the 409); P7, P8 and P1b (wave 3); the merge of wave 2 to develop.</p>
+      <p class="sec-note" data-result="G37-4"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PARTLY: about 130 live API checks for P7, P8, P1b and F231 (G37-38, G37-82 to G37-111, G37-126 to G37-131) and headless-Chrome checks in ar/en at 1440 and 390 px (G37-105, G37-108, G37-127 to G37-135). Four bugs found and fixed on the branches: the matrix save answered 500 for every SQL-seeded template (V77, backend d7634c1); BoardAccessIT was flaky (e236bc8); a hidden signature request showed the raw server message (UI ae36de6); the evaluated member was offered the survey form (UI d51f34b). Real now (protected rows): P7 26.0, 26.1, 26.4 (in-app and push path; push delivery needs a real device or browser), 26.7, 26.8, 26.11, 20.3, 2.10, 27.0, 27.1, 27.6, 6.0; P8 4.1.أ, 4.1.ب, 4.2 (manual reminder), 8, 30.1, 30.2, 30.3, 30.5, 30.6, 30.8; P1 2.3 and 3.4.أ (P1b), 3.1.ب (confidential committees and sub-committees, DC108 scope). Partly: 26.10 (digest sent once per user, counts not hand-checked), 6.5 (Excel is a browser CSV, no .xlsx endpoint), 4.3 and the 4.2 auto job (daily jobs not observed), 5.3. Not run: 4.1.و and 4.1.ز (DC96). Still open: owner decisions (AUDITOR blocked from /audit-logs, survey XLSX, new leadership memberships and the switch, VAPID/FCM/APNs keys for real push), and the merge of wave 3 to develop.</p>
     </article>
     <article class="test" data-id="G37-5">
       <div class="test-top"><span class="tid">G37-5</span><span class="tname">Preview of unimplemented vote controls is off before any merge toward develop</span><input class="chk" type="checkbox" aria-label="G37-5 passed"></div>
@@ -5502,6 +5503,14 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
       </div>
       <p class="sec-note" data-result="G37-37"><b>Run 2026-12-19, wave 1 (boardhub feature/hrdf-backend-w1 0d2acc9, boardhub-ui feature/hrdf-backend-w1-ui, local stack, probe committee «لجنة فحص الموجة الأولى 034801»):</b> PASS: ENTITY_REPRESENTATIVE 200 entity=وزارة المالية; INDEPENDENT 200 entity=None</p>
     </article>
+    <article class="test" data-id="G37-38">
+      <div class="test-top"><span class="tid">G37-38</span><span class="tname">Sub-committee switch: read-only access to a sub-committee (3.4.أ) <small>(P1b, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-38 passed"></div>
+      <div class="cli">Parent «… أم 023951»: test1 MEMBER switch off, test3 MEMBER switch on; child «… فرعية سرية 023951»; GET the child and its meeting</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The member with the switch reads the child's board, meeting, decision and vote; the one without gets 404; V75 gave the BOD leadership the switch.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The switch is ignored, or a member without it reads the child.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-38"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS: test3 board/meeting/decision/vote 200 and listed; test1 404 and not listed. V75 on the owner's data: BOD CHAIRMAN (admin, test1), VICE_CHAIRMAN (test2) and SECRETARY (test6) switched on, members not; test6 reads the BOD's sub-committee «… أم» (200), test4 (BOD member) 404.</p>
+    </article>
     <article class="test" data-id="G37-39">
       <div class="test-top"><span class="tid">G37-39</span><span class="tname">Per-committee permission overrides (2.3): matrix saved; enforcement is P1b <small>(P1a (+P1b), wave 1)</small></span><input class="chk" type="checkbox" aria-label="G37-39 passed"></div>
       <div class="cli">GET/PUT /api/boards/&lt;id&gt;/permission-overrides as test9 and test3</div><div class="meta">
@@ -5509,6 +5518,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl fail">Fails if</p><p>Saved rows are lost. Row 2.3 must not be reported as delivered before P1b.</p></div>
       </div>
       <p class="sec-note" data-result="G37-39"><b>Run 2026-12-19, wave 1 (boardhub feature/hrdf-backend-w1 0d2acc9, boardhub-ui feature/hrdf-backend-w1-ui, local stack, probe committee «لجنة فحص الموجة الأولى 034801»):</b> PASS: GET before 200 0 rows; duplicate 400 PERMISSION_OVERRIDE_DUPLICATE; secretary PUT 200 2 rows; member PUT 403; member GET 403; PERMISSION_CHANGE audit rows=1</p>
+      <p class="sec-note" data-result="G37-39"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS: enforcement is live in P1b; see G37-131.</p>
     </article>
     <article class="test" data-id="G37-40">
       <div class="test-top"><span class="tid">G37-40</span><span class="tname">Committee creation request with its decision file (7.1) <small>(P1a, wave 1)</small></span><input class="chk" type="checkbox" aria-label="G37-40 passed"></div>
@@ -5928,6 +5938,246 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
       </div>
       <p class="sec-note" data-result="G37-81"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: message 200; non-member test3 403 TASK_SOURCE_NOT_CONVERSATION_MEMBER; member test5 201 source=CHAT ids kept=True; other conversation 400 TASK_SOURCE_MESSAGE_MISMATCH</p>
     </article>
+    <article class="test" data-id="G37-82">
+      <div class="test-top"><span class="tid">G37-82</span><span class="tname">Notification matrix persists and gates the channels (26.0, 26.1) <small>(P7, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-82 passed"></div>
+      <div class="cli">PUT /api/admin/notification-templates/matrix as admin; reschedule a vote; read notification_deliveries and MailHog</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>A cell turned on saves (200) and is read back; with VOTE_RESCHEDULED e-mail on, the e-mail reaches MailHog; with its in-app and e-mail cells off nothing is delivered; bad input gets its code; a secretary gets 403.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A save answers 500, a cell change does not change delivery, or a refusal shows no code.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-82"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS after a fix: the first save of a SQL-seeded cell answered 500 (version NULL on every V6/V23/V67 template); V77 (backend d7634c1) gives them version 0. Then: MEETING_STARTED EMAIL on → 200 isActive true; VOTE_RESCHEDULED EMAIL on → test5 EMAIL SENT and 1 new MailHog message; both cells off → 0 deliveries; NOTIF_REMINDER_OFFSET_RANGE, NOTIF_REMINDER_EVENT_INVALID, NOTIF_CHAT_SMS_NOT_ALLOWED, NOTIF_EVENT_INVALID, NOTIF_CHANNEL_INVALID 400; secretary 403. The browser save (toggle a cell, Save changes) → PUT 200 and the cell reads back after reload. Defaults restored.</p>
+    </article>
+    <article class="test" data-id="G37-83">
+      <div class="test-top"><span class="tid">G37-83</span><span class="tname">Meeting started reaches the attendees (26.4) <small>(P7, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-83 passed"></div>
+      <div class="cli">PATCH /api/meetings/&lt;id&gt;/start on the confidential probe meeting (two confirmed attendees)</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>MEETING_STARTED in-app to each attendee, push attempted (SKIPPED with no device), e-mail per the matrix; nobody outside the committee.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>No delivery, or a delivery to a non-reader.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-83"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS: start 200 IN_PROGRESS; deliveries test5 and test10 IN_APP SENT, PUSH SKIPPED «no registered device»; none to test1/test2/test4. E-mail is off by default for this event (V67); the e-mail path is shown in G37-82.</p>
+    </article>
+    <article class="test" data-id="G37-84">
+      <div class="test-top"><span class="tid">G37-84</span><span class="tname">Vote deadline reminder: only non-voters, once; the timing moves (26.7) <small>(P7, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-84 passed"></div>
+      <div class="cli">Reminders set to 48 h; a circular vote closing in about 30 h; test5 votes, test10 does not; wait for the 15-minute job</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>One VOTE_DEADLINE to test10 only; the 48 h setting persists and puts a 30 h vote inside the window.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The voter gets it, or it repeats.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-84"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS: GET /reminders shows VOTE_DEADLINE 48; the 02:00 UTC run sent test10 IN_APP once (a second claim SKIPPED «dedupe claim»), nothing to test5. Reminder restored to 24 h.</p>
+    </article>
+    <article class="test" data-id="G37-85">
+      <div class="test-top"><span class="tid">G37-85</span><span class="tname">Vote rescheduled and votes complete (26.8) <small>(P7, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-85 passed"></div>
+      <div class="cli">PATCH /api/voting-sessions/&lt;id&gt; {closesAt} on an OPEN vote; then every eligible member votes</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>VOTE_RESCHEDULED to the voters (opt-outs respected); an OPEN vote refuses any other change; VOTES_COMPLETE once after the last ballot, not after the first.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>No event, a repeat, or an OPEN vote that accepts a title change.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-85"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS: reschedule 200 → test5 and test10 IN_APP SENT (test10's e-mail opt-out respected); title change on OPEN → 400 NOT_DRAFT; after test5's ballot nothing, after test10's VOTES_COMPLETE SENT once to the secretary and the chair (second trigger SKIPPED «dedupe claim»). Note: a member whose global role lacks voting.vote but whose membership has a voting right counts as eligible, so VOTES_COMPLETE never fires; on the probe the secretary's voting right was turned off.</p>
+    </article>
+    <article class="test" data-id="G37-86">
+      <div class="test-top"><span class="tid">G37-86</span><span class="tname">Pending-items digest (26.10) <small>(P7, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-86 passed"></div>
+      <div class="cli">Hourly job at :05</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>One PENDING_ITEMS per user with pending items, none at 0.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Duplicates or a digest with nothing pending.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-86"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PARTLY: the 02:05 UTC run sent 7 users PENDING_ITEMS IN_APP once each (the second claim SKIPPED «dedupe claim»). The counts were not compared by hand with each user's pending items.</p>
+    </article>
+    <article class="test" data-id="G37-87">
+      <div class="test-top"><span class="tid">G37-87</span><span class="tname">Opt-out and committee chat notifications (26.11, 20.3) <small>(P7, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-87 passed"></div>
+      <div class="cli">PUT /api/me/notification-preferences as test10; POST /api/chat/conversations/&lt;id&gt;/messages in the committee discussion; end one member's membership and post again</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The opt-out persists and suppresses its channel; CHAT_MESSAGE in-app to live members only; SMS for chat refused.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>An ended member still hears the chat, or chat goes by SMS.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-87"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS: CHAT_MESSAGE SMS preference → 400 NOTIF_CHAT_SMS_NOT_ALLOWED; VOTE_RESCHEDULED EMAIL off persists; message 1 → test4, test5, test10 IN_APP SENT; test4's membership ended → message 2 reaches test5 and test10 only; test4 GET messages → 403.</p>
+    </article>
+    <article class="test" data-id="G37-88">
+      <div class="test-top"><span class="tid">G37-88</span><span class="tname">Report schedules: recipients, delivery, delete rule (2.10) <small>(P7, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-88 passed"></div>
+      <div class="cli">POST /api/reports/schedules as test9 (PDF and EXCEL, recipients test9 + test6); a third schedule broken by SQL; next_run_at moved to now by SQL; wait for the 5-minute job</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>PDF and XLSX e-mailed to both recipients; the broken schedule FAILED without blocking the others; a recipient without reports view/export refused; a non-creator cannot delete; validation codes.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A missing attachment, one failure stopping the run, or a stranger deleting.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-88"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS: 01:55 UTC run: PDF and EXCEL schedules SENT (MailHog: application/pdf and .xlsx attachments to test6), the broken one FAILED «Unknown report: gone-report», next run Sunday 09:00 (1 = Sunday); guest recipient → 400 REPORT_SCHEDULE_RECIPIENT_NOT_ALLOWED; member create → 403 REPORT_SCHEDULE_FORBIDDEN; test5 DELETE → 403; FREQUENCY, DAY_REQUIRED, DAY_RANGE, TIME, FORMAT, RECIPIENTS codes 400. Members hold reports.view, so a member is an allowed recipient.</p>
+    </article>
+    <article class="test" data-id="G37-89">
+      <div class="test-top"><span class="tid">G37-89</span><span class="tname">Server Excel is a real .xlsx, RTL, Arabic headers (27.0) <small>(P7, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-89 passed"></div>
+      <div class="cli">GET /api/reports/export/excel/meetings-schedule?lang=ar</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>A zip (PK) workbook, sheet rightToLeft, Arabic header text.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>CSV or HTML renamed .xlsx.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-89"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS: 200 application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, 4836 bytes, PK, rightToLeft="1", Arabic shared strings.</p>
+    </article>
+    <article class="test" data-id="G37-90">
+      <div class="test-top"><span class="tid">G37-90</span><span class="tname">Invitees report from real deliveries (27.1) <small>(P7, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-90 passed"></div>
+      <div class="cli">GET /api/reports/generate/invitees with and without meetingId</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Rows from the meeting's real deliveries (invitee, RSVP, channel, sent time); 400 without a meeting.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Invented rows or no refusal.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-90"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS: without meetingId 400 REPORT_MEETING_REQUIRED; with the probe meeting 200, rows test10/test5 CONFIRMED, channel IN_APP, sentAt of the invitation.</p>
+    </article>
+    <article class="test" data-id="G37-91">
+      <div class="test-top"><span class="tid">G37-91</span><span class="tname">Member report: own, authorised staff, others refused (27.3, DC96) <small>(P7, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-91 passed"></div>
+      <div class="cli">GET /api/reports/member/&lt;test5&gt; as test5, test4, test9, test6, test8, test11</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Own and authorised staff 200; another member 403; restricted committees follow P1b.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Another member reads it, or it lists a confidential committee to someone who may not see it.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-91"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS: test5 200; test4 403 REPORT_MEMBER_FORBIDDEN; test9 200; P1b: test6 (secretary, not a member) sees neither the confidential sub-committee nor its meeting, test8 (tenant admin) sees the membership but not the meeting, test11 (auditor) sees both. UI /reports/member/&lt;id&gt; shows «الحضور 16% · 3 / 32»: the rate is over held meetings, the fraction over invitations, which reads oddly.</p>
+    </article>
+    <article class="test" data-id="G37-92">
+      <div class="test-top"><span class="tid">G37-92</span><span class="tname">Report groups equal a hand count (27.6) <small>(P7, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-92 passed"></div>
+      <div class="cli">GET /api/reports/generate/meetings-schedule?groupBy=status&amp;aggregate=count&amp;size=100000</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>groups equals a count over the full set; bad groupBy/aggregate refused.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A group count differs.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-92"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS: groups DRAFT 51, COMPLETED 20, IN_PROGRESS 7, SCHEDULED 7 = hand count, total 85; REPORT_BAD_GROUP_BY and REPORT_BAD_AGGREGATE 400; REPORT_UNKNOWN 400.</p>
+    </article>
+    <article class="test" data-id="G37-93">
+      <div class="test-top"><span class="tid">G37-93</span><span class="tname">Member evaluation: the evaluated member is excluded (6.0) <small>(P7, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-93 passed"></div>
+      <div class="cli">POST /api/surveys MEMBER_EVALUATION as test9 (participants test5, test3; evaluated test10); act as test10</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Created 201; not in test10's pending; submit and results 403 SURVEY_EVALUATED_FORBIDDEN; results name the evaluated member; the respond page does not offer the form to them.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The evaluated member answers or reads the results.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-93"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS after a UI fix: SURVEY_EVALUATED_REQUIRED, _IS_PARTICIPANT, _NOT_ALLOWED, SURVEY_AUDIENCE_CONFLICT 400; create 201; test10 pending without it, test5 with it; test10 submit 403 and results 403 SURVEY_EVALUATED_FORBIDDEN; results 2/2, «المُقيَّم: بدر سليمان العنزي». GET /surveys/{id} still serves the survey to test10, so /surveys/&lt;id&gt;/respond showed the form; boardhub-ui d51f34b shows the «not available» card with the reason instead (vitest + headless Chrome). test10 also sees the survey's title in /surveys.</p>
+    </article>
+    <article class="test" data-id="G37-94">
+      <div class="test-top"><span class="tid">G37-94</span><span class="tname">Survey results export opens in Excel (6.5) <small>(P7, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-94 passed"></div>
+      <div class="cli">GET /api/surveys/&lt;id&gt;/results/export?format=xlsx; the Excel button on /surveys/&lt;id&gt;/results</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>A workbook Excel opens.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>No export.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-94"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PARTLY: the API endpoint is not built (404). The results page's Excel button writes a UTF-8 CSV with a BOM in the browser, which Excel opens; it is not an .xlsx (owner call: accept CSV for 6.5 or build the endpoint).</p>
+    </article>
+    <article class="test" data-id="G37-95">
+      <div class="test-top"><span class="tid">G37-95</span><span class="tname">Circular and nominee events go out through templates (5.3, 4.1.و) <small>(P7, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-95 passed"></div>
+      <div class="cli">notification_deliveries for NOMINATION_REQUESTED/NOMINATION_REMINDER and CIRCULAR_PUBLISHED</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Each event goes through the matrix with its channels.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A hard-coded send that ignores the matrix.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-95"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PARTLY: NOMINATION_REQUESTED and NOMINATION_REMINDER IN_APP + EMAIL SENT through the dispatcher. No circular was published in this run; NOMINEE_NOTIFIED (select/notify) not run.</p>
+    </article>
+    <article class="test" data-id="G37-96">
+      <div class="test-top"><span class="tid">G37-96</span><span class="tname">Nominations: officer list, member 404 (4.0, DC96) <small>(P8, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-96 passed"></div>
+      <div class="cli">GET /api/nomination-requests as admin and test5; /nominations in the browser</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The officer sees status and escalation; a plain member gets 404.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A member lists requests.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-96"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS: officer detail 200 (sectors DECLINED/RESPONDED, candidates, timeline); test5 list 404 «Nomination requests are not available», detail 404. The escalation badge was not exercised (escalation job, G37-103).</p>
+    </article>
+    <article class="test" data-id="G37-97">
+      <div class="test-top"><span class="tid">G37-97</span><span class="tname">Nomination request with two sectors notifies the representatives (4.1.أ, 4.1.ب) <small>(P8, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-97 passed"></div>
+      <div class="cli">POST /api/nomination-sectors ×2 (reps test3, test4; manager test2); POST /api/nomination-requests with both</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>201 with two sector rows and timeline entries; reps notified in-app and by e-mail; validation codes.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A missing sector, timeline or notice.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-97"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS: sectors 201 (managerNameAr returned), duplicate name 409 NOMINATION_SECTOR_EXISTS, no Arabic name 400, PATCH clearManager 200; past deadline 400 NOMINATION_DEADLINE_PAST, no sectors 400 NOMINATION_NO_SECTORS; create 201 with both sectors, timeline CREATED + SENT_TO_SECTORS; NOMINATION_REQUESTED to test3 and test4 IN_APP + EMAIL SENT. Browser: the sectors dialog lists both sectors with representative and manager.</p>
+    </article>
+    <article class="test" data-id="G37-98">
+      <div class="test-top"><span class="tid">G37-98</span><span class="tname">Representative inbox and decline (4.1.ج, DC96) <small>(P8, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-98 passed"></div>
+      <div class="cli">GET /api/nomination-requests/inbox as test3; POST .../decline</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Inbox lists it with mySectorIds; decline needs a reason; another sector's rep is refused; the rep sees only their own sector's candidates and decline reason.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A decline without a reason, or a rep reads another sector's candidates.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-98"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS: inbox 1 row; mySectorIds = [sector A]; decline without reason 400 NOMINATION_DECLINE_REASON_REQUIRED; test4 declining A → 403 NOMINATION_NOT_SECTOR_REP; decline with reason 200; test3 sees 0 candidates (B's), test4 sees B's candidate and not A's reason. Browser (en, 390): the rep detail shows Decline and Send to committees officer.</p>
+    </article>
+    <article class="test" data-id="G37-99">
+      <div class="test-top"><span class="tid">G37-99</span><span class="tname">Candidates: eight scores, duplicate, submit (4.1.د, DC96) <small>(P8, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-99 passed"></div>
+      <div class="cli">POST .../candidates as test4; POST .../submit</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Seven scores refused; eight saved; the same person twice → 409; submit moves the sector on.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A partial score sheet saves or a duplicate is accepted.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-99"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS: 7 scores 400 INVALID_CRITERIA_SCORES; 8 scores 200; duplicate 409 NOMINATION_DUPLICATE_CANDIDATE; test3 submitting B → 403 NOMINATION_NOT_SECTOR_REP; test4 submit 200 (sector RESPONDED).</p>
+    </article>
+    <article class="test" data-id="G37-100">
+      <div class="test-top"><span class="tid">G37-100</span><span class="tname">Select and notify the nominee (4.1.و, DC96) <small>(P8, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-100 passed"></div>
+      <div class="cli">POST .../candidates/&lt;cid&gt;/select, /notify</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The candidate is selected, notified and a Representative row exists.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>No Representative row.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-100"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> Not run in this pass (DC96 row, may slip).</p>
+    </article>
+    <article class="test" data-id="G37-101">
+      <div class="test-top"><span class="tid">G37-101</span><span class="tname">Arabic reply letter (4.1.ز, DC96) <small>(P8, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-101 passed"></div>
+      <div class="cli">POST .../reply-letter</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>An Arabic PDF stored on the external committee.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>No file.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-101"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> Not run in this pass (DC96 row, may slip).</p>
+    </article>
+    <article class="test" data-id="G37-102">
+      <div class="test-top"><span class="tid">G37-102</span><span class="tname">Nomination reminders (4.2) <small>(P8, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-102 passed"></div>
+      <div class="cli">POST /api/nomination-requests/&lt;id&gt;/remind as admin and test3</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The manual reminder reaches the pending sector's rep; only the officer may send it; the daily job reminds PENDING sectors once.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A rep can remind, or a responded sector is reminded.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-102"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PARTLY: manual remind 200 → test3 IN_APP + EMAIL SENT; on a request with no pending sector 409 NOMINATION_BAD_STATUS; rep 403. The 08:00 auto-reminder job was not observed.</p>
+    </article>
+    <article class="test" data-id="G37-103">
+      <div class="test-top"><span class="tid">G37-103</span><span class="tname">Nomination escalation (4.3) <small>(P8, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-103 passed"></div>
+      <div class="cli">Job at 08:15</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The manager is notified and the request shows «مصعّد».</p></div>
+        <div><p class="lbl fail">Fails if</p><p>No escalation.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-103"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> Not run (daily job at 08:15; not forced in this pass).</p>
+    </article>
+    <article class="test" data-id="G37-104">
+      <div class="test-top"><span class="tid">G37-104</span><span class="tname">Disclosure with a conflict sets the membership flag (8) <small>(P8, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-104 passed"></div>
+      <div class="cli">POST /api/disclosures/campaigns as test9 for the probe committee; PUT /api/disclosures/submissions/&lt;id&gt; as test5</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Codes for missing details/attestation/foreign membership/not owner; submit sets Membership.hasConflictOfInterest and conflictDetails, audited without the text; second submit 409; before submit the secretariat sees status only.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The audit row holds the details text, or the secretariat reads answers before submit.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-104"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS: past due date 400 DISCLOSURE_DUE_DATE_PAST; campaign 201, recipients test5/test9/test10 PENDING; secretariat GET before submit: status only (answers [], memberships []); test10 PUT → 404; CONFLICT_DETAILS_REQUIRED, ATTESTATION_REQUIRED 400, MEMBERSHIP_NOT_OWNED 403; submit 200 SUBMITTED; memberships row true + details; audit UPDATE MEMBERSHIP with conflictDetailsLength and a SHA-256 prefix, no text; STATUS_CHANGE DISCLOSURE_SUBMISSION; second submit 409 DISCLOSURE_ALREADY_SUBMITTED; unrelated member 404. Browser: /disclosures/&lt;id&gt;/view read-only (disabled boxes) for the secretary.</p>
+    </article>
+    <article class="test" data-id="G37-105">
+      <div class="test-top"><span class="tid">G37-105</span><span class="tname">Idle session refused on the server (30.1) <small>(P8, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-105 passed"></div>
+      <div class="cli">Tenant timeout 5 min; log in test3; backdate user_sessions.last_activity_at 10 min by SQL; poll with X-Background; refresh; call /me</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Access token lasts min(15 min, timeout); a background poll is not activity; refresh → 401 AUTH_SESSION_IDLE; the access token is cut within the 30 s cache window.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A background poll keeps the session alive, or an idle refresh succeeds.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-105"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS: token lifetime 300 s; last_activity_at unchanged by GET /notifications/unread-count with X-Background: 1; refresh 401 AUTH_SESSION_IDLE; /me 401 AUTH_SESSION_IDLE after 30 s. Browser (ar, 1440): every badge poll carried X-Background: 1 (6 of 6 in 35 s); after the backdate and no user action the page went to /login?reason=idle in 25 s with «تم تسجيل خروجك بعد فترة من عدم النشاط». Timeout restored to 30.</p>
+    </article>
+    <article class="test" data-id="G37-106">
+      <div class="test-top"><span class="tid">G37-106</span><span class="tname">Session timeout up to 24 h (30.2) <small>(P8, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-106 passed"></div>
+      <div class="cli">PUT /api/settings/policies sessionTimeoutMinutes 1440, 1441, 720</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>1440 and 720 accepted, 1441 refused.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>24 h refused or 1441 accepted.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-106"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS: 1440 → 200; 1441 → 400 VALIDATION_ERROR; 720 → 200. Browser: Policies tab offers 5 min … 24 h with «حتى 24 ساعة» and the idle-warning seconds field (max 300). Restored to 30.</p>
+    </article>
+    <article class="test" data-id="G37-107">
+      <div class="test-top"><span class="tid">G37-107</span><span class="tname">Log out when all tabs close: the switch persists (30.3) <small>(P8, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-107 passed"></div>
+      <div class="cli">PUT /api/settings/policies logoutOnAllTabsClosed</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The value reads back.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>It resets.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-107"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS: true read back, then restored to false.</p>
+    </article>
+    <article class="test" data-id="G37-108">
+      <div class="test-top"><span class="tid">G37-108</span><span class="tname">Password expiry, forced change, reuse, MFA (30.5) <small>(P8, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-108 passed"></div>
+      <div class="cli">Create w3pw023951 and w3mfa023951 (after V73); log in; change-expired; backdate password_changed_at 100 days by SQL; force-password-change</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>New user must change; weak/reused refused; expired → change → tokens; force-change → CHANGE_REQUIRED and the live session cut; an MFA user needs the code; nobody expired by the migration.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A reused password accepted, or an MFA user changes without the code.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-108"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS: weak on create 400 AUTH_PASSWORD_WEAK; first login 403 AUTH_PASSWORD_CHANGE_REQUIRED; weak 400; same as current 400 AUTH_PASSWORD_REUSED; wrong current 400 AUTH_INVALID_CREDENTIALS; change 200 with tokens; not due 400 AUTH_PASSWORD_CHANGE_NOT_DUE; expired 403 AUTH_PASSWORD_EXPIRED; recent password 400 AUTH_PASSWORD_REUSED; change 200; force-change 204 → live token 401 AUTH_SESSION_REVOKED and next login 403 CHANGE_REQUIRED; secretary force-change 403; users with password_changed_at NULL: 0. MFA user: change without code 400 AUTH_MFA_CODE_REQUIRED, with TOTP 200. Browser: the change form with the live checklist (ar 1440), the MFA code field and recovery-code switch (en 390), both ending on /dashboard.</p>
+    </article>
+    <article class="test" data-id="G37-109">
+      <div class="test-top"><span class="tid">G37-109</span><span class="tname">Audit chain: integrity, tamper, archive (30.6) <small>(P8, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-109 passed"></div>
+      <div class="cli">GET /api/audit-logs/integrity?refresh=true as admin; change one row's details by SQL, check, restore; set archived_at by SQL</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Green; a tamper is red with the broken id; restored → green; archived rows hidden unless includeArchived; archiving keeps the chain green; refresh at most once a minute.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A tamper stays green, or archived rows vanish from includeArchived.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-109"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS: verified true (809 entries); tamper → verified false, firstBrokenEntryId = the changed row; restored → verified true; a second refresh within the minute returned the cached check; the archived row hidden by default and listed with includeArchived=true; chain still green; row restored. The 02:15 retention job was not run. The AUDITOR role (test11, audit.view) gets 403 FORBIDDEN on every /audit-logs path: SecurityConfig limits it to TENANT_ADMIN and SUPER_ADMIN (owner decision). Browser: the audit tab's integrity card «تم التحقق من السلامة» and Check now (refresh=true 200).</p>
+    </article>
+    <article class="test" data-id="G37-110">
+      <div class="test-top"><span class="tid">G37-110</span><span class="tname">Audit rows for sign-in and votes (30.8, F106) <small>(P8, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-110 passed"></div>
+      <div class="cli">GET /api/audit-logs?userId=&lt;probe user&gt;, ?action=FAILED_LOGIN; cast a secret ballot</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>LOGIN, FAILED_LOGIN and PASSWORD_CHANGE rows; the filter works; a secret-ballot VOTE_CAST holds no choice.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A missing row, or the choice in the audit.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-110"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS: probe user rows FAILED_LOGIN (false), LOGIN, PASSWORD_CHANGE; action=FAILED_LOGIN returns only those; secret ballot VOTE_CAST details {"secret":true}, no choice. Signature rows not checked in this pass.</p>
+    </article>
+    <article class="test" data-id="G37-111">
+      <div class="test-top"><span class="tid">G37-111</span><span class="tname">Cross-cutting: suites, codes, no raw code in the UI <small>(P8, wave 3 / P7 / P1b)</small></span><input class="chk" type="checkbox" aria-label="G37-111 passed"></div>
+      <div class="cli">mvn verify (JDK 21) on d7634c1; boardhub-ui tsc, eslint, vitest, vite build</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>0 failures; every new code has ar/en text.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any failure, or a raw code/server message on a screen.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-111"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS: backend 1385 unit + 24 IT tests, 0 failures (the earlier run failed BoardAccessIT about two runs in three: the IT picked its own membership; fixed in e236bc8). UI: tsc 0, eslint 0, Vitest 169 files / 1234 tests, build in Docker 0. One raw server message found and fixed: /signature/&lt;id&gt; for a hidden request (ae36de6, G37-134).</p>
+    </article>
     <article class="test" data-id="G37-112">
       <div class="test-top"><span class="tid">G37-112</span><span class="tname">Agenda-paper read rule and the secure viewer (F198, 3.3.ن) <small>(P5 + UI, wave 2)</small></span><input class="chk" type="checkbox" aria-label="G37-112 passed"></div>
       <div class="cli">Confidential committee: /download and /view on both routes as test2 (outsider), test7 (GUEST invitee), admin; /view headers; view-only .docx; a draft meeting. Then in Chrome as test3 open /agenda-items/&lt;item&gt;, download the PDF, open the .docx; as admin, test7, test2</div><div class="meta">
@@ -6041,6 +6291,86 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
       </div>
       <p class="sec-note" data-result="G37-125"><b>Run 2026-12-19, wave 2 (boardhub feature/hrdf-backend-w2 990676c, then 0cb2988 for G37-26; boardhub-ui feature/hrdf-backend-w2-ui 7e8beb3, then c326e14; local stack at Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412», «… P5 192316» (confidential), «… P6 192547»):</b> PASS: as test9 in English on decision W2-192547: «Send for signature» → POST /signature-requests {title: «اعتماد القرار W2-192547», titleAr: same, titleEn: «Approval of decision W2-192547», documentType: DECISION, documentId: the decision id} 201, signer 201, then /signature/&lt;id&gt;. Default boxes from the vote's positions: see G37-115.</p>
       <p class="sec-note" data-result="G37-125"><b>Run 2026-12-20, DC115 (boardhub feature/hrdf-backend-w2 21c2caf; boardhub-ui feature/hrdf-backend-w2-ui 09ac1ae; local stack rebuilt (api and ui only), Flyway V65; probe committees «لجنة فحص الموجة الثانية P3 192412» and «… P6 192547»):</b> Default boxes now come without SQL when the decision is created from its vote: see G37-115.</p>
+    </article>
+    <article class="test" data-id="G37-126">
+      <div class="test-top"><span class="tid">G37-126</span><span class="tname">Confidential sub-committee: who reads what (3.1.ب, DC108, DC113) <small>(P1b, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-126 passed"></div>
+      <div class="cli">Records on «… فرعية سرية 023951» (meeting, minutes, decision, vote, document, signature request); GET detail and lists as test4 (outsider), test1 (parent member, switch off), test3 (parent member, switch on), test2 (parent chair, joined after V75), test10 (member), test11 (auditor), test8 (tenant admin), test9 (secretary), test6 (BOD secretary)</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Outsiders 404 on board and records and nothing in lists, reports or notifications; members, switch holders and the auditor read; the tenant admin sees the board, not the records.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any record or list row leaks to a non-reader.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-126"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS: test4, test1, test2, test6: board, meeting, minutes, decision, vote, signature 404; lists, notifications and report rows (boards-overview, meetings-schedule, decisions-status, membership, minutes) without the committee. test3 and test10 and test11: board, meeting, decision, vote 200 and listed. test8: board 200 and listed, meeting/decision/vote 404, no record rows in reports. Draft minutes stay the secretary's (404 to every other reader); signature requests stay with participants and managers (auditor 404, as before P1b); library papers stay owner/share-only (403 DOCUMENT_ACCESS_DENIED). New leadership memberships made after V75 do not get the switch (test2).</p>
+    </article>
+    <article class="test" data-id="G37-127">
+      <div class="test-top"><span class="tid">G37-127</span><span class="tname">Web Push registration refuses private and unknown endpoints; notifications by id are the recipient's (DC104) <small>(P7, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-127 passed"></div>
+      <div class="cli">GET /api/me/push-config; POST /api/me/push-subscriptions with loopback, 10/8, metadata, unknown host, plain http and an fcm.googleapis.com endpoint; GET /api/notifications/&lt;id&gt; as owner, other member, admin</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Private/unknown endpoints refused with the code; an allowlisted public endpoint registered and deletable; a notification by id only for its recipient.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A private endpoint registers, or another user reads a notification.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-127"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS: push-config web true; loopback, 10.0.0.5, 169.254.169.254, evil.example.com → 400 PUSH_ENDPOINT_NOT_ALLOWED; http → 400 PUSH_TOKEN_INVALID; fcm endpoint 201 WEB, listed in /me/devices, DELETE 204; notification by id 200 / 404 / 404. Browser: the toast «هل تريد أن تصلك إشعارات BoardHub على هذا المتصفح؟» with Enable after sign-in; Enable registers /push-sw.js and gets permission; the subscription itself fails in headless Chrome («Push API not supported in incognito»), so subscribe and sign-out cleanup need a real browser.</p>
+    </article>
+    <article class="test" data-id="G37-128">
+      <div class="test-top"><span class="tid">G37-128</span><span class="tname">Sign-out, revocation and refresh-token reuse (30.1 hardening) <small>(P8, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-128 passed"></div>
+      <div class="cli">POST /api/auth/logout; mark the user's sessions revoked; reuse a rotated refresh token within and after the 10 s grace</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Logout and revocation cut the access token within the cache window; reuse after the grace ends the family.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A revoked token keeps working, or reuse leaves the family alive.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-128"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS: after logout /me 401 AUTH_SESSION_REVOKED at once; reuse within 10 s 400 AUTH_INVALID_TOKEN with the family kept (two tabs); after 32 s the old token, the new refresh token and the access token are all refused (401 AUTH_SESSION_REVOKED). Browser (en, 390): sessions revoked → /login?reason=revoked with «Your session has ended (signed out elsewhere, or the password changed). Sign in again.» in 30 s.</p>
+    </article>
+    <article class="test" data-id="G37-129">
+      <div class="test-top"><span class="tid">G37-129</span><span class="tname">Sign-in rate limit (P8) <small>(P8, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-129 passed"></div>
+      <div class="cli">Wrong passwords in a row from one address (API and the login page)</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>429 RATE_LIMITED with Retry-After; the page shows a wait message.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Unlimited attempts or a raw error.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-129"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS: API 429 RATE_LIMITED, Retry-After 12; login page after 15 attempts: «محاولات كثيرة. انتظر 1 دقيقة ثم حاول مرة أخرى.»</p>
+    </article>
+    <article class="test" data-id="G37-130">
+      <div class="test-top"><span class="tid">G37-130</span><span class="tname">Official font limited to the four shipped fonts (F231, V76) <small>(P7, wave 3 F231)</small></span><input class="chk" type="checkbox" aria-label="G37-130 passed"></div>
+      <div class="cli">GET/PUT /api/settings/branding</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Stored Tahoma replaced; only IBM Plex Sans Arabic, Noto Kufi Arabic, Noto Naskh Arabic or Inter accepted.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Tahoma accepted or still stored.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-130"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS: stored value IBM Plex Sans Arabic, no Tahoma row left; PUT Tahoma 400 BRANDING_FONT_INVALID; Noto Kufi Arabic 200; restored.</p>
+    </article>
+    <article class="test" data-id="G37-131">
+      <div class="test-top"><span class="tid">G37-131</span><span class="tname">Committee permission overrides enforced (2.3) and the sub-committee switch (3.4.أ) <small>(P1b, wave 3)</small></span><input class="chk" type="checkbox" aria-label="G37-131 passed"></div>
+      <div class="cli">PUT /api/boards/&lt;id&gt;/permission-overrides on the probe committees; act as test10, test5, test1, test3; once in the stack's modes (MEETINGS/DOCUMENTS SHADOW) and once with MEETINGS, DOCUMENTS, MINUTES ENFORCE</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>DENY → 403 COMMITTEE_ACTION_DENIED on that committee; ALLOW lifts a role miss in ENFORCE for body-scoped creates; ALLOW VIEW_SUB_COMMITTEES opens the child; a DENY beats the switch.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>An override is ignored.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-131"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS: MEMBER × VIEW_MEETINGS DENY → test10 GET meeting 403 COMMITTEE_ACTION_DENIED (both modes); MEMBER × UPLOAD_DOCUMENTS DENY → 403 (COMMITTEE_ACTION_DENIED in SHADOW, PERMISSION_DENIED in ENFORCE where the role miss is refused first); CHAIRMAN × CREATE_MEETING ALLOW → test5 (global BOARD_MEMBER) creates a meeting 201 in ENFORCE, test10 without it 403 PERMISSION_DENIED; parent MEMBER × VIEW_SUB_COMMITTEES ALLOW → test1 GET sub-committee and meeting 200; parent MEMBER DENY → test3 (switch on) 404. Overrides cleared; modes restored.</p>
+    </article>
+    <article class="test" data-id="G37-132">
+      <div class="test-top"><span class="tid">G37-132</span><span class="tname">P7 screens (ar and en, 1440 and 390) <small>(P7, wave 3 UI)</small></span><input class="chk" type="checkbox" aria-label="G37-132 passed"></div>
+      <div class="cli">Headless Chrome as admin, test9, test5</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Matrix and templates, preferences, reports, member report, survey results, vote closing-time change, decision communication «N of M».</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A page error, a raw code, or a control that does nothing.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-132"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS: /notification-settings matrix (275 switches, Save → PUT 200), templates tab with Test buttons; /notification-preferences; /reports; /reports/member/&lt;id&gt;; /surveys/&lt;id&gt;/results «المُقيَّم: …» with PDF/Excel; vote «تغيير موعد الإغلاق» dialog → PATCH /voting-sessions/&lt;id&gt; 200 (en, 390); decision «تبليغ» to a member and an outsider → POST 201 and the toast «… 1 من 2 مستلمين؛ الآخرون لا يملكون صلاحية الاطلاع على هذا القرار.». No page errors, no 5xx.</p>
+    </article>
+    <article class="test" data-id="G37-133">
+      <div class="test-top"><span class="tid">G37-133</span><span class="tname">P8 screens (ar and en, 1440 and 390) <small>(P8, wave 3 UI)</small></span><input class="chk" type="checkbox" aria-label="G37-133 passed"></div>
+      <div class="cli">Headless Chrome as admin, test3, test9</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Policies (24 h, idle warning), audit integrity Check now, user-create checklist, Force password change, nominations sectors dialog and rep buttons, disclosure read-only view.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A page error, a raw code, or a control that does nothing.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-133"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS: Policies tab 5 min … 24 h + warning seconds; audit integrity card and Check now (refresh=true 200); /users/create checklist follows the policy; /users/&lt;id&gt; «إلزام بتغيير كلمة المرور» / «Force password change»; sectors dialog; rep detail (Decline, Send to committees officer); disclosure view read-only. includeArchived is wired in the API client for the per-user and per-entity audit lists, not as a toggle on the settings audit tab. The only failing call: GET /settings/connectors 404 (P8b, cut).</p>
+    </article>
+    <article class="test" data-id="G37-134">
+      <div class="test-top"><span class="tid">G37-134</span><span class="tname">P1b «not found or no access» pages <small>(P1b, wave 3 UI)</small></span><input class="chk" type="checkbox" aria-label="G37-134 passed"></div>
+      <div class="cli">Headless Chrome as test4 (ar 1440, en 390) on the confidential committee's board, meeting, minutes, decision, vote and signature request</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Each shows «غير موجود أو لا تملك صلاحية الوصول» / «Not found, or you don't have access» with Go back, no Retry, no server text.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The generic error, Retry, or a server message.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-134"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PASS after a UI fix: board, meeting, minutes, decision and vote pages passed; /signature/&lt;id&gt; showed the generic error with Retry (in English «SignatureRequest not found with id: …»); boardhub-ui ae36de6 uses the same state (vitest + rebuilt stack: «Not found, or you don't have access»).</p>
+    </article>
+    <article class="test" data-id="G37-135">
+      <div class="test-top"><span class="tid">G37-135</span><span class="tname">Wave-2 leftovers <small>(P7, wave 3 UI)</small></span><input class="chk" type="checkbox" aria-label="G37-135 passed"></div>
+      <div class="cli">Headless Chrome: board pack as test4 and test6; meeting with approved minutes as test6; library route panel</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>A plain member sees no Archive/Add annex; no «تصحيح الحضور» after the minutes are approved; a recipient who acted sees «done».</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A plain member can archive, or correct-attendance shows after approval.</p></div>
+      </div>
+      <p class="sec-note" data-result="G37-135"><b>Run 2026-12-26, wave 3 (boardhub feature/hrdf-backend-w3 d7634c1; boardhub-ui feature/hrdf-backend-w3-ui d51f34b; local stack at Flyway V77, throwaway VAPID keys in the override only; probe committees «لجنة فحص الموجة الثالثة P1b أم 023951» and its confidential sub-committee «… فرعية سرية 023951»; screenshots in the session scratchpad hrdf/shots/):</b> PARTLY: board pack dbddce86: test4 (en, 390) no Archive/Add annex, test6 sees «أرشفة»; meeting dd000012 (minutes APPROVED) shows no «تصحيح الحضور» to the secretary. The route «done» state needs a recipient to act in the session; covered by routes.test.tsx only, not driven live.</p>
     </article>
   </section>
 
