@@ -75,6 +75,11 @@ spec:
             - name: AI_SERVICE_HMAC_SECRET
               valueFrom:
                 secretKeyRef: { name: boardhub-secrets, key: AI_SERVICE_HMAC_SECRET }
+            # S1 (F233, DC120): the audit hash chain's HMAC key; the api refuses to boot without it outside dev.
+            # Set it before the first audit row (go-live): a chain is keyed from its first row.
+            - name: AUDIT_CHAIN_KEY
+              valueFrom:
+                secretKeyRef: { name: boardhub-secrets, key: AUDIT_CHAIN_KEY }
             # Marks would-be denials by the ai-services login as serviceAccount=true (F46). Optional, so
             # a Secret created without the key does not stop the pod; empty means serviceAccounts=0.
             - name: APP_AUTHZ_SERVICE_ACCOUNT_USERNAMES
