@@ -299,6 +299,8 @@
     font-size: 14px; color: var(--ink-2);
   }
   .gap b { color: var(--warn); }
+  .meta table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 0.9em; }
+  .meta th, .meta td { border-bottom: 1px solid var(--line-soft); padding: 4px 6px; text-align: start; vertical-align: top; }
 </style>
 
 <div class="wrap">
@@ -6691,6 +6693,99 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl fail">Fails if</p><p>Any failure or a skipped gate.</p></div>
       </div>
       <p class="sec-note" data-result="G37-155"><b>Run 2026-12-26, wave 5 (boardhub feature/hrdf-wave5 c7ad527; boardhub-ui feature/hrdf-wave5-ui 92e813e; both on develop 60d0848 / ed7129d; local stack at Flyway V83; probe committee of wave 4 (test9 secretary); scripts and screenshots in the session scratchpad hrdf/w5/live/ and hrdf/shots/w5-*):</b> PASS: backend mvn verify on c7ad527 (JDK 21): surefire 1406 and failsafe 25 tests (incl. HrdfWave5MigrationsIT), 0 failures, BUILD SUCCESS. UI on 4bfda2f/92e813e: tsc 0, eslint 0, lint:tokens 0, Vitest 176 files / 1413 tests (the one icon-rule failure on 4bfda2f fixed in 92e813e and re-run), vite build 0, Docker image boardhub-ui:hrdf-w5 built. Live: wave-5 API checks and the hunt-fix probes PASS; headless Chrome 16/16 at ar 1440 and en 390 (the en assessments label check re-run against the server&#x27;s English title).</p>
+    </article>
+    <article class="test" data-id="G37-156">
+      <div class="test-top"><span class="tid">G37-156</span><span class="tname">The stack boots with every module enforced (F41, F43, row 2.3) <small>(B9, wave 3 enforce)</small></span><input class="chk" type="checkbox" aria-label="G37-156 passed"></div>
+      <div class="cli">docker logs boardhub-api 2&gt;&amp;1 | grep AUTHZ_MODES | tail -1</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>After <code>docker compose -f docker-compose.dev.yml up -d api</code> with no <code>APP_AUTHZ_*</code> in the shell or <code>.env</code>: the line shows <code>default=ENFORCE</code> and all 15 modules ENFORCE (AGENDA, AUDIT, BOARDS, CIRCULARS, COMMITTEES, DECISIONS, DOCUMENTS, MEETINGS, MINUTES, REPORTS, ROLES, SETTINGS, TASKS, USERS, VOTING). As <code>test10</code>, <code>GET /api/me</code> has the same 15-key <code>authzModes</code> map, all <code>"ENFORCE"</code>. <code>grep -c 'APP_AUTHZ_MODULES_.*ENFORCE' docker-compose.dev.yml docker-compose.full.yml</code> is 15 each, <code>k8s/configmap.yaml</code> sets DEFAULT_MODE and all 15 to ENFORCE, and <code>kubectl apply --dry-run=client -f k8s/configmap.yaml</code> succeeds. Rollback: with <code>APP_AUTHZ_MODULES_MEETINGS=SHADOW</code> in <code>.env</code> and the api recreated, only MEETINGS shows SHADOW; remove it and recreate again.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any module shows SHADOW or OFF with nothing set, <code>/me</code> disagrees with the boot line, the per-module override does not take, or compose and k8s disagree.</p></div>
+      </div>
+    </article>
+    <article class="test" data-id="G37-157">
+      <div class="test-top"><span class="tid">G37-157</span><span class="tname">Per-role live script: role × action × expected status <small>(B9, wave 3 enforce)</small></span><input class="chk" type="checkbox" aria-label="G37-157 passed"></div>
+      <div class="cli">POST /api/auth/login {"identifier":"testN","password":"test@123"} with X-Tenant-Slug: acme; then each call below with the token</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>"403" means 403 code <code>PERMISSION_DENIED</code>, message <code>Missing permission: &lt;code&gt;</code>, and one <code>AUTHZ_DENY</code> line naming the user. "passes" means any answer but that 403 (the handler runs; a 400, 404 or 409 from the service is fine). Bodies are empty <code>{}</code> or random ids unless shown, so nothing is written; delete anything that is.
+        <br><code>test8</code> TENANT_ADMIN+SYSTEM_ADMIN · <code>test6</code> BOARD_SECRETARY · <code>test10</code> BOARD_MEMBER · <code>test11</code> AUDITOR · <code>test7</code> GUEST</p>
+        <table>
+          <tr><th>Action (code)</th><th>test8</th><th>test6</th><th>test10</th><th>test11</th><th>test7</th></tr>
+          <tr><td><code>POST /api/venues {}</code> (meetings.edit)</td><td>passes</td><td>passes</td><td>403</td><td>403</td><td>403</td></tr>
+          <tr><td><code>POST /api/meetings/{random}/invitations/send</code> (manage_invitations or meetings.edit)</td><td>passes</td><td>passes</td><td>403</td><td>403</td><td>403</td></tr>
+          <tr><td><code>POST /api/agenda-items {}</code> (agenda.create)</td><td>passes</td><td>passes</td><td>403</td><td>403</td><td>403</td></tr>
+          <tr><td><code>DELETE /api/agenda-items/{random}</code> (agenda.delete or agenda.edit)</td><td>passes</td><td>passes</td><td>403</td><td>403</td><td>403</td></tr>
+          <tr><td><code>POST /api/minutes {"meetingId":"&lt;random&gt;","contentAr":"x"}</code> (minutes.create)</td><td>passes</td><td>passes</td><td>403</td><td>403</td><td>403</td></tr>
+          <tr><td><code>POST /api/minutes/{random}/comments {"content":"x"}</code> (minutes.view, or recipient)</td><td>passes</td><td>passes</td><td>passes</td><td>passes</td><td>403</td></tr>
+          <tr><td><code>POST /api/documents {}</code> (documents.upload)</td><td>passes</td><td>passes</td><td>403</td><td>403</td><td>403</td></tr>
+          <tr><td><code>DELETE /api/documents/{random}</code> (documents.delete)</td><td>passes</td><td>passes</td><td>403</td><td>403</td><td>403</td></tr>
+          <tr><td><code>POST /api/voting-sessions {}</code> (voting.create_session)</td><td>passes</td><td>passes</td><td>403</td><td>403</td><td>403</td></tr>
+          <tr><td><code>POST /api/voting-sessions/{random}/vote {"choice":"FOR"}</code> (voting.vote)</td><td>passes</td><td>403</td><td>passes</td><td>403</td><td>403</td></tr>
+          <tr><td><code>POST /api/external-committees {}</code> (committees.create)</td><td>passes</td><td>passes</td><td>403</td><td>403</td><td>403</td></tr>
+          <tr><td><code>POST /api/board-assessments {}</code> (boards.edit)</td><td>passes</td><td>passes</td><td>403</td><td>403</td><td>403</td></tr>
+          <tr><td><code>POST /api/committee-roles {}</code> (boards.create)</td><td>passes</td><td>403</td><td>403</td><td>403</td><td>403</td></tr>
+          <tr><td><code>POST /api/reports/templates {"reportId":"boards-overview","nameEn":"t","filtersJson":"{}"}</code> (reports.export)</td><td>passes (201; delete it)</td><td>passes (201; delete it)</td><td>403</td><td>passes (F121; delete it)</td><td>403</td></tr>
+          <tr><td><code>POST /api/circulars {}</code> (circulars.publish)</td><td>passes</td><td>passes</td><td>403</td><td>403</td><td>403</td></tr>
+          <tr><td><code>POST /api/circulars/{random}/acknowledge</code> (open to all)</td><td>passes</td><td>passes</td><td>passes</td><td>passes</td><td>passes</td></tr>
+          <tr><td><code>POST /api/signature-requests/{random}/sign {}</code> (open to all)</td><td>passes</td><td>passes</td><td>passes</td><td>passes</td><td>passes</td></tr>
+          <tr><td><code>PATCH /api/meetings/{random}/attendees/me/status?status=CONFIRMED</code> (open to all)</td><td>passes</td><td>passes</td><td>passes</td><td>passes</td><td>passes</td></tr>
+        </table>
+        <p>Then <code>docker logs boardhub-api 2&gt;&amp;1 | grep -c AUTHZ_SHADOW_DENY</code> since the run started is 0 (nothing runs SHADOW).</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any cell differs: a "passes" cell answers 403 <code>PERMISSION_DENIED</code> (someone lost an action their role has), or a "403" cell gets through the gate.</p></div>
+      </div>
+    </article>
+    <article class="test" data-id="G37-158">
+      <div class="test-top"><span class="tid">G37-158</span><span class="tname">The per-meeting edit grant still edits that meeting, and only that one (F240 at the gate) <small>(B9, wave 3 enforce)</small></span><input class="chk" type="checkbox" aria-label="G37-158 passed"></div>
+      <div class="cli">PermissionWaveThreeEnforceTest#theEditGrantPassesTheGateOnItsMeetingOnly; HrdfWave5Test</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>test6</code>, create two probe DRAFT meetings A and B on board <code>aaaaaaaa-…</code>. <code>POST /api/meetings/{A}/support-team</code> <code>{"userId":"&lt;test11 id&gt;","role":"COORDINATOR"}</code>, then <code>PATCH …/support-team/{row}/edit-grant</code> <code>{"canEdit":true}</code>. As <code>test11</code> (AUDITOR, no write code): <code>PUT /api/meetings/{A}</code> <code>{"titleAr":"G37-158"}</code> 200; <code>POST /api/meetings/{A}/agenda-items</code> <code>{"titleAr":"بند","itemType":"FOR_DISCUSSION","durationMinutes":10}</code> 201; <code>PUT /api/agenda-items/{item}</code> 200; an upload to <code>/api/agenda-items/{item}/attachments/upload</code> 2xx; <code>POST /api/meetings/{A}/attendees</code> with <code>test10</code> 2xx. No <code>AUTHZ_DENY</code> for these. Refused with 403 <code>PERMISSION_DENIED</code>: <code>PUT /api/meetings/{B}</code>, an agenda item of B, <code>DELETE /api/meetings/{A}</code>, <code>POST /api/meetings/{A}/support-team</code>. Turn the grant off: <code>PUT /api/meetings/{A}</code> is 403 again. In the browser as <code>test11</code>, meeting A shows the edit actions while the grant is on and not after. Delete A and B.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The grantee is refused on A while granted, reaches B, deletes A, or keeps editing after the grant is taken back.</p></div>
+      </div>
+    </article>
+    <article class="test" data-id="G37-159">
+      <div class="test-top"><span class="tid">G37-159</span><span class="tname">A signature request's creator manages it without documents.upload <small>(B9, wave 3 enforce)</small></span><input class="chk" type="checkbox" aria-label="G37-159 passed"></div>
+      <div class="cli">PermissionWaveThreeEnforceTest#theCreatorManagesTheirSignatureRequest</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>test1</code> (chair), on approved probe minutes of board <code>aaaaaaaa-…</code>, send them for signature (G37 minutes flow) so <code>test1</code> is the request's creator. As <code>test1</code>: <code>POST /api/signature-requests/{id}/cancel</code> <code>{"reason":"G37-159 probe cancel"}</code> is 200. On a second request still in DRAFT, adding a signer (<code>POST …/signers</code>) and <code>DELETE /api/signature-requests/{id}</code> pass. As <code>test10</code> (not the creator, no <code>documents.upload</code>), each of these is 403 <code>PERMISSION_DENIED</code> with <code>recordRule=signatureRequestCreator</code>, and the status does not change.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The creator is refused at the gate, or <code>test10</code> changes the request.</p></div>
+      </div>
+    </article>
+    <article class="test" data-id="G37-160">
+      <div class="test-top"><span class="tid">G37-160</span><span class="tname">A circular-minutes recipient without minutes.view still comments (25.4) <small>(B9, wave 3 enforce)</small></span><input class="chk" type="checkbox" aria-label="G37-160 passed"></div>
+      <div class="cli">PermissionWaveThreeEnforceTest#aCircularRecipientComments</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As the board's secretary (<code>test6</code> or <code>test9</code>), <code>POST /api/minutes/circular</code> with <code>recipientIds</code> [<code>test7</code>] (GUEST, no <code>minutes.view</code>). As <code>test7</code>: <code>POST /api/minutes/{id}/comments</code> <code>{"content":"G37-160"}</code> is 2xx and the comment is listed. As a GUEST who is not a recipient (a probe GUEST user), the same call is 403 <code>PERMISSION_DENIED</code> with <code>recordRule=minutesRecipient</code>. Delete the probe minutes.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The recipient is refused, or the non-recipient comments.</p></div>
+      </div>
+    </article>
+    <article class="test" data-id="G37-161">
+      <div class="test-top"><span class="tid">G37-161</span><span class="tname">The chair approves minutes and casts the chair's vote under ENFORCE; a member cannot <small>(B9, wave 3 enforce)</small></span><input class="chk" type="checkbox" aria-label="G37-161 passed"></div>
+      <div class="cli">PermissionWaveThreeEnforceTest#theChairApprovesMinutesAMemberCannot</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Probe minutes of board <code>aaaaaaaa-…</code> UNDER_REVIEW: as <code>test10</code> (member), <code>PATCH /api/minutes/{id}/approve</code> is 403 <code>PERMISSION_DENIED</code> (<code>recordRule=minutesChair</code>); as <code>test1</code> (chair, BOARD_MEMBER role) it is 200 and the minutes are APPROVED. On a tied probe vote of the board, <code>test1</code>'s casting vote passes the gate (<code>voteBoardChair</code>), <code>test10</code>'s is 403.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The chair is refused or the member approves.</p></div>
+      </div>
+    </article>
+    <article class="test" data-id="G37-162">
+      <div class="test-top"><span class="tid">G37-162</span><span class="tname">The screens hide what the role can no longer do, and a refusal reads as a sentence <small>(B9, wave 3 enforce)</small></span><input class="chk" type="checkbox" aria-label="G37-162 passed"></div>
+      <div class="cli">vitest: permission-gates spec and the screen specs of the nine modules</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>In ar and en: as <code>test10</code>, the meeting, agenda, minutes, documents, voting-session, committee, board-assessment, report-template and circular screens show no create, edit, delete, publish or send buttons (the vote button stays on an open session where <code>test10</code> votes); as <code>test11</code> the same, except Save report template; as <code>test7</code> only acknowledge, sign, RSVP and survey answers. As <code>test6</code> every one of these is shown and works. When a call is refused anyway (open DevTools and replay one as <code>test10</code>), the page shows the friendly "You do not have permission for this action" notice in the current language, never the raw <code>Missing permission</code> text.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A button the role cannot use is shown (and refused on click), a button the role can use is hidden, or the raw server message appears.</p></div>
+      </div>
+    </article>
+    <article class="test" data-id="G37-163">
+      <div class="test-top"><span class="tid">G37-163</span><span class="tname">The assistant and the service account under wave 3 (F46, F120) <small>(B9, wave 3 enforce)</small></span><input class="chk" type="checkbox" aria-label="G37-163 passed"></div>
+      <div class="cli">PermissionWaveThreeEnforceTest#theAssistantActsAsThePerson, #theServiceAccountIsRefused</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>test10</code>, ask the assistant to create a meeting: it is refused (the reply says it is not allowed), and the log has one <code>AUTHZ_DENY module=MEETINGS … via=assistant</code> line naming <code>test10</code>. As <code>test6</code> the same ask creates the meeting (delete it). The <code>ai-service</code> account's own writes in the nine modules are refused with <code>serviceAccount=true</code>.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The assistant creates the meeting for <code>test10</code>, or is refused for <code>test6</code>.</p></div>
+      </div>
+    </article>
+    <article class="test" data-id="G37-164">
+      <div class="test-top"><span class="tid">G37-164</span><span class="tname">Approve-and-invite reads only a meeting of the caller's tenant that the caller can see <small>(B9 hunt fix)</small></span><input class="chk" type="checkbox" aria-label="G37-164 passed"></div>
+      <div class="meta">
+        <div><p class="lbl pass">Expect</p><p>As <code>test6</code>, <code>POST /api/meetings/{id}/approve-and-invite</code> with the id of a meeting of another tenant (or a random id) is 404 <code>NOT_FOUND</code>; with a draft meeting of a board <code>test6</code> cannot see, 404 too. On a meeting <code>test6</code> runs, it still approves and sends the invitations.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Another tenant's meeting or a hidden draft is approved or invited.</p></div>
+      </div>
+    </article>
+    <article class="test" data-id="G37-165">
+      <div class="test-top"><span class="tid">G37-165</span><span class="tname">Build and tests for B9 <small>(B9, wave 3 enforce)</small></span><input class="chk" type="checkbox" aria-label="G37-165 passed"></div>
+      <div class="cli">Backend: one full mvn verify with every module ENFORCE (JDK 21). UI: tsc, eslint, lint:tokens, vitest, build</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>0 failures everywhere; PermissionWaveThreeEnforceTest, PermissionCoverageTest and PermissionDivergenceMatrixTest pass (the divergence baseline regenerated: no OPEN_QUESTION and no PER_RECORD row).</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any failure or a skipped gate.</p></div>
+      </div>
     </article>
   </section>
 
