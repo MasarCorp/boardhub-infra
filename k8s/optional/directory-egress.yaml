@@ -1,0 +1,55 @@
+# B12: lets the api reach a customer's directory. Apply only where directory sign-in is on
+# (BOARDHUB_IDENTITY_ENABLED), after replacing the addresses:
+#   kubectl apply -f k8s/optional/directory-egress.yaml
+#
+# It adds to the "api" policy in networkpolicy.yaml. It is not in k8s/ itself, so a bulk apply does not open anything.
+# Keep the ranges as small as the domain controllers need: a tenant administrator chooses the address the api connects
+# to, and this is the second fence behind the api's own check (BOARDHUB_IDENTITY_LDAP_*).
+---
+# Active Directory. Delete this document if no organisation uses it.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: api-active-directory
+  namespace: boardhub
+  labels:
+    app.kubernetes.io/part-of: boardhub
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: api
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 192.0.2.10/32   # REPLACE: a domain controller (documentation address, reaches nothing)
+      ports:
+        - { protocol: TCP, port: 636 }
+        - { protocol: TCP, port: 3269 }
+        # - { protocol: TCP, port: 389 }   # only for a source that uses StartTLS
+---
+# Microsoft Entra ID and Graph: public addresses only. Delete this document on a site without internet access.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: api-entra
+  namespace: boardhub
+  labels:
+    app.kubernetes.io/part-of: boardhub
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: api
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 100.64.0.0/10
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+              - 169.254.0.0/16
+      ports:
+        - { protocol: TCP, port: 443 }

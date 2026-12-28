@@ -56,8 +56,19 @@ data:
   APP_SESSION_CHECK_CACHE_SECONDS: "30"
   APP_AUTH_RATE_LIMIT_PER_IP: "20"
   APP_AUTH_RATE_LIMIT_PER_TENANT: "600"
+  APP_AUTH_RATE_LIMIT_SSO_PER_IP: "120"
   APP_AUTH_REFUSAL_AUDIT_WINDOW_SECONDS: "60"
   APP_AUDIT_INTEGRITY_REFRESH_MIN_SECONDS: "60"
+  # B12: sign-in with the organisation's own directory (Active Directory, Microsoft Entra ID). Before turning it on:
+  # apply k8s/optional/directory-egress.yaml with the directory's addresses (the api has no way out otherwise), and put
+  # the cluster's pod and service ranges in DENIED_CIDRS. {tenant} is the slug; Entra needs
+  # https://<slug>.<host suffix>/api/auth/sso/callback registered as a redirect URI.
+  BOARDHUB_IDENTITY_ENABLED: "false"
+  BOARDHUB_IDENTITY_PUBLIC_BASE_URL: "https://{tenant}.boardhub.example.com"
+  BOARDHUB_IDENTITY_LDAP_ALLOWED_PORTS: "636,3269,389"
+  BOARDHUB_IDENTITY_LDAP_DENIED_CIDRS: ""
+  # Wrong passwords passed on per directory account in 30 minutes; below the directory's own lockout threshold.
+  BOARDHUB_IDENTITY_WRONG_PASSWORDS: "4"
   # The default "_platform" slug cannot be a sub-domain, and the production UI sends no tenant
   # header. With this the operator signs in at platform.<host suffix>.
   BOOTSTRAP_PLATFORM_TENANT_SLUG: "platform"
