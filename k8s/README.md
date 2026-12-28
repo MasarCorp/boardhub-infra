@@ -203,9 +203,9 @@ kubectl port-forward -n boardhub svc/ui 8082:80 &
 ### Authorisation modes
 
 Each `@RequiresPermission` module runs in `OFF`, `SHADOW` (log `AUTHZ_SHADOW_DENY`, refuse nothing)
-or `ENFORCE` (log `AUTHZ_DENY`, answer 403 code `PERMISSION_DENIED`). Step 5 wave 1 sets AUDIT,
-ROLES, SETTINGS and USERS to `ENFORCE` in `configmap.yaml`; every module not listed there stays
-`SHADOW`, the API default. Modes are global for the deployment (every tenant at once) and are read
+or `ENFORCE` (log `AUTHZ_DENY`, answer 403 code `PERMISSION_DENIED`). Since step 5 wave 3 (B9,
+27 Dec 2026) `configmap.yaml` sets every module, and `APP_AUTHZ_DEFAULT_MODE`, to `ENFORCE`, which is
+also the API's own default. Modes are global for the deployment (every tenant at once) and are read
 once at boot, so a change needs a restart:
 
 ```bash
@@ -221,9 +221,9 @@ kubectl -n boardhub logs -l app.kubernetes.io/name=api --prefix --tail=-1 | grep
 During a rolling restart the two replicas briefly disagree. `api.yaml` passes
 `APP_AUTHZ_SERVICE_ACCOUNT_USERNAMES` from the Secret key `MAGALES_SERVICE_USERNAME` (optional), so
 would-be denials by the ai-services login are marked `serviceAccount=true` (F46); with the key
-empty, the boot line shows `serviceAccounts=0`. Still waiting before they can enforce: DECISIONS
-and TASKS (assignee record rules), DOCUMENTS (the knowledge-base upload question), the modules the
-assistant writes to (F46), and the rest until their shadow logs are explained. See AI-ROADMAP §7.
+empty, the boot line shows `serviceAccounts=0`. People acting on their own record without the role
+code pass through record rules (assignees, owners, the chair, a request's creator, the per-meeting
+edit grant, circular-minutes recipients). See AI-ROADMAP §7 "Step 5".
 
 ---
 

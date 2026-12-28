@@ -151,38 +151,33 @@ services:
       APP_AUTH_RATE_LIMIT_PER_TENANT: "${APP_AUTH_RATE_LIMIT_PER_TENANT:-600}"
       APP_AUTH_REFUSAL_AUDIT_WINDOW_SECONDS: "${APP_AUTH_REFUSAL_AUDIT_WINDOW_SECONDS:-60}"
       APP_AUDIT_INTEGRITY_REFRESH_MIN_SECONDS: "${APP_AUDIT_INTEGRITY_REFRESH_MIN_SECONDS:-60}"
-      # ── Role permissions on writes (F41/F43, authorisation step 5, waves 1–2) ──
-      # SHADOW: a would-be denial logs one AUTHZ_SHADOW_DENY line (logger tech.platform.authz) and
-      # nothing is refused. ENFORCE: it logs AUTHZ_DENY and answers 403 code PERMISSION_DENIED.
-      #   APP_AUTHZ_MODULES_<MODULE>: "OFF" | "SHADOW" | "ENFORCE"
-      # Modules: MEETINGS AGENDA MINUTES DECISIONS TASKS DOCUMENTS VOTING COMMITTEES BOARDS USERS
-      # ROLES SETTINGS REPORTS AUDIT. A misspelled module or value stops the API from booting.
-      # APP_AUTHZ_DEFAULT_MODE: "SHADOW"    # every module without its own override
-      # APP_AUTHZ_CACHE_TTL: "30s"          # effective-permission cache per (tenant, user)
-      # Wave 1 enforces AUDIT, ROLES, SETTINGS and USERS; wave 2 (batch 18) adds DECISIONS and TASKS,
-      # now that assignee record rules exist (F119). Every other module stays SHADOW (the default):
-      # Since F46 (batch 19) the assistant writes as the person (lines end via=assistant), so MEETINGS,
-      # AGENDA, MINUTES and DOCUMENTS can soak in SHADOW toward ENFORCE (wave 3, owner's call).
-      # Only list modules that differ from the default. Modes are read once at boot.
-      # ROLLBACK: set the module back to SHADOW and restart the API, no rebuild, e.g.
-      #   APP_AUTHZ_MODULES_USERS=SHADOW docker compose -f docker-compose.dev.yml up -d api
+      # ── Role permissions on writes (F41/F43, authorisation step 5: waves 1–3, every module ENFORCE) ──
+      # ENFORCE: a would-be denial logs AUTHZ_DENY (logger tech.platform.authz) and answers 403 code
+      # PERMISSION_DENIED. SHADOW: it logs AUTHZ_SHADOW_DENY and nothing is refused. OFF: no check.
+      #   APP_AUTHZ_MODULES_<MODULE>: "OFF" | "SHADOW" | "ENFORCE"; APP_AUTHZ_DEFAULT_MODE for any module not listed.
+      # Wave 1 (batch 17) AUDIT, ROLES, SETTINGS, USERS; wave 2 (batch 18) DECISIONS, TASKS; wave 3 (B9, 27 Dec 2026)
+      # MEETINGS, AGENDA, MINUTES, DOCUMENTS, VOTING, COMMITTEES, BOARDS, REPORTS, CIRCULARS. Every module is listed
+      # so a shell or .env override reaches the container. A misspelled module or value stops the API from booting;
+      # modes are read once at boot.
+      # ROLLBACK, per module, no rebuild: set it back to SHADOW and restart the API, e.g.
+      #   APP_AUTHZ_MODULES_MEETINGS=SHADOW docker compose -f docker-compose.dev.yml up -d api
       # (or put the key in .env). Check: docker logs boardhub-api 2>&1 | grep AUTHZ_MODES
+      APP_AUTHZ_DEFAULT_MODE: "${APP_AUTHZ_DEFAULT_MODE:-ENFORCE}"
       APP_AUTHZ_MODULES_AUDIT: "${APP_AUTHZ_MODULES_AUDIT:-ENFORCE}"
-      APP_AUTHZ_MODULES_DECISIONS: "${APP_AUTHZ_MODULES_DECISIONS:-ENFORCE}"
       APP_AUTHZ_MODULES_ROLES: "${APP_AUTHZ_MODULES_ROLES:-ENFORCE}"
       APP_AUTHZ_MODULES_SETTINGS: "${APP_AUTHZ_MODULES_SETTINGS:-ENFORCE}"
-      APP_AUTHZ_MODULES_TASKS: "${APP_AUTHZ_MODULES_TASKS:-ENFORCE}"
       APP_AUTHZ_MODULES_USERS: "${APP_AUTHZ_MODULES_USERS:-ENFORCE}"
-      # Every other module, SHADOW by default, listed so a shell or .env override reaches the container
-      # (batch 19), e.g. APP_AUTHZ_MODULES_MEETINGS=ENFORCE docker compose -f docker-compose.dev.yml up -d api
-      APP_AUTHZ_MODULES_MEETINGS: "${APP_AUTHZ_MODULES_MEETINGS:-SHADOW}"
-      APP_AUTHZ_MODULES_AGENDA: "${APP_AUTHZ_MODULES_AGENDA:-SHADOW}"
-      APP_AUTHZ_MODULES_MINUTES: "${APP_AUTHZ_MODULES_MINUTES:-SHADOW}"
-      APP_AUTHZ_MODULES_DOCUMENTS: "${APP_AUTHZ_MODULES_DOCUMENTS:-SHADOW}"
-      APP_AUTHZ_MODULES_VOTING: "${APP_AUTHZ_MODULES_VOTING:-SHADOW}"
-      APP_AUTHZ_MODULES_COMMITTEES: "${APP_AUTHZ_MODULES_COMMITTEES:-SHADOW}"
-      APP_AUTHZ_MODULES_BOARDS: "${APP_AUTHZ_MODULES_BOARDS:-SHADOW}"
-      APP_AUTHZ_MODULES_REPORTS: "${APP_AUTHZ_MODULES_REPORTS:-SHADOW}"
+      APP_AUTHZ_MODULES_DECISIONS: "${APP_AUTHZ_MODULES_DECISIONS:-ENFORCE}"
+      APP_AUTHZ_MODULES_TASKS: "${APP_AUTHZ_MODULES_TASKS:-ENFORCE}"
+      APP_AUTHZ_MODULES_MEETINGS: "${APP_AUTHZ_MODULES_MEETINGS:-ENFORCE}"
+      APP_AUTHZ_MODULES_AGENDA: "${APP_AUTHZ_MODULES_AGENDA:-ENFORCE}"
+      APP_AUTHZ_MODULES_MINUTES: "${APP_AUTHZ_MODULES_MINUTES:-ENFORCE}"
+      APP_AUTHZ_MODULES_DOCUMENTS: "${APP_AUTHZ_MODULES_DOCUMENTS:-ENFORCE}"
+      APP_AUTHZ_MODULES_VOTING: "${APP_AUTHZ_MODULES_VOTING:-ENFORCE}"
+      APP_AUTHZ_MODULES_COMMITTEES: "${APP_AUTHZ_MODULES_COMMITTEES:-ENFORCE}"
+      APP_AUTHZ_MODULES_BOARDS: "${APP_AUTHZ_MODULES_BOARDS:-ENFORCE}"
+      APP_AUTHZ_MODULES_REPORTS: "${APP_AUTHZ_MODULES_REPORTS:-ENFORCE}"
+      APP_AUTHZ_MODULES_CIRCULARS: "${APP_AUTHZ_MODULES_CIRCULARS:-ENFORCE}"
       # Marks would-be denials by the ai-services login (default ai-service) as serviceAccount=true.
       # Assistant writes arrive as the person with via=assistant (F46), not as this login.
       APP_AUTHZ_SERVICE_ACCOUNT_USERNAMES: "${MAGALES_SERVICE_USERNAME:-ai-service}"
