@@ -7324,10 +7324,10 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
       <p class="sec-note" data-result="G41-22"><b>Status 2026-12-28:</b> PENDING: being built on 28 Dec 2026.</p>
     </article>
     <article class="test" data-id="G41-23">
-      <div class="test-top"><span class="tid">G41-23</span><span class="tname">An automatic user starts as a guest who can only view <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-23 passed"></div>
+      <div class="test-top"><span class="tid">G41-23</span><span class="tname">The starting role: guest first (default) or the group's role <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-23 passed"></div>
       <div class="cli">With the switch on, sign in someone whose group is mapped to secretary, and one mapped to organisation admin; sign in again; then an admin gives a role</div><div class="meta">
-        <div><p class="lbl pass">Expect</p><p>Only the guest role: agendas, documents and meetings, view only. It stays so at later sign-ins until an admin chooses a role, which then stays. Admins are told about the new person.</p></div>
-        <div><p class="lbl fail">Fails if</p><p>Any role above guest without an admin.</p></div>
+        <div><p class="lbl pass">Expect</p><p><b>Guest first:</b> only the guest role (agendas, documents and meetings, view only), also at later sign-ins, until an admin chooses a role, which then stays. <b>Group's role:</b> the mapped role at once, following the directory afterwards. In both: organisation admin is never given (they start as guest), no mapped group means no access, admins are told, and changing the choice changes nobody who is already in.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A role above guest while "guest first" is chosen, or organisation admin given automatically.</p></div>
       </div>
       <p class="sec-note" data-result="G41-23"><b>Status 2026-12-28:</b> PENDING: being built on 28 Dec 2026.</p>
     </article>
