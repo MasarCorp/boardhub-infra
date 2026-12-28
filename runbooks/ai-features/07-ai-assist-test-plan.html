@@ -7146,14 +7146,14 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
 
   <section>
     <div class="sec-head"><span class="sec-tag">G41</span><h2>Directory sign-in: on-premises AD and Entra ID (B12)</h2></div>
-    <p class="sec-note">Added 28 December 2026 (DC133, DC134, DC136, DC137). Built on feature/b12-identity (V95), off by default, not merged to develop. Results marked PENDING have not been run.</p>
+    <p class="sec-note">Added 28 December 2026 (DC133, DC134, DC136, DC137, DC139). Built on feature/b12-identity (V95), off by default, not merged to develop. Results marked PENDING have not been run.</p>
     <article class="test" data-id="G41-1">
       <div class="test-top"><span class="tid">G41-1</span><span class="tname">The database update keeps existing data <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-1 passed"></div>
       <div class="cli">Boot the API on a copy of the local database, then compare users and sign in locally</div><div class="meta">
         <div><p class="lbl pass">Expect</p><p>V95 applies once, also when Hibernate built the tables first; all users stay; local sign-in works; directory sign-in answers <code>IDP_NOT_ENABLED</code> while off.</p></div>
         <div><p class="lbl fail">Fails if</p><p>A failed start, a lost row, or local sign-in broken.</p></div>
       </div>
-      <p class="sec-note" data-result="G41-1"><b>Status 2026-12-28:</b> PASS on a copy at V94 with 79 users (backend 39ff1f9). To repeat: V95 changes again in the second round of fixes.</p>
+      <p class="sec-note" data-result="G41-1"><b>Status 2026-12-28:</b> PASS on fresh copies three times, then on the local database itself (backend 9e8a1e7, 79 users kept).</p>
     </article>
     <article class="test" data-id="G41-2">
       <div class="test-top"><span class="tid">G41-2</span><span class="tname">Feature off: nothing changes <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-2 passed"></div>
@@ -7169,7 +7169,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>Each test step gives a plain result and stops at the right place. The bind password is never shown again; changing the server or account asks for it.</p></div>
         <div><p class="lbl fail">Fails if</p><p>A secret is returned, or a wrong setting is reported as connected.</p></div>
       </div>
-      <p class="sec-note" data-result="G41-3"><b>Status 2026-12-28:</b> Test steps: PASS against the local Samba AD test directory (backend 39ff1f9, SambaAdLiveIT 6/6, builder's run). Live run in the app: PENDING.</p>
+      <p class="sec-note" data-result="G41-3"><b>Status 2026-12-28:</b> PASS. Live run 28 Dec (API 9e8a1e7, web bd6d03f, V95, local stack with the Samba AD test directory): wrong CA, wrong password, a metadata address and an unencrypted address each refused; no secret in any answer or in the log.</p>
     </article>
     <article class="test" data-id="G41-4">
       <div class="test-top"><span class="tid">G41-4</span><span class="tname">AD sign-in and roles from groups <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-4 passed"></div>
@@ -7177,7 +7177,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>Roles follow the groups. No mapped group: no access. Disabled is said only after the right password.</p></div>
         <div><p class="lbl fail">Fails if</p><p>Access without a mapped group, or a stranger learns that an account exists.</p></div>
       </div>
-      <p class="sec-note" data-result="G41-4"><b>Status 2026-12-28:</b> PASS against the local Samba AD test directory (backend 39ff1f9, SambaAdLiveIT 6/6, builder's run). Live run in the app: PENDING.</p>
+      <p class="sec-note" data-result="G41-4"><b>Status 2026-12-28:</b> PASS. Live run 28 Dec (API 9e8a1e7, web bd6d03f, V95, local stack with the Samba AD test directory): member, secretary and nested group get their role; no mapped group and disabled are refused; an unknown name and a wrong password give the same answer.</p>
     </article>
     <article class="test" data-id="G41-5">
       <div class="test-top"><span class="tid">G41-5</span><span class="tname">BoardHub code for AD people <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-5 passed"></div>
@@ -7185,7 +7185,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>Asked when set up and the setting is on (default). Off: not asked. The change is audited. Never offered for Entra.</p></div>
         <div><p class="lbl fail">Fails if</p><p>A session opens before the code, or Entra asks for it.</p></div>
       </div>
-      <p class="sec-note" data-result="G41-5"><b>Status 2026-12-28:</b> Automated only so far (backend 39ff1f9). Live run: PENDING.</p>
+      <p class="sec-note" data-result="G41-5"><b>Status 2026-12-28:</b> PASS. Live run 28 Dec (API 9e8a1e7, web bd6d03f, V95, local stack with the Samba AD test directory): asked by default, not asked with the setting off, asked again after switching back; audited; a used challenge is refused.</p>
     </article>
     <article class="test" data-id="G41-6">
       <div class="test-top"><span class="tid">G41-6</span><span class="tname">Entra sign-in with the real directory <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-6 passed"></div>
@@ -7193,7 +7193,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>Microsoft accepts the certificate, groups arrive as IDs, and the mapped role is given. State, nonce and tenant are checked.</p></div>
         <div><p class="lbl fail">Fails if</p><p>A client secret is needed, or a person outside the mapped groups gets in.</p></div>
       </div>
-      <p class="sec-note" data-result="G41-6"><b>Status 2026-12-28:</b> PENDING. <b>Owner:</b> needs approval to upload the certificate and to create test people and groups.</p>
+      <p class="sec-note" data-result="G41-6"><b>Status 2026-12-28:</b> PASS with the real directory (owner, 28 Dec): certificate accepted (rejected before the upload), groups as IDs, name and e-mail received, sign-in from the login page after an admin linked the person. "Read account status" is not granted, by choice. To undo afterwards: the certificate and the test group.</p>
     </article>
     <article class="test" data-id="G41-7">
       <div class="test-top"><span class="tid">G41-7</span><span class="tname">No linking by e-mail <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-7 passed"></div>
@@ -7201,7 +7201,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>They wait as pending. An admin links them by hand; the match is only a suggestion.</p></div>
         <div><p class="lbl fail">Fails if</p><p>The accounts join by themselves.</p></div>
       </div>
-      <p class="sec-note" data-result="G41-7"><b>Status 2026-12-28:</b> Automated only so far (backend 39ff1f9). Live run: PENDING.</p>
+      <p class="sec-note" data-result="G41-7"><b>Status 2026-12-28:</b> PASS. Live run 28 Dec (API 9e8a1e7, web bd6d03f, V95, local stack with the Samba AD test directory): the person with the same e-mail waited until an admin linked them; the same for the real Microsoft account.</p>
     </article>
     <article class="test" data-id="G41-8">
       <div class="test-top"><span class="tid">G41-8</span><span class="tname">A removed person loses access <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-8 passed"></div>
@@ -7209,7 +7209,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>Access ends at the next check. If most accounts or groups vanish at once, nothing is applied and admins are alerted.</p></div>
         <div><p class="lbl fail">Fails if</p><p>A disabled person continues, or one AD fault signs everyone out.</p></div>
       </div>
-      <p class="sec-note" data-result="G41-8"><b>Status 2026-12-28:</b> Accounts: automated at 39ff1f9. The group guard is in the second round of fixes: PENDING.</p>
+      <p class="sec-note" data-result="G41-8"><b>Status 2026-12-28:</b> PASS. Live run 28 Dec (API 9e8a1e7, web bd6d03f, V95, local stack with the Samba AD test directory): a disabled person and one taken out of the group were out at the next refresh, others went on. The "most people vanish" guard: automated only.</p>
     </article>
     <article class="test" data-id="G41-9">
       <div class="test-top"><span class="tid">G41-9</span><span class="tname">Turning a source off <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-9 passed"></div>
@@ -7217,7 +7217,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>Its sessions end, audited; roles only it gave are removed; hand-given roles stay.</p></div>
         <div><p class="lbl fail">Fails if</p><p>A session from the source goes on.</p></div>
       </div>
-      <p class="sec-note" data-result="G41-9"><b>Status 2026-12-28:</b> Sessions: automated at 39ff1f9. Role removal: PENDING: being built on 28 Dec 2026.</p>
+      <p class="sec-note" data-result="G41-9"><b>Status 2026-12-28:</b> PASS. Live run 28 Dec (API 9e8a1e7, web bd6d03f, V95, local stack with the Samba AD test directory): sessions end, the directory role goes, a role given by hand stays; the whole switch ends sessions and keeps roles.</p>
     </article>
     <article class="test" data-id="G41-10">
       <div class="test-top"><span class="tid">G41-10</span><span class="tname">The emergency admin can always get in <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-10 passed"></div>
@@ -7225,7 +7225,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>Refused for the last one. They sign in locally with their code while the directory is down.</p></div>
         <div><p class="lbl fail">Fails if</p><p>Nobody can sign in during an outage.</p></div>
       </div>
-      <p class="sec-note" data-result="G41-10"><b>Status 2026-12-28:</b> Last-admin rule automated at 39ff1f9. Protection against lock-out by strangers: PENDING: being built on 28 Dec 2026.</p>
+      <p class="sec-note" data-result="G41-10"><b>Status 2026-12-28:</b> PASS. Live run 28 Dec (API 9e8a1e7, web bd6d03f, V95, local stack with the Samba AD test directory): emergency admin signed in with the directory frozen; reset and switching on without one refused. Attack from many addresses: automated only.</p>
     </article>
     <article class="test" data-id="G41-11">
       <div class="test-top"><span class="tid">G41-11</span><span class="tname">A slow directory does not slow others <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-11 passed"></div>
@@ -7233,7 +7233,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>Other people's requests answer as usual.</p></div>
         <div><p class="lbl fail">Fails if</p><p>The whole app stalls.</p></div>
       </div>
-      <p class="sec-note" data-result="G41-11"><b>Status 2026-12-28:</b> PASS in an automated test with two database connections (39ff1f9). Live run: PENDING.</p>
+      <p class="sec-note" data-result="G41-11"><b>Status 2026-12-28:</b> PASS. Live run 28 Dec (API 9e8a1e7, web bd6d03f, V95, local stack with the Samba AD test directory): directory frozen with six sign-ins waiting: the slowest other request took 0.04 s.</p>
     </article>
     <article class="test" data-id="G41-12">
       <div class="test-top"><span class="tid">G41-12</span><span class="tname">Wrong passwords do not lock the AD account <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-12 passed"></div>
@@ -7241,7 +7241,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>The fifth try is refused for up to 30 minutes and does not reach AD. One organisation never affects another.</p></div>
         <div><p class="lbl fail">Fails if</p><p>AD locks the account, or another organisation is affected.</p></div>
       </div>
-      <p class="sec-note" data-result="G41-12"><b>Status 2026-12-28:</b> Limit automated at 39ff1f9. Separation between organisations: PENDING: being built on 28 Dec 2026.</p>
+      <p class="sec-note" data-result="G41-12"><b>Status 2026-12-28:</b> PASS for the limit. Live run 28 Dec (API 9e8a1e7, web bd6d03f, V95, local stack with the Samba AD test directory): after four wrong passwords the right one waits (429). Separation between organisations: automated only.</p>
     </article>
     <article class="test" data-id="G41-13">
       <div class="test-top"><span class="tid">G41-13</span><span class="tname">Admin resets a lost authenticator <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-13 passed"></div>
@@ -7249,7 +7249,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>Signed out everywhere, notified in the app and by e-mail, audited. Refused for oneself, without <code>users.edit</code>, and for the last ready emergency admin. No button for someone with no BoardHub code.</p></div>
         <div><p class="lbl fail">Fails if</p><p>A secret in the audit row, or an old session still works.</p></div>
       </div>
-      <p class="sec-note" data-result="G41-13"><b>Status 2026-12-28:</b> Screens tested with sample data only (boardhub-ui 5bd5b03, 2115 vitest). Live run with the real server: PENDING. The server part has not reported its results yet.</p>
+      <p class="sec-note" data-result="G41-13"><b>Status 2026-12-28:</b> PASS. Live run 28 Dec (API 9e8a1e7, web bd6d03f, V95, local stack with the Samba AD test directory): refused for oneself, a member, a person with no code and the last emergency admin; session, access token and sign-in in progress end; audited without the key; notified in the app and by e-mail. The button itself was not clicked live.</p>
     </article>
     <article class="test" data-id="G41-14">
       <div class="test-top"><span class="tid">G41-14</span><span class="tname">A new code is required at the next sign-in <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-14 passed"></div>
@@ -7257,7 +7257,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>No session before the new code is confirmed. The recovery codes are shown once and must be ticked as saved before the app opens. A reload goes back to the login page. Entra, Nafath and AD with the setting off are not stopped. Mobile apps give a clear message.</p></div>
         <div><p class="lbl fail">Fails if</p><p>The app opens without a new code.</p></div>
       </div>
-      <p class="sec-note" data-result="G41-14"><b>Status 2026-12-28:</b> Screens tested with sample data only (boardhub-ui 5bd5b03, 2115 vitest). Live run with the real server: PENDING. The server part has not reported its results yet.</p>
+      <p class="sec-note" data-result="G41-14"><b>Status 2026-12-28:</b> PASS through the API. Live run 28 Dec (API 9e8a1e7, web bd6d03f, V95, local stack with the Samba AD test directory): only a setup step before the new code, token refused elsewhere and works once, phone apps get 403 AUTH_MFA_SETUP_REQUIRED. The page itself: PENDING.</p>
     </article>
     <article class="test" data-id="G41-15">
       <div class="test-top"><span class="tid">G41-15</span><span class="tname">Screens in Arabic and English, web and phone <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-15 passed"></div>
@@ -7281,7 +7281,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>The user page shows that the person is waiting for a new code, and "Reset again". The dialog says a started setup is cancelled. The old QR code, key and setup are refused; a new sign-in shows a new key.</p></div>
         <div><p class="lbl fail">Fails if</p><p>The old setup still works, or the button is missing while the person waits.</p></div>
       </div>
-      <p class="sec-note" data-result="G41-17"><b>Status 2026-12-28:</b> Screens tested with sample data only (boardhub-ui 5bd5b03, 2115 vitest). Live run with the real server: PENDING.</p>
+      <p class="sec-note" data-result="G41-17"><b>Status 2026-12-28:</b> PASS through the API. Live run 28 Dec (API 9e8a1e7, web bd6d03f, V95, local stack with the Samba AD test directory): a second reset cancels the first setup. The page itself: PENDING.</p>
     </article>
     <article class="test" data-id="G41-18">
       <div class="test-top"><span class="tid">G41-18</span><span class="tname">The QR code sets up the authenticator <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-18 passed"></div>
@@ -7314,6 +7314,38 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl fail">Fails if</p><p>An office is blocked during a normal morning, or the code routes have no limit.</p></div>
       </div>
       <p class="sec-note" data-result="G41-21"><b>Status 2026-12-28:</b> PASS for the web server alone: 123 of 140 and 21 of 30 passed, in a throwaway nginx with no API behind it (3998063). With the API: PENDING.</p>
+    </article>
+    <article class="test" data-id="G41-22">
+      <div class="test-top"><span class="tid">G41-22</span><span class="tname">New users are created automatically only when switched on <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-22 passed"></div>
+      <div class="cli">Settings → Identity → source → «الأشخاص الجدد»: off, then on, test, activate; sign in as an unknown person in a mapped group</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Off (default): they wait to be linked. On: they get in and one user is created, audited. No mapped group: no access. The short text under the switch says what happens.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>It is on by default, or someone outside the mapped groups gets in.</p></div>
+      </div>
+      <p class="sec-note" data-result="G41-22"><b>Status 2026-12-28:</b> PENDING: being built on 28 Dec 2026.</p>
+    </article>
+    <article class="test" data-id="G41-23">
+      <div class="test-top"><span class="tid">G41-23</span><span class="tname">An automatic user starts as a guest who can only view <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-23 passed"></div>
+      <div class="cli">With the switch on, sign in someone whose group is mapped to secretary, and one mapped to organisation admin; sign in again; then an admin gives a role</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Only the guest role: agendas, documents and meetings, view only. It stays so at later sign-ins until an admin chooses a role, which then stays. Admins are told about the new person.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any role above guest without an admin.</p></div>
+      </div>
+      <p class="sec-note" data-result="G41-23"><b>Status 2026-12-28:</b> PENDING: being built on 28 Dec 2026.</p>
+    </article>
+    <article class="test" data-id="G41-24">
+      <div class="test-top"><span class="tid">G41-24</span><span class="tname">Automatic creation never takes over an account <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-24 passed"></div>
+      <div class="cli">With the switch on: a person whose e-mail or name equals an existing, inactive or deleted user; someone unlinked, dismissed or deactivated by an admin; two sign-ins at the same moment</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>They wait on the list with the reason shown, or stay out. Two sign-ins at once create one user.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Two accounts join by themselves, or a removed person returns.</p></div>
+      </div>
+      <p class="sec-note" data-result="G41-24"><b>Status 2026-12-28:</b> PENDING: being built on 28 Dec 2026.</p>
+    </article>
+    <article class="test" data-id="G41-25">
+      <div class="test-top"><span class="tid">G41-25</span><span class="tname">The login page is clear <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-25 passed"></div>
+      <div class="cli">Password with the eye icon in ar and en, short and long; business sign-in, then back</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The text never touches the icon. «الدخول بحساب BoardHub» returns to the normal form and clears the password. A refused password says it is the work password.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Characters under the icon, or no visible way back.</p></div>
+      </div>
+      <p class="sec-note" data-result="G41-25"><b>Status 2026-12-28:</b> Measured in Chrome with sample data: at least 17 px between text and icon in 96 cases (ad388f1); button added (359ef5d). On the local app: PENDING.</p>
     </article>
   </section>
 
