@@ -40,6 +40,7 @@ Everyone's password is `SAMBA_USER_PASSWORD` in `generated/samba.env`.
 | `bh-nested` | `BoardHub-Members-Team`, inside `BoardHub-Members` | nested groups |
 | `bh-nogroup` | `BoardHub-Unmapped` | leave the group unmapped: `AUTH_NO_ACCESS` |
 | `bh-disabled` | `BoardHub-Members` | a disabled account: `AUTH_DIRECTORY_DISABLED` |
+| `bh-mustchange` | none | a password that must be changed first: `AUTH_DIRECTORY_PASSWORD_EXPIRED` |
 | `bh-dup` | `BoardHub-Members` | the same e-mail as a local user (`SAMBA_DUP_MAIL`): must not be linked by itself |
 
 Set `SAMBA_DUP_MAIL=<a local user's e-mail>` when running `make-secrets.sh`.
@@ -53,6 +54,9 @@ docker exec bh-identity-test-samba-ad-1 samba-tool user enable bh-member
 
 BoardHub notices at the person's next session refresh once its last check is older than
 `BOARDHUB_IDENTITY_USER_CHECK_MINUTES` (10), and at the source's scheduled pass.
+
+BoardHub passes on at most four wrong passwords per account in 30 minutes (`BOARDHUB_IDENTITY_WRONG_PASSWORDS`), then answers
+`RATE_LIMITED`, the right password included. A right password before that clears the count.
 
 ## The backend's own check against it
 

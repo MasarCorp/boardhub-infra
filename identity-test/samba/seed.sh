@@ -19,6 +19,7 @@ user bh-member    عضو تجريبي      bh-member@test.local
 user bh-nested    Test Nested    bh-nested@test.local
 user bh-nogroup   Test Nogroup   bh-nogroup@test.local
 user bh-disabled  Test Disabled  bh-disabled@test.local
+user bh-mustchange Test MustChange bh-mustchange@test.local
 # The same e-mail as a local BoardHub user: it must never be linked by itself.
 user bh-dup       Test Duplicate "${SAMBA_DUP_MAIL:-member@example.test}"
 # The read-only service account BoardHub binds with: an ordinary user, outside the People OU.
@@ -33,4 +34,5 @@ samba-tool group addmembers BoardHub-Members bh-member,bh-disabled,bh-dup,BoardH
 samba-tool group addmembers BoardHub-Members-Team bh-nested >/dev/null   # nested: only the in-chain rule finds it
 samba-tool group addmembers BoardHub-Unmapped bh-nogroup >/dev/null
 samba-tool user disable bh-disabled >/dev/null
-echo "seeded TEST.LOCAL: 7 people, 5 groups, 1 service account"
+samba-tool user setpassword bh-mustchange --newpassword="$SAMBA_USER_PASSWORD" --must-change-at-next-login >/dev/null
+echo "seeded TEST.LOCAL: 8 people, 5 groups, 1 service account"
