@@ -7134,6 +7134,14 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
       </div>
       <p class="sec-note" data-result="G40-11"><b>Run 2026-12-28 (same stack as G40-1, ai-services develop-89b6871):</b> PASS: two refusals, exactly one meeting created (BOD-2026-065, by test9; the probe was deleted afterwards). Only create meeting was tried; other assistant writes were not re-run.</p>
     </article>
+    <article class="test" data-id="G40-12">
+      <div class="test-top"><span class="tid">G40-12</span><span class="tname">One person's AI chat never reaches another <small>(F46, F301)</small></span><input class="chk" type="checkbox" aria-label="G40-12 passed"></div>
+      <div class="cli"><code>python3 -I runbooks/ai-features/checks/chat_isolation.py</code> (local stack, test1, test3, test9, test10; uses the AI provider)</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>17 of 17. A stranger cannot open, change or delete a saved chat; cannot edit or answer a running one, even with its run id and a forged user id; gets nothing from a stolen conversation id; four people chatting at once see only their own secret word; a pass from one organisation is refused in another. The owner can still do all of it.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Any secret word appears in another person's answer, draft or list, or a control for the owner fails.</p></div>
+      </div>
+      <p class="sec-note" data-result="G40-12"><b>Run 2026-12-28 (API 5d31242, ai-services develop-89b6871, one replica):</b> PASS 17 of 17. Not covered: two signed-in people of two organisations at once (only acme test passwords are known), several replicas, and a flaw in the service process itself.</p>
+    </article>
   </section>
 
   <section>
