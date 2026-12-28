@@ -7249,15 +7249,15 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>Signed out everywhere, notified in the app and by e-mail, audited. Refused for oneself, without <code>users.edit</code>, and for the last ready emergency admin. No button for someone with no BoardHub code.</p></div>
         <div><p class="lbl fail">Fails if</p><p>A secret in the audit row, or an old session still works.</p></div>
       </div>
-      <p class="sec-note" data-result="G41-13"><b>Status 2026-12-28:</b> PENDING: being built on 28 Dec 2026.</p>
+      <p class="sec-note" data-result="G41-13"><b>Status 2026-12-28:</b> Screens tested with sample data only (boardhub-ui 5bd5b03, 2115 vitest). Live run with the real server: PENDING. The server part has not reported its results yet.</p>
     </article>
     <article class="test" data-id="G41-14">
       <div class="test-top"><span class="tid">G41-14</span><span class="tname">A new code is required at the next sign-in <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-14 passed"></div>
       <div class="cli">After a reset, sign in with the password; also try the setup token on other routes, a wrong code, and a reload</div><div class="meta">
-        <div><p class="lbl pass">Expect</p><p>No session before the new code is confirmed and the recovery codes are shown. Entra, Nafath and AD with the setting off are not stopped. Mobile apps give a clear message.</p></div>
+        <div><p class="lbl pass">Expect</p><p>No session before the new code is confirmed. The recovery codes are shown once and must be ticked as saved before the app opens. A reload goes back to the login page. Entra, Nafath and AD with the setting off are not stopped. Mobile apps give a clear message.</p></div>
         <div><p class="lbl fail">Fails if</p><p>The app opens without a new code.</p></div>
       </div>
-      <p class="sec-note" data-result="G41-14"><b>Status 2026-12-28:</b> PENDING: being built on 28 Dec 2026.</p>
+      <p class="sec-note" data-result="G41-14"><b>Status 2026-12-28:</b> Screens tested with sample data only (boardhub-ui 5bd5b03, 2115 vitest). Live run with the real server: PENDING. The server part has not reported its results yet.</p>
     </article>
     <article class="test" data-id="G41-15">
       <div class="test-top"><span class="tid">G41-15</span><span class="tname">Screens in Arabic and English, web and phone <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-15 passed"></div>
@@ -7265,7 +7265,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>Right to left and left to right, usable at 390 px, plain messages for every code.</p></div>
         <div><p class="lbl fail">Fails if</p><p>Raw codes, clipped text, or an old AD form still shown.</p></div>
       </div>
-      <p class="sec-note" data-result="G41-15"><b>Status 2026-12-28:</b> PENDING: being built on 28 Dec 2026.</p>
+      <p class="sec-note" data-result="G41-15"><b>Status 2026-12-28:</b> 35 states in ar and en at 1440 and 390 with sample data, in 16_UI_UX_F228/14_QA_P1/identity/; a selection was looked at, not all 140 files. Live run: PENDING.</p>
     </article>
     <article class="test" data-id="G41-16">
       <div class="test-top"><span class="tid">G41-16</span><span class="tname">Automated suites on the final code <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-16 passed"></div>
@@ -7273,7 +7273,47 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>All pass.</p></div>
         <div><p class="lbl fail">Fails if</p><p>Any failure.</p></div>
       </div>
-      <p class="sec-note" data-result="G41-16"><b>Status 2026-12-28:</b> Backend 39ff1f9: 1733 unit + 66 integration, 0 failed; Samba 6/6. Final code and web: PENDING.</p>
+      <p class="sec-note" data-result="G41-16"><b>Status 2026-12-28:</b> Backend 39ff1f9: 1733 unit + 66 integration, 0 failed; Samba 6/6. Web 5bd5b03: 2115 passed, 0 failed; tsc, eslint, token lint and build clean. Final backend: PENDING.</p>
+    </article>
+    <article class="test" data-id="G41-17">
+      <div class="test-top"><span class="tid">G41-17</span><span class="tname">Resetting again cancels the earlier setup <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-17 passed"></div>
+      <div class="cli">Reset a person, start their setup in a second browser but do not finish; as admin choose «إعادة الضبط مرة أخرى»; then finish the old setup</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The user page shows that the person is waiting for a new code, and "Reset again". The dialog says a started setup is cancelled. The old QR code, key and setup are refused; a new sign-in shows a new key.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The old setup still works, or the button is missing while the person waits.</p></div>
+      </div>
+      <p class="sec-note" data-result="G41-17"><b>Status 2026-12-28:</b> Screens tested with sample data only (boardhub-ui 5bd5b03, 2115 vitest). Live run with the real server: PENDING.</p>
+    </article>
+    <article class="test" data-id="G41-18">
+      <div class="test-top"><span class="tid">G41-18</span><span class="tname">The QR code sets up the authenticator <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-18 passed"></div>
+      <div class="cli">Sign-in after a reset, and Security settings; scan with Google Authenticator and Microsoft Authenticator; repeat in dark mode and in English</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The app adds a BoardHub entry and its 6-digit code is accepted. The key gives the same code when typed. The QR code is black on white in both themes.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The scan fails, or the code is refused.</p></div>
+      </div>
+      <p class="sec-note" data-result="G41-18"><b>Status 2026-12-28:</b> The drawn code was decoded from 16 of 16 screenshots (both pages, ar and en, light and dark, 1440 and 390) and matched. <b>Owner check:</b> scan with a real phone: PENDING.</p>
+    </article>
+    <article class="test" data-id="G41-19">
+      <div class="test-top"><span class="tid">G41-19</span><span class="tname">Setting up on the same phone <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-19 passed"></div>
+      <div class="cli">On a phone, tap "open in the authenticator app"; also try copying the key</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The authenticator app opens with the entry ready. Copying the key works too. The page fits at 390 px.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>No way to set up without a second device.</p></div>
+      </div>
+      <p class="sec-note" data-result="G41-19"><b>Status 2026-12-28:</b> PENDING: the button is being added back on 28 Dec. <b>Owner check</b> on a real phone.</p>
+    </article>
+    <article class="test" data-id="G41-20">
+      <div class="test-top"><span class="tid">G41-20</span><span class="tname">The setup key stays private <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-20 passed"></div>
+      <div class="cli">During setup watch the network, the console, the page address and the history; then read the audit row and the server log</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Only the setup call carries the key. Nothing appears in a log, the address, the history or the audit row, and it cannot be shown again after setup.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The key or the otpauth link appears anywhere else.</p></div>
+      </div>
+      <p class="sec-note" data-result="G41-20"><b>Status 2026-12-28:</b> Browser side: an automated test shows that drawing the QR code sends no request, writes no log and puts the key in no HTML attribute (33b1c7e). Server side and live: PENDING.</p>
+    </article>
+    <article class="test" data-id="G41-21">
+      <div class="test-top"><span class="tid">G41-21</span><span class="tname">Many people sign in from one office <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-21 passed"></div>
+      <div class="cli">140 calls to <code>/api/auth/sso/</code> and 30 to a setup route within a minute from one address</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>About 120 SSO calls pass and the rest return to the login page with a reason. The password, code and setup routes stop at about 20 with 429.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>An office is blocked during a normal morning, or the code routes have no limit.</p></div>
+      </div>
+      <p class="sec-note" data-result="G41-21"><b>Status 2026-12-28:</b> PASS for the web server alone: 123 of 140 and 21 of 30 passed, in a throwaway nginx with no API behind it (3998063). With the API: PENDING.</p>
     </article>
   </section>
 
