@@ -30,3 +30,6 @@ charts/*.tgz
 
 # Logs
 *.log
+
+# B12: the identity test directory (CA keys, passwords)
+identity-test/generated/

@@ -196,6 +196,16 @@ services:
       # user's own token). A run that outlives it tells the user the session expired.
       APP_AI_DELEGATED_TOKEN_TTL: "${APP_AI_DELEGATED_TOKEN_TTL:-10m}"
       AI_SERVICE_HMAC_SECRET: "${AI_SERVICE_HMAC_SECRET:-dev-ai-hmac-secret-change-me-32-chars-min}"
+      # ── Directory sign-in (B12): Active Directory over LDAPS and Microsoft Entra ID ──
+      # Off by default. On, a tenant administrator sets up, tests and activates sources; nothing changes for anyone
+      # until the tenant's own switch is on. The base URL is where browsers reach the UI: Entra must have
+      # <it>/api/auth/sso/callback registered as a redirect URI. The ports are those the API may open to a directory
+      # (1636: the test directory in identity-test/, reached as ldaps://host.docker.internal:1636).
+      BOARDHUB_IDENTITY_ENABLED: "${BOARDHUB_IDENTITY_ENABLED:-false}"
+      BOARDHUB_IDENTITY_PUBLIC_BASE_URL: "${BOARDHUB_IDENTITY_PUBLIC_BASE_URL:-http://localhost:4200}"
+      BOARDHUB_IDENTITY_LDAP_ALLOWED_PORTS: "${BOARDHUB_IDENTITY_LDAP_ALLOWED_PORTS:-636,3269,389}"
+      BOARDHUB_IDENTITY_LDAP_DENIED_CIDRS: "${BOARDHUB_IDENTITY_LDAP_DENIED_CIDRS:-}"
+      BOARDHUB_IDENTITY_USER_CHECK_MINUTES: "${BOARDHUB_IDENTITY_USER_CHECK_MINUTES:-10}"
     ports:
       - "127.0.0.1:8080:8080"
     restart: unless-stopped
