@@ -7146,14 +7146,14 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
 
   <section>
     <div class="sec-head"><span class="sec-tag">G41</span><h2>Directory sign-in: on-premises AD and Entra ID (B12)</h2></div>
-    <p class="sec-note">Added 28 December 2026 (DC133, DC134, DC136, DC137, DC139). Built on feature/b12-identity (V95), off by default, not merged to develop. Results marked PENDING have not been run.</p>
+    <p class="sec-note">Added 28 December 2026 (DC133, DC134, DC136, DC137, DC139, DC140). Built on feature/b12-identity (V95), off by default, not merged to develop. Results marked PENDING have not been run.</p>
     <article class="test" data-id="G41-1">
       <div class="test-top"><span class="tid">G41-1</span><span class="tname">The database update keeps existing data <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-1 passed"></div>
       <div class="cli">Boot the API on a copy of the local database, then compare users and sign in locally</div><div class="meta">
         <div><p class="lbl pass">Expect</p><p>V95 applies once, also when Hibernate built the tables first; all users stay; local sign-in works; directory sign-in answers <code>IDP_NOT_ENABLED</code> while off.</p></div>
         <div><p class="lbl fail">Fails if</p><p>A failed start, a lost row, or local sign-in broken.</p></div>
       </div>
-      <p class="sec-note" data-result="G41-1"><b>Status 2026-12-28:</b> PASS on fresh copies three times, then on the local database itself (backend 9e8a1e7, 79 users kept).</p>
+      <p class="sec-note" data-result="G41-1"><b>Status 2026-12-28:</b> PASS for V95 and V96 on fresh copies, then on the local database (users kept). V97 (English source name): PENDING.</p>
     </article>
     <article class="test" data-id="G41-2">
       <div class="test-top"><span class="tid">G41-2</span><span class="tname">Feature off: nothing changes <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-2 passed"></div>
@@ -7193,7 +7193,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>Microsoft accepts the certificate, groups arrive as IDs, and the mapped role is given. State, nonce and tenant are checked.</p></div>
         <div><p class="lbl fail">Fails if</p><p>A client secret is needed, or a person outside the mapped groups gets in.</p></div>
       </div>
-      <p class="sec-note" data-result="G41-6"><b>Status 2026-12-28:</b> PASS with the real directory (owner, 28 Dec): certificate accepted (rejected before the upload), groups as IDs, name and e-mail received, sign-in from the login page after an admin linked the person. "Read account status" is not granted, by choice. To undo afterwards: the certificate and the test group.</p>
+      <p class="sec-note" data-result="G41-6"><b>Status 2026-12-28:</b> PASS with the real directory (owner, 28 Dec), twice: linked by an admin (9e8a1e7), then created automatically as a guest (af6b4fc). Certificate rejected before the upload and accepted after it; groups as IDs; name and e-mail received. "Read account status" is not granted, by choice. Undone afterwards: certificate and test group deleted, connection switched off. The app registration stays, with no credential (owner).</p>
     </article>
     <article class="test" data-id="G41-7">
       <div class="test-top"><span class="tid">G41-7</span><span class="tname">No linking by e-mail <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-7 passed"></div>
@@ -7273,7 +7273,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>All pass.</p></div>
         <div><p class="lbl fail">Fails if</p><p>Any failure.</p></div>
       </div>
-      <p class="sec-note" data-result="G41-16"><b>Status 2026-12-28:</b> Backend 39ff1f9: 1733 unit + 66 integration, 0 failed; Samba 6/6. Web 5bd5b03: 2115 passed, 0 failed; tsc, eslint, token lint and build clean. Final backend: PENDING.</p>
+      <p class="sec-note" data-result="G41-16"><b>Status 2026-12-28:</b> Backend af6b4fc: 1741 unit + 93 integration, 0 failed; Samba AD 7/7. Web 9cefe80: 2137 passed, 0 failed; tsc, eslint, token lint and build clean. The wording and naming round after it: PENDING.</p>
     </article>
     <article class="test" data-id="G41-17">
       <div class="test-top"><span class="tid">G41-17</span><span class="tname">Resetting again cancels the earlier setup <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-17 passed"></div>
@@ -7321,7 +7321,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>Off (default): they wait to be linked. On: they get in and one user is created, audited. No mapped group: no access. The short text under the switch says what happens.</p></div>
         <div><p class="lbl fail">Fails if</p><p>It is on by default, or someone outside the mapped groups gets in.</p></div>
       </div>
-      <p class="sec-note" data-result="G41-22"><b>Status 2026-12-28:</b> PENDING: being built on 28 Dec 2026.</p>
+      <p class="sec-note" data-result="G41-22"><b>Status 2026-12-28:</b> PASS. Live run 28 Dec on the local stack (API af6b4fc, web 9cefe80, V96): off after the update and a new person waits; on, they get in at once; someone in no mapped group stays out and no user is made. Owner: worked with the real Entra account.</p>
     </article>
     <article class="test" data-id="G41-23">
       <div class="test-top"><span class="tid">G41-23</span><span class="tname">The starting role: guest first (default) or the group's role <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-23 passed"></div>
@@ -7329,7 +7329,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p><b>Guest first:</b> only the guest role (agendas, documents and meetings, view only), also at later sign-ins, until an admin chooses a role, which then stays. <b>Group's role:</b> the mapped role at once, following the directory afterwards. In both: organisation admin is never given (they start as guest), no mapped group means no access, admins are told, and changing the choice changes nobody who is already in.</p></div>
         <div><p class="lbl fail">Fails if</p><p>A role above guest while "guest first" is chosen, or organisation admin given automatically.</p></div>
       </div>
-      <p class="sec-note" data-result="G41-23"><b>Status 2026-12-28:</b> PENDING: being built on 28 Dec 2026.</p>
+      <p class="sec-note" data-result="G41-23"><b>Status 2026-12-28:</b> PASS. Live run 28 Dec on the local stack (API af6b4fc, web 9cefe80, V96): secretary group and admin group both start as guest, cannot create or see users, stay guest at the next sign-in, keep the role an admin then gives; with the other choice the group's role comes at once and the earlier guest is unchanged. Owner: guest through Entra, board member through AD.</p>
     </article>
     <article class="test" data-id="G41-24">
       <div class="test-top"><span class="tid">G41-24</span><span class="tname">Automatic creation never takes over an account <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-24 passed"></div>
@@ -7337,7 +7337,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>They wait on the list with the reason shown, or stay out. Two sign-ins at once create one user.</p></div>
         <div><p class="lbl fail">Fails if</p><p>Two accounts join by themselves, or a removed person returns.</p></div>
       </div>
-      <p class="sec-note" data-result="G41-24"><b>Status 2026-12-28:</b> PENDING: being built on 28 Dec 2026.</p>
+      <p class="sec-note" data-result="G41-24"><b>Status 2026-12-28:</b> PASS for the same e-mail and for someone an admin deleted. Live run 28 Dec on the local stack (API af6b4fc, web 9cefe80, V96): Same full name, service names, dismissed people and two sign-ins at once: automated only.</p>
     </article>
     <article class="test" data-id="G41-25">
       <div class="test-top"><span class="tid">G41-25</span><span class="tname">The login page is clear <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-25 passed"></div>
@@ -7345,7 +7345,23 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>The text never touches the icon. «الدخول بحساب BoardHub» returns to the normal form and clears the password. A refused password says it is the work password.</p></div>
         <div><p class="lbl fail">Fails if</p><p>Characters under the icon, or no visible way back.</p></div>
       </div>
-      <p class="sec-note" data-result="G41-25"><b>Status 2026-12-28:</b> Measured in Chrome with sample data: at least 17 px between text and icon in 96 cases (ad388f1); button added (359ef5d). On the local app: PENDING.</p>
+      <p class="sec-note" data-result="G41-25"><b>Status 2026-12-28:</b> PASS. Live run 28 Dec on the local stack (API af6b4fc, web 9cefe80, V96): 16 px between text and icon in ar and en with a long password; the way back is shown on the form and the chooser. The refused-password text: sample data only.</p>
+    </article>
+    <article class="test" data-id="G41-26">
+      <div class="test-top"><span class="tid">G41-26</span><span class="tname">An admin always knows what is saved, tested and live <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-26 passed"></div>
+      <div class="cli">Settings → Identity → a source: change a field, save, test, try an account, apply; then change a group role</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Four numbered steps in one card: «حفظ التعديلات», «اختبار الاتصال», «تجربة الدخول بحساب», «تطبيق على المستخدمين». Each says what it does; only the next step stands out. The line on top is true at every moment: live, saved but not applied, or never switched on. Until the last step people sign in with the old settings. «حفظ الأدوار الآن» is apart and says it applies at once.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Two save buttons that look alike, «تفعيل من جديد» still shown, or a saved change that reaches users before it is applied.</p></div>
+      </div>
+      <p class="sec-note" data-result="G41-26"><b>Status 2026-12-28:</b> PENDING: being built on 28 Dec 2026 after the owner's live test.</p>
+    </article>
+    <article class="test" data-id="G41-27">
+      <div class="test-top"><span class="tid">G41-27</span><span class="tname">Names people understand on the login page <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-27 passed"></div>
+      <div class="cli">Give a source an Arabic and an English name; open the login page in both languages; leave the English name empty; add a new source</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Each language shows its own name; an empty English name falls back to the other. Microsoft reads «الدخول بحساب Microsoft»; AD reads «الدخول بـ» and its name, with a line about the work computer name and password. New AD sources start as «حساب العمل» / "Work account".</p></div>
+        <div><p class="lbl fail">Fails if</p><p>An Arabic name in the English page although an English one is set, or a button that does not say what it opens.</p></div>
+      </div>
+      <p class="sec-note" data-result="G41-27"><b>Status 2026-12-28:</b> PENDING: being built on 28 Dec 2026 after the owner's live test.</p>
     </article>
   </section>
 
