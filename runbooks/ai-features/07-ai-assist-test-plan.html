@@ -7146,14 +7146,14 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
 
   <section>
     <div class="sec-head"><span class="sec-tag">G41</span><h2>Directory sign-in: on-premises AD and Entra ID (B12)</h2></div>
-    <p class="sec-note">Added 28 December 2026 (DC133, DC134, DC136, DC137, DC139, DC140). Built on feature/b12-identity (V95), off by default, not merged to develop. Results marked PENDING have not been run.</p>
+    <p class="sec-note">Added 28 December 2026 (DC133, DC134, DC136, DC137, DC139, DC140). Built on feature/b12-identity (V95), off by default. Merged to develop on 28 December 2026 (boardhub #31, boardhub-ui #43, boardhub-infra #41; V95 to V97). Results marked PENDING have not been run. Never tried: a real Windows AD.</p>
     <article class="test" data-id="G41-1">
       <div class="test-top"><span class="tid">G41-1</span><span class="tname">The database update keeps existing data <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-1 passed"></div>
       <div class="cli">Boot the API on a copy of the local database, then compare users and sign in locally</div><div class="meta">
         <div><p class="lbl pass">Expect</p><p>V95 applies once, also when Hibernate built the tables first; all users stay; local sign-in works; directory sign-in answers <code>IDP_NOT_ENABLED</code> while off.</p></div>
         <div><p class="lbl fail">Fails if</p><p>A failed start, a lost row, or local sign-in broken.</p></div>
       </div>
-      <p class="sec-note" data-result="G41-1"><b>Status 2026-12-28:</b> PASS for V95 and V96 on fresh copies, then on the local database (users kept). V97 (English source name): PENDING.</p>
+      <p class="sec-note" data-result="G41-1"><b>Status 2026-12-28:</b> PASS for V95, V96 and V97 on fresh copies, then on the local database (users kept). The beta database: PENDING, needed before a server release.</p>
     </article>
     <article class="test" data-id="G41-2">
       <div class="test-top"><span class="tid">G41-2</span><span class="tname">Feature off: nothing changes <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-2 passed"></div>
@@ -7249,7 +7249,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>Signed out everywhere, notified in the app and by e-mail, audited. Refused for oneself, without <code>users.edit</code>, and for the last ready emergency admin. No button for someone with no BoardHub code.</p></div>
         <div><p class="lbl fail">Fails if</p><p>A secret in the audit row, or an old session still works.</p></div>
       </div>
-      <p class="sec-note" data-result="G41-13"><b>Status 2026-12-28:</b> PASS. Live run 28 Dec (API 9e8a1e7, web bd6d03f, V95, local stack with the Samba AD test directory): refused for oneself, a member, a person with no code and the last emergency admin; session, access token and sign-in in progress end; audited without the key; notified in the app and by e-mail. The button itself was not clicked live.</p>
+      <p class="sec-note" data-result="G41-13"><b>Status 2026-12-28:</b> PASS. Server side 28 Dec (9e8a1e7): refusals, sessions, audit, notification, e-mail. Live run 28 Dec on the merged code (API 44efd36, web 5e77564, V97): clicked through as an admin; the page then shows "waiting for a new code".</p>
     </article>
     <article class="test" data-id="G41-14">
       <div class="test-top"><span class="tid">G41-14</span><span class="tname">A new code is required at the next sign-in <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-14 passed"></div>
@@ -7257,7 +7257,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>No session before the new code is confirmed. The recovery codes are shown once and must be ticked as saved before the app opens. A reload goes back to the login page. Entra, Nafath and AD with the setting off are not stopped. Mobile apps give a clear message.</p></div>
         <div><p class="lbl fail">Fails if</p><p>The app opens without a new code.</p></div>
       </div>
-      <p class="sec-note" data-result="G41-14"><b>Status 2026-12-28:</b> PASS through the API. Live run 28 Dec (API 9e8a1e7, web bd6d03f, V95, local stack with the Samba AD test directory): only a setup step before the new code, token refused elsewhere and works once, phone apps get 403 AUTH_MFA_SETUP_REQUIRED. The page itself: PENDING.</p>
+      <p class="sec-note" data-result="G41-14"><b>Status 2026-12-28:</b> PASS. Live run 28 Dec on the merged code (API 44efd36, web 5e77564, V97): at 390 px: QR code and key, the new code, recovery codes that must be ticked, then BoardHub opens; the key is not in the address. Phone apps get 403 AUTH_MFA_SETUP_REQUIRED; how today's app shows it: PENDING.</p>
     </article>
     <article class="test" data-id="G41-15">
       <div class="test-top"><span class="tid">G41-15</span><span class="tname">Screens in Arabic and English, web and phone <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-15 passed"></div>
@@ -7273,7 +7273,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>All pass.</p></div>
         <div><p class="lbl fail">Fails if</p><p>Any failure.</p></div>
       </div>
-      <p class="sec-note" data-result="G41-16"><b>Status 2026-12-28:</b> Backend af6b4fc: 1741 unit + 93 integration, 0 failed; Samba AD 7/7. Web 9cefe80: 2137 passed, 0 failed; tsc, eslint, token lint and build clean. The wording and naming round after it: PENDING.</p>
+      <p class="sec-note" data-result="G41-16"><b>Status 2026-12-28:</b> PASS. Backend 44efd36: 1741 unit + 94 integration, 0 failed; Samba AD 7/7 on af6b4fc (no directory code changed after it). Web 5e77564: 2151 passed, 0 failed; tsc, eslint, token lint and build clean.</p>
     </article>
     <article class="test" data-id="G41-17">
       <div class="test-top"><span class="tid">G41-17</span><span class="tname">Resetting again cancels the earlier setup <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-17 passed"></div>
@@ -7353,7 +7353,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>Four numbered steps in one card: «حفظ التعديلات», «اختبار الاتصال», «تجربة الدخول بحساب», «تطبيق على المستخدمين». Each says what it does; only the next step stands out. The line on top is true at every moment: live, saved but not applied, or never switched on. Until the last step people sign in with the old settings. «حفظ الأدوار الآن» is apart and says it applies at once.</p></div>
         <div><p class="lbl fail">Fails if</p><p>Two save buttons that look alike, «تفعيل من جديد» still shown, or a saved change that reaches users before it is applied.</p></div>
       </div>
-      <p class="sec-note" data-result="G41-26"><b>Status 2026-12-28:</b> PENDING: being built on 28 Dec 2026 after the owner's live test.</p>
+      <p class="sec-note" data-result="G41-26"><b>Status 2026-12-28:</b> PASS. Live run 28 Dec on the merged code (API 44efd36, web 5e77564, V97): renamed the source through the four steps in a browser: after saving, testing and trying an account the login page still had the old name; it changed only after «تطبيق على المستخدمين»; the status line was right each time and no button was left at the end. Applying a new order: automated only.</p>
     </article>
     <article class="test" data-id="G41-27">
       <div class="test-top"><span class="tid">G41-27</span><span class="tname">Names people understand on the login page <small>(B12)</small></span><input class="chk" type="checkbox" aria-label="G41-27 passed"></div>
@@ -7361,7 +7361,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>Each language shows its own name; an empty English name falls back to the other. Microsoft reads «الدخول بحساب Microsoft»; AD reads «الدخول بـ» and its name, with a line about the work computer name and password. New AD sources start as «حساب العمل» / "Work account".</p></div>
         <div><p class="lbl fail">Fails if</p><p>An Arabic name in the English page although an English one is set, or a button that does not say what it opens.</p></div>
       </div>
-      <p class="sec-note" data-result="G41-27"><b>Status 2026-12-28:</b> PENDING: being built on 28 Dec 2026 after the owner's live test.</p>
+      <p class="sec-note" data-result="G41-27"><b>Status 2026-12-28:</b> PASS. Live run 28 Dec on the merged code (API 44efd36, web 5e77564, V97): «الدخول بحساب العمل» and "Sign in with Work account" in their own language at 1440 and 390 px. The empty English name and the names of a new source: automated only.</p>
     </article>
   </section>
 
