@@ -7692,16 +7692,47 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
     </article>
   </section>
 
+  <section id="signin">
+    <div class="sec-head"><span class="sec-tag">IN</span><h2>Sign-in for testing, and changing the provider</h2></div>
+    <p>Passwords and keys are not written here. Each line says where to find them; the files stay on this Mac.</p>
+    <h3>Where to open BoardHub</h3>
+    <table><thead><tr><th>What</th><th>Where</th><th>Organisation</th></tr></thead><tbody><tr><td>Web</td><td>http://localhost:3000</td><td>demo</td></tr><tr><td>Web, test organisation</td><td>http://acme.localhost:3000</td><td>acme</td></tr><tr><td>iPhone</td><td>DeviceHub window, iPhone 17 Pro, app "BoardHub"</td><td>demo, server http://localhost:8080/api</td></tr><tr><td>Android</td><td>emulator window bh_pixel, app "BoardHub", screen lock 1234</td><td>demo, server http://10.0.2.2:8080/api</td></tr><tr><td>Server</td><td>http://localhost:8080/api</td><td>all</td></tr><tr><td>E-mails that BoardHub sends</td><td>http://localhost:8025</td><td>all</td></tr><tr><td>Test provider for SAML (Keycloak)</td><td>http://localhost:8180, realm boardhub-test</td><td></td></tr><tr><td>Test Active Directory (Samba)</td><td>ldaps://localhost:1636</td><td></td></tr></tbody></table>
+    <p>The apps on the two windows are from 29 December. The new ones come with the merge of the apps.</p>
+    <h3>BoardHub accounts (password)</h3>
+    <table><thead><tr><th>Organisation</th><th>User</th><th>Role</th><th>Notes</th></tr></thead><tbody><tr><td>demo</td><td>amal</td><td>secretary</td><td></td></tr><tr><td>demo</td><td>sulaiman</td><td>chair</td><td></td></tr><tr><td>demo</td><td>munira, bandar, yasser, latifa</td><td>members</td><td></td></tr><tr><td>demo</td><td>helen</td><td>member, English</td><td></td></tr><tr><td>demo</td><td>abeer</td><td>auditor</td><td>reads only</td></tr><tr><td>demo</td><td>hala</td><td>member</td><td>has an authenticator</td></tr><tr><td>demo</td><td>fares</td><td>administrator</td><td>has an authenticator; emergency administrator</td></tr><tr><td>acme</td><td>admin, test8</td><td>administrators</td><td></td></tr><tr><td>acme</td><td>test1 to test5, test10</td><td>members</td><td></td></tr><tr><td>acme</td><td>test6, test9</td><td>secretaries</td><td></td></tr><tr><td>acme</td><td>test11 / test7</td><td>auditor / guest</td><td></td></tr></tbody></table>
+    <p>demo password: <code>grep DEMO_PASSWORD the demo data script</code></p>
+    <p>acme passwords: the test plan, first section</p>
+    <p>code of fares or hala: <code>python3 ~/development/secrets/demo-authenticators/totp.py ~/development/secrets/demo-authenticators/fares.totp</code> (a code works once, for 30 seconds)</p>
+    <h3>Every way to sign in</h3>
+    <table><thead><tr><th>Way</th><th>Web</th><th>Phone apps</th><th>Tried with</th><th>Who confirms before signing a document</th></tr></thead><tbody><tr><td>BoardHub password, with or without authenticator</td><td>yes</td><td>yes</td><td>all accounts above</td><td>authenticator code</td></tr><tr><td>Active Directory (work computer name and password)</td><td>yes</td><td>no, next app step</td><td>Samba test directory</td><td>BoardHub code if set up, otherwise the work password</td></tr><tr><td>Microsoft Entra</td><td>yes</td><td>no, next app step</td><td>"BoardHub Local Test" app, real accounts</td><td>new sign-in at Microsoft; needs the claim auth_time</td></tr><tr><td>SAML 2.0</td><td>yes</td><td>no, next app step</td><td>Keycloak</td><td>new sign-in at the provider; the provider must require signed requests</td></tr><tr><td>Nafath</td><td>yes, when keys exist</td><td>no</td><td>stand-in only; needs the agreement</td><td>Nafath again</td></tr></tbody></table>
+    <p>Test people for Active Directory and SAML: bh-admin, bh-secretary, bh-member, bh-nested, bh-nogroup, bh-disabled, bh-dup.</p>
+    <p>Passwords: <code>SAMBA_USER_PASSWORD</code> in the generated/samba.env and <code>KEYCLOAK_USER_PASSWORD</code> in the generated/keycloak.env of the identity-test folder.</p>
+    <p><b>Who may do what</b> never comes from the sign-in alone. The provider's groups give a BoardHub role (secretary, member, auditor). Seats, votes and minutes come from the committees inside BoardHub. No provider can make an administrator by itself.</p>
+    <h3>One organisation, change the sign-in provider</h3>
+    <p>Example: from Active Directory to SAML. The same steps work between any two.</p>
+    <p>1. <b>Emergency administrator first.</b> Settings, Identity sources: at least one, better two, with a BoardHub password and an authenticator. They always get in, whatever happens to the provider.</p>
+    <p>2. <b>Add the new provider as a second source.</b> Leave the old one on. Do not overwrite the old one: while people are linked to it, BoardHub refuses another provider in the same source.</p>
+    <p>3. <b>Set it up:</b> save, test the connection, map the groups to roles, try an account. Nobody is affected yet.</p>
+    <p>4. <b>Turn the new one on.</b> The login page now shows both. People still use the old one.</p>
+    <p>5. <b>Link each person to the new source</b> (Link accounts, or from the waiting list after their first try) and confirm "second link". Their user, seats, votes and signatures stay the same, because it is the same BoardHub user.</p>
+    <p>6. <b>Let a few people try it for some days</b>, signing a document included. For Microsoft check auth_time; for SAML switch on "refuses unsigned requests".</p>
+    <p>7. <b>Stop the old source.</b> Its open sessions end at once and roles that only it gave are taken back. Do step 5 for everybody first: whoever is linked only to the old source falls back to a BoardHub password, if they have one.</p>
+    <p>8. <b>Later remove the old links</b>, when nobody needs to go back.</p>
+    <p><b>Way back:</b> turn the old source on again. The old links are still there until step 8.</p>
+    <p><b>Everything off at once:</b> the switch "Sign in with your organisation". It ends provider sessions, and people use their BoardHub password.</p>
+    <p><b>Only the certificate or address of the same provider changes:</b> no new source is needed. Change it in the same source, test, apply.</p>
+  </section>
+
   <section id="g45">
     <div class="sec-head"><span class="sec-tag">G45</span><h2>SAML sign-in, signing with a confirmation, confidential records, phone apps step 3</h2></div>
-    <p class="sec-note">Added 29 December 2026 for B37, F189, F312, F324, F326, F328 (decisions DC147 to DC152). Built on feature branches and tried together on a local test copy; nothing of it is merged yet.</p>
+    <p class="sec-note">Added 29 December 2026 for B37, F189, F312, F324, F326, F328 (decisions DC147 to DC152). Server and web merged on 30 December 2026; the phone apps are not merged yet.</p>
     <article class="test" data-id="G45-1">
       <div class="test-top"><span class="tid">G45-1</span><span class="tname">Set up SAML sign-in</span><input class="chk" type="checkbox" aria-label="G45-1 passed"></div>
       <div class="cli">Settings, Identity sources: add a SAML source, add the provider's metadata, give BoardHub's file to the provider, test, try an account, turn on</div><div class="meta">
         <div><p class="lbl pass">Expect</p><p>Four steps as for Microsoft. A file that is no metadata is refused; nobody is affected before the last step.</p></div>
         <div><p class="lbl fail">Fails if</p><p>People sign in with an untested source, or a wrong file is accepted.</p></div>
       </div>
-      <p class="sec-note" data-result="G45-1"><b>Status 2026-12-29:</b> PASS live with Keycloak. Run 29 Dec 2026 on the joined test copy (API aac64eb, web 8ab6840, V103), not merged. Automated: 2108 unit, 151 integration (12 skipped), 2446 web, 0 failed. </p>
+      <p class="sec-note" data-result="G45-1"><b>Status 2026-12-30:</b> PASS live with Keycloak. Final version merged 30 Dec (API d16659e, web aa6fde8, V104): 2120 unit, 152 integration (12 skipped), 2451 web, 0 failed. </p>
     </article>
     <article class="test" data-id="G45-2">
       <div class="test-top"><span class="tid">G45-2</span><span class="tname">SAML: who gets in</span><input class="chk" type="checkbox" aria-label="G45-2 passed"></div>
@@ -7725,7 +7756,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>The old certificate works until "apply"; a deactivated member is out at once.</p></div>
         <div><p class="lbl fail">Fails if</p><p>Nobody can sign in after renewing, or the member stays in.</p></div>
       </div>
-      <p class="sec-note" data-result="G45-4"><b>Status 2026-12-29:</b> PENDING. </p>
+      <p class="sec-note" data-result="G45-4"><b>Status 2026-12-30:</b> A deactivated member is out at once: PASS live. Renewing the certificate: automated; live PENDING.</p>
     </article>
     <article class="test" data-id="G45-5">
       <div class="test-top"><span class="tid">G45-5</span><span class="tname">No signature, no signing</span><input class="chk" type="checkbox" aria-label="G45-5 passed"></div>
@@ -7781,7 +7812,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>Nothing of the text or title; voters and assignees keep their part.</p></div>
         <div><p class="lbl fail">Fails if</p><p>The title appears anywhere.</p></div>
       </div>
-      <p class="sec-note" data-result="G45-11"><b>Status 2026-12-29:</b> Automated, seen failing for most surfaces. Live: PENDING. </p>
+      <p class="sec-note" data-result="G45-11"><b>Status 2026-12-30:</b> PASS live: 12 people, 19 places; outsiders, administrator and auditor find nothing, voters and the assignee keep their part.</p>
     </article>
     <article class="test" data-id="G45-12">
       <div class="test-top"><span class="tid">G45-12</span><span class="tname">A signer reads the decision they sign</span><input class="chk" type="checkbox" aria-label="G45-12 passed"></div>
@@ -7789,7 +7820,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>The decision's text until they sign or decline, then only the signed file.</p></div>
         <div><p class="lbl fail">Fails if</p><p>They sign blind, or read the item, its papers or its vote.</p></div>
       </div>
-      <p class="sec-note" data-result="G45-12"><b>Status 2026-12-29:</b> Automated. Live: PENDING. </p>
+      <p class="sec-note" data-result="G45-12"><b>Status 2026-12-30:</b> PASS live.</p>
     </article>
     <article class="test" data-id="G45-13">
       <div class="test-top"><span class="tid">G45-13</span><span class="tname">A sign delegate reads the document</span><input class="chk" type="checkbox" aria-label="G45-13 passed"></div>
@@ -7797,7 +7828,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>Readable while they may sign, closed afterwards.</p></div>
         <div><p class="lbl fail">Fails if</p><p>No access, or access that stays.</p></div>
       </div>
-      <p class="sec-note" data-result="G45-13"><b>Status 2026-12-29:</b> Automated. Live: PENDING. </p>
+      <p class="sec-note" data-result="G45-13"><b>Status 2026-12-30:</b> PASS live: open while the delegation runs, closed at once when it ends.</p>
     </article>
     <article class="test" data-id="G45-14">
       <div class="test-top"><span class="tid">G45-14</span><span class="tname">Direct chats show the other person</span><input class="chk" type="checkbox" aria-label="G45-14 passed"></div>
@@ -7805,7 +7836,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>Each sees the other's name in the list, the header and the notice.</p></div>
         <div><p class="lbl fail">Fails if</p><p>One's own name as the title.</p></div>
       </div>
-      <p class="sec-note" data-result="G45-14"><b>Status 2026-12-29:</b> Automated. Live: PENDING. </p>
+      <p class="sec-note" data-result="G45-14"><b>Status 2026-12-30:</b> PASS live from both sides.</p>
     </article>
     <article class="test" data-id="G45-15">
       <div class="test-top"><span class="tid">G45-15</span><span class="tname">Templates in every organisation</span><input class="chk" type="checkbox" aria-label="G45-15 passed"></div>
@@ -7813,7 +7844,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>15 standard templates where there were none; own templates untouched; one switched off is not offered.</p></div>
         <div><p class="lbl fail">Fails if</p><p>An empty list, or own templates changed.</p></div>
       </div>
-      <p class="sec-note" data-result="G45-15"><b>Status 2026-12-29:</b> Automated. Live: PENDING. </p>
+      <p class="sec-note" data-result="G45-15"><b>Status 2026-12-30:</b> PASS live: 15 in six organisations without any, two with their own left alone. Adding and switching off: automated.</p>
     </article>
     <article class="test" data-id="G45-16">
       <div class="test-top"><span class="tid">G45-16</span><span class="tname">The apps: meetings, voting, signing, chat</span><input class="chk" type="checkbox" aria-label="G45-16 passed"></div>
@@ -7821,7 +7852,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>Works in Arabic and English; one vote and one signature only; nothing carries over to another record.</p></div>
         <div><p class="lbl fail">Fails if</p><p>A lost or double vote, or a drawing on the wrong document.</p></div>
       </div>
-      <p class="sec-note" data-result="G45-16"><b>Status 2026-12-29:</b> Android: 765 tests, 0 failed, live on phone and tablet with the old server. iPhone: 236 package and 58 screen tests, live with the old server. Signing on the new server: PENDING. </p>
+      <p class="sec-note" data-result="G45-16"><b>Status 2026-12-30:</b> iPhone and iPad: 267 package and 66 screen tests, signing with a real code on the new server PASS live. Android: 765 tests; live signing PENDING. Not merged yet.</p>
     </article>
     <article class="test" data-id="G45-17">
       <div class="test-top"><span class="tid">G45-17</span><span class="tname">Signature request list</span><input class="chk" type="checkbox" aria-label="G45-17 passed"></div>
@@ -7829,7 +7860,31 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>Nothing in the list that cannot be opened; right taken away counts at the next request.</p></div>
         <div><p class="lbl fail">Fails if</p><p>A title of a confidential committee in the list.</p></div>
       </div>
-      <p class="sec-note" data-result="G45-17"><b>Status 2026-12-29:</b> FAIL today for one case (F326): the title shows when no pre-reviewer is set. The new version is being built. </p>
+      <p class="sec-note" data-result="G45-17"><b>Status 2026-12-30:</b> PASS live: 14 people, nothing listed that cannot be opened; three requests on deleted documents are no longer shown. Rules table 42 records by 10 people, 0 differences. 50,000 requests: 0.6 s, 20 at once 1.5 s.</p>
+    </article>
+    <article class="test" data-id="G45-18">
+      <div class="test-top"><span class="tid">G45-18</span><span class="tname">Pictures of signatures switched off</span><input class="chk" type="checkbox" aria-label="G45-18 passed"></div>
+      <div class="cli">Settings, Policies, Signing: switch "Allow people to add a picture of their signature" off, then on</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Off: no upload, a signature made from a picture cannot sign, drawn ones and old ones go on. On again asks for a confirmation.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A picture is accepted while it is off.</p></div>
+      </div>
+      <p class="sec-note" data-result="G45-18"><b>Status 2026-12-30:</b> Automated. Live: PENDING.</p>
+    </article>
+    <article class="test" data-id="G45-19">
+      <div class="test-top"><span class="tid">G45-19</span><span class="tname">A deleted document stays closed</span><input class="chk" type="checkbox" aria-label="G45-19 passed"></div>
+      <div class="cli">Sign a private document, delete it, open the request as somebody else with the document right</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Not in the list, the request and the signed file are refused; the creator and the signers keep them.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The signed file opens.</p></div>
+      </div>
+      <p class="sec-note" data-result="G45-19"><b>Status 2026-12-30:</b> List: PASS live. Signed file: automated.</p>
+    </article>
+    <article class="test" data-id="G45-20">
+      <div class="test-top"><span class="tid">G45-20</span><span class="tname">One organisation, change the sign-in provider</span><input class="chk" type="checkbox" aria-label="G45-20 passed"></div>
+      <div class="cli">With people linked to one source, add a second one, test, turn on, link one person to both, sign in through each, stop the first</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Both buttons on the login page; the same BoardHub user, seats and signatures through either; stopping the first ends its sessions; the emergency administrator always gets in.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Somebody gets a second user, loses a seat, or nobody can sign in.</p></div>
+      </div>
+      <p class="sec-note" data-result="G45-20"><b>Status 2026-12-30:</b> Automated for each step. The whole walk live: PENDING.</p>
     </article>
   </section>
 
