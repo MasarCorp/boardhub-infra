@@ -1,9 +1,10 @@
-# B12 (D1): a throwaway Active Directory (Samba AD DC) to test directory sign-in without a real AD.
+# B12 (D1): a throwaway Active Directory (Samba AD DC) to test directory sign-in without a real AD, and a Keycloak to test
+# SAML sign-in.
 #
 # Its own compose project, so it never touches the boardhub stack. Test data only, never a customer's.
 #   ./make-secrets.sh && docker compose up -d --build     (see README.md)
 #
-# LDAPS only, published on 127.0.0.1. BoardHub in Docker reaches it as ldaps://host.docker.internal:1636 (Docker Desktop cannot bind 636 itself).
+# Samba: LDAPS only, published on 127.0.0.1. BoardHub in Docker reaches it as ldaps://host.docker.internal:1636 (Docker Desktop cannot bind 636 itself).
 name: bh-identity-test
 
 services:
@@ -24,4 +25,32 @@ services:
       timeout: 5s
       retries: 40
     # No volume: every `up` after a `down` starts from the same clean directory.
+    restart: "no"
+
+  # A SAML 2.0 identity provider with the same test people (realm boardhub-test). Plain http, on this machine only.
+  #   docker compose up -d --wait keycloak
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4
+    command: ["start-dev", "--import-realm"]
+    env_file:
+      - path: ./generated/keycloak.env
+        required: false   # Samba alone needs none of it
+    environment:
+      # The same port inside and outside: Keycloak writes its own address into the metadata and compares it with the requests.
+      KC_HTTP_PORT: "${KEYCLOAK_PORT:-8180}"
+      KC_HOSTNAME: "http://localhost:${KEYCLOAK_PORT:-8180}"
+      KC_HEALTH_ENABLED: "true"
+      JAVA_OPTS_KC_HEAP: "-Xms128m -Xmx512m"
+    volumes:
+      - ./keycloak/realm.json:/opt/keycloak/data/import/realm.json:ro
+    ports:
+      - "127.0.0.1:${KEYCLOAK_PORT:-8180}:${KEYCLOAK_PORT:-8180}"
+    mem_limit: 1g
+    healthcheck:
+      # The image has no curl. Green once the imported realm answers.
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/$$KC_HTTP_PORT && printf 'GET /realms/boardhub-test/protocol/saml/descriptor HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && grep -q EntityDescriptor <&3"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+    # No volume: a `down` forgets everything, the registered client included.
     restart: "no"
