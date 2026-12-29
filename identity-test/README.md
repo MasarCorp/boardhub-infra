@@ -84,7 +84,8 @@ The administrator's console is `http://localhost:8180/admin`, user `admin`, pass
 ## The source to configure in BoardHub
 
 Start the API with `BOARDHUB_IDENTITY_ENABLED=true` and `BOARDHUB_IDENTITY_SAML_ALLOW_HTTP_LOOPBACK_FOR_TESTS=true`: a sign-in
-address is https everywhere else. `BOARDHUB_IDENTITY_PUBLIC_BASE_URL` must be the address the browser uses, port included,
+address is https everywhere else, and the API starts with it only on a development configuration
+(`app.security.allow-dev-config`). `BOARDHUB_IDENTITY_PUBLIC_BASE_URL` must be the address the browser uses, port included,
 such as `http://localhost:3000`.
 
 1. Settings, identity sources: add a SAML source.
@@ -103,6 +104,8 @@ such as `http://localhost:3000`.
 4. Save, download BoardHub's metadata for the source, and register it: `./keycloak-client.sh <the downloaded file>`. Again
    after renewing the source's certificate, and after every start of Keycloak: it forgets its clients.
 5. Map a group by its name (`BoardHub-Members`), test, test sign-in with a person below, apply.
+6. Turn on "the provider refuses requests that BoardHub did not sign": it is true here, `keycloak-client.sh` registers BoardHub
+   with "Client signature required". Without it nobody can confirm who they are with this account when signing.
 
 ## Who is in it
 
