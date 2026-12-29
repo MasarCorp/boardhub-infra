@@ -31,5 +31,9 @@ charts/*.tgz
 # Logs
 *.log
 
+# Marketing demo: generated secrets, build contexts, previews
+demo/.state/
+demo/seed/docs/_preview/
+demo/seed/__pycache__/
 # B12: the identity test directory (CA keys, passwords)
 identity-test/generated/
