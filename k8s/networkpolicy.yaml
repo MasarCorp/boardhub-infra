@@ -14,7 +14,7 @@
 #   all pods     -> DNS
 #
 # The api has no path to the internet because nothing it runs here needs one. Add a rule when
-# real SMTP or Saynee is configured.
+# real SMTP or Saynee is configured. Directory sign-in (B12) has its own: optional/directory-egress.yaml.
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy

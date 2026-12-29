@@ -152,7 +152,7 @@ Updated Financial Report, Majed got no figures from it. Ask as Lamar: «وش آ�
   History. Opening and refused document reads are not audited (F196).
 * A vote does not create a decision; decisions have no structured conditions (F195).
 * The chair signs last only because the seed set the order (F202).
-* Marking actual attendance is frontend only (HRDF P3).
+* Marking actual attendance is frontend only.
 
 ## Prepare, run, reset
 

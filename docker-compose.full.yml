@@ -121,29 +121,58 @@ services:
       APP_TENANCY_HOST_SUFFIXES: "magales.app,magales.local,magales.test"
       APP_TENANCY_SIGNUP_DEV_HINT: "true"
       APP_TENANCY_VERIFICATION_BASE_URL: "http://localhost:4200/verify-email"
-      # ── Role permissions on writes (F41/F43, authorisation step 5, waves 1–2) ──
-      # Waves 1–2 enforce AUDIT, DECISIONS, ROLES, SETTINGS, TASKS and USERS (403 code PERMISSION_DENIED and an
-      # AUTHZ_DENY log line); every other module stays SHADOW, the API default. Only list modules
-      # that differ from the default; a misspelled module or value stops the API from booting.
-      # ROLLBACK: set the module back to SHADOW and restart the API, no rebuild, e.g.
-      #   APP_AUTHZ_MODULES_USERS=SHADOW docker compose -f docker-compose.full.yml up -d api
-      # Check: docker logs boardhub-api 2>&1 | grep AUTHZ_MODES
+      # HRDF wave 2 (P3/P6): the web app's address for links in e-mail (guest item discussion, "open in BoardHub",
+      # external task links). The API falls back to APP_WEB_BASE_URL, then http://localhost:4200, and logs an ERROR
+      # outside a dev stack when it is unset. Override in .env for a shared host.
+      APP_PUBLIC_WEB_BASE_URL: "${APP_PUBLIC_WEB_BASE_URL:-http://localhost:4200}"
+      # ── HRDF wave 3 (P7): push credentials, read from .env (see .env.example). Blank leaves a platform off
+      # (deliveries logged SKIPPED "not configured"). The VAPID private key, FCM service account and APNs key are
+      # secrets: set them only in .env, never here. A _FILE value is a path inside this container (mount it).
+      APP_PUSH_WEB_VAPID_PUBLIC_KEY: "${APP_PUSH_WEB_VAPID_PUBLIC_KEY:-}"
+      APP_PUSH_WEB_VAPID_PRIVATE_KEY: "${APP_PUSH_WEB_VAPID_PRIVATE_KEY:-}"
+      APP_PUSH_WEB_SUBJECT: "${APP_PUSH_WEB_SUBJECT:-mailto:noreply@boardhub.app}"
+      APP_PUSH_FCM_SERVICE_ACCOUNT_JSON: "${APP_PUSH_FCM_SERVICE_ACCOUNT_JSON:-}"
+      APP_PUSH_FCM_SERVICE_ACCOUNT_FILE: "${APP_PUSH_FCM_SERVICE_ACCOUNT_FILE:-}"
+      APP_PUSH_APNS_KEY_ID: "${APP_PUSH_APNS_KEY_ID:-}"
+      APP_PUSH_APNS_TEAM_ID: "${APP_PUSH_APNS_TEAM_ID:-}"
+      APP_PUSH_APNS_PRIVATE_KEY: "${APP_PUSH_APNS_PRIVATE_KEY:-}"
+      APP_PUSH_APNS_PRIVATE_KEY_FILE: "${APP_PUSH_APNS_PRIVATE_KEY_FILE:-}"
+      APP_PUSH_APNS_DEFAULT_BUNDLE_ID: "${APP_PUSH_APNS_DEFAULT_BUNDLE_ID:-}"
+      # ── HRDF wave 3 (P8, row 30.1): sessions, sign-in rate limits and the audit chain (the API defaults)
+      APP_JWT_ACCESS_MINUTES: "${APP_JWT_ACCESS_MINUTES:-15}"
+      APP_SESSION_CHECK_CACHE_SECONDS: "${APP_SESSION_CHECK_CACHE_SECONDS:-30}"
+      APP_AUTH_RATE_LIMIT_PER_IP: "${APP_AUTH_RATE_LIMIT_PER_IP:-20}"
+      APP_AUTH_RATE_LIMIT_PER_TENANT: "${APP_AUTH_RATE_LIMIT_PER_TENANT:-600}"
+      APP_AUTH_RATE_LIMIT_SSO_PER_IP: "${APP_AUTH_RATE_LIMIT_SSO_PER_IP:-120}"
+      APP_AUTH_REFUSAL_AUDIT_WINDOW_SECONDS: "${APP_AUTH_REFUSAL_AUDIT_WINDOW_SECONDS:-60}"
+      APP_AUDIT_INTEGRITY_REFRESH_MIN_SECONDS: "${APP_AUDIT_INTEGRITY_REFRESH_MIN_SECONDS:-60}"
+      # ── Role permissions on writes (F41/F43, authorisation step 5: waves 1–3, every module ENFORCE) ──
+      # ENFORCE: a would-be denial logs AUTHZ_DENY (logger tech.platform.authz) and answers 403 code
+      # PERMISSION_DENIED. SHADOW: it logs AUTHZ_SHADOW_DENY and nothing is refused. OFF: no check.
+      #   APP_AUTHZ_MODULES_<MODULE>: "OFF" | "SHADOW" | "ENFORCE"; APP_AUTHZ_DEFAULT_MODE for any module not listed.
+      # Wave 1 (batch 17) AUDIT, ROLES, SETTINGS, USERS; wave 2 (batch 18) DECISIONS, TASKS; wave 3 (B9, 27 Dec 2026)
+      # MEETINGS, AGENDA, MINUTES, DOCUMENTS, VOTING, COMMITTEES, BOARDS, REPORTS, CIRCULARS. Every module is listed
+      # so a shell or .env override reaches the container. A misspelled module or value stops the API from booting;
+      # modes are read once at boot.
+      # ROLLBACK, per module, no rebuild: set it back to SHADOW and restart the API, e.g.
+      #   APP_AUTHZ_MODULES_MEETINGS=SHADOW docker compose -f docker-compose.full.yml up -d api
+      # (or put the key in .env). Check: docker logs boardhub-api 2>&1 | grep AUTHZ_MODES
+      APP_AUTHZ_DEFAULT_MODE: "${APP_AUTHZ_DEFAULT_MODE:-ENFORCE}"
       APP_AUTHZ_MODULES_AUDIT: "${APP_AUTHZ_MODULES_AUDIT:-ENFORCE}"
-      APP_AUTHZ_MODULES_DECISIONS: "${APP_AUTHZ_MODULES_DECISIONS:-ENFORCE}"
       APP_AUTHZ_MODULES_ROLES: "${APP_AUTHZ_MODULES_ROLES:-ENFORCE}"
       APP_AUTHZ_MODULES_SETTINGS: "${APP_AUTHZ_MODULES_SETTINGS:-ENFORCE}"
-      APP_AUTHZ_MODULES_TASKS: "${APP_AUTHZ_MODULES_TASKS:-ENFORCE}"
       APP_AUTHZ_MODULES_USERS: "${APP_AUTHZ_MODULES_USERS:-ENFORCE}"
-      # Every other module, SHADOW by default, listed so a shell or .env override reaches the container
-      # (batch 19), e.g. APP_AUTHZ_MODULES_MEETINGS=ENFORCE docker compose -f docker-compose.full.yml up -d api
-      APP_AUTHZ_MODULES_MEETINGS: "${APP_AUTHZ_MODULES_MEETINGS:-SHADOW}"
-      APP_AUTHZ_MODULES_AGENDA: "${APP_AUTHZ_MODULES_AGENDA:-SHADOW}"
-      APP_AUTHZ_MODULES_MINUTES: "${APP_AUTHZ_MODULES_MINUTES:-SHADOW}"
-      APP_AUTHZ_MODULES_DOCUMENTS: "${APP_AUTHZ_MODULES_DOCUMENTS:-SHADOW}"
-      APP_AUTHZ_MODULES_VOTING: "${APP_AUTHZ_MODULES_VOTING:-SHADOW}"
-      APP_AUTHZ_MODULES_COMMITTEES: "${APP_AUTHZ_MODULES_COMMITTEES:-SHADOW}"
-      APP_AUTHZ_MODULES_BOARDS: "${APP_AUTHZ_MODULES_BOARDS:-SHADOW}"
-      APP_AUTHZ_MODULES_REPORTS: "${APP_AUTHZ_MODULES_REPORTS:-SHADOW}"
+      APP_AUTHZ_MODULES_DECISIONS: "${APP_AUTHZ_MODULES_DECISIONS:-ENFORCE}"
+      APP_AUTHZ_MODULES_TASKS: "${APP_AUTHZ_MODULES_TASKS:-ENFORCE}"
+      APP_AUTHZ_MODULES_MEETINGS: "${APP_AUTHZ_MODULES_MEETINGS:-ENFORCE}"
+      APP_AUTHZ_MODULES_AGENDA: "${APP_AUTHZ_MODULES_AGENDA:-ENFORCE}"
+      APP_AUTHZ_MODULES_MINUTES: "${APP_AUTHZ_MODULES_MINUTES:-ENFORCE}"
+      APP_AUTHZ_MODULES_DOCUMENTS: "${APP_AUTHZ_MODULES_DOCUMENTS:-ENFORCE}"
+      APP_AUTHZ_MODULES_VOTING: "${APP_AUTHZ_MODULES_VOTING:-ENFORCE}"
+      APP_AUTHZ_MODULES_COMMITTEES: "${APP_AUTHZ_MODULES_COMMITTEES:-ENFORCE}"
+      APP_AUTHZ_MODULES_BOARDS: "${APP_AUTHZ_MODULES_BOARDS:-ENFORCE}"
+      APP_AUTHZ_MODULES_REPORTS: "${APP_AUTHZ_MODULES_REPORTS:-ENFORCE}"
+      APP_AUTHZ_MODULES_CIRCULARS: "${APP_AUTHZ_MODULES_CIRCULARS:-ENFORCE}"
       # Marks would-be denials by the ai-services login as serviceAccount=true (F46).
       APP_AUTHZ_SERVICE_ACCOUNT_USERNAMES: "${MAGALES_SERVICE_USERNAME:-ai-service}"
       # ── Bootstrap SUPER_ADMIN (Day 2 close-out) ──
@@ -168,6 +197,17 @@ services:
       # user's own token). A run that outlives it tells the user the session expired.
       APP_AI_DELEGATED_TOKEN_TTL: "${APP_AI_DELEGATED_TOKEN_TTL:-10m}"
       AI_SERVICE_HMAC_SECRET: "${AI_SERVICE_HMAC_SECRET:-dev-ai-hmac-secret-change-me-32-chars-min}"
+      # ── Directory sign-in (B12): Active Directory over LDAPS and Microsoft Entra ID ──
+      # Off by default. On, a tenant administrator sets up, tests and activates sources; nothing changes for anyone
+      # until the tenant's own switch is on. The base URL is where browsers reach the UI: Entra must have
+      # <it>/api/auth/sso/callback registered as a redirect URI. The ports are those the API may open to a directory
+      # (1636: the test directory in identity-test/, reached as ldaps://host.docker.internal:1636).
+      BOARDHUB_IDENTITY_ENABLED: "${BOARDHUB_IDENTITY_ENABLED:-false}"
+      BOARDHUB_IDENTITY_PUBLIC_BASE_URL: "${BOARDHUB_IDENTITY_PUBLIC_BASE_URL:-http://localhost:4200}"
+      BOARDHUB_IDENTITY_LDAP_ALLOWED_PORTS: "${BOARDHUB_IDENTITY_LDAP_ALLOWED_PORTS:-636,3269,389}"
+      BOARDHUB_IDENTITY_LDAP_DENIED_CIDRS: "${BOARDHUB_IDENTITY_LDAP_DENIED_CIDRS:-}"
+      BOARDHUB_IDENTITY_USER_CHECK_MINUTES: "${BOARDHUB_IDENTITY_USER_CHECK_MINUTES:-10}"
+      BOARDHUB_IDENTITY_WRONG_PASSWORDS: "${BOARDHUB_IDENTITY_WRONG_PASSWORDS:-4}"
     ports:
       - "127.0.0.1:8080:8080"
     restart: unless-stopped

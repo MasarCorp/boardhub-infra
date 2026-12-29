@@ -39,22 +39,63 @@ data:
   APP_TENANCY_ALLOW_DEFAULT_TENANT: "false"
   APP_TENANCY_HOST_SUFFIXES: "boardhub.example.com"
   APP_TENANCY_VERIFICATION_BASE_URL: "https://boardhub.example.com/verify-email"
+  # HRDF wave 2 (P3/P6): the web app's address for links in e-mail (guest item discussion, "open in BoardHub",
+  # external task links). Use the tenant-neutral address the UI serves. Unset, links point to localhost and the API
+  # logs an ERROR at start-up.
+  APP_PUBLIC_WEB_BASE_URL: "https://boardhub.example.com"
+  # HRDF wave 3 (P7): push, the non-secret half. Blank leaves a platform off (deliveries logged SKIPPED). The VAPID
+  # private key, the FCM service account JSON and the APNs .p8 key are in boardhub-secrets (api.yaml reads them).
+  APP_PUSH_WEB_VAPID_PUBLIC_KEY: ""
+  APP_PUSH_WEB_SUBJECT: "mailto:noreply@boardhub.app"
+  APP_PUSH_APNS_KEY_ID: ""
+  APP_PUSH_APNS_TEAM_ID: ""
+  APP_PUSH_APNS_DEFAULT_BUNDLE_ID: ""
+  # HRDF wave 3 (P8, row 30.1): sessions, sign-in rate limits (429 RATE_LIMITED; the ingress must forward the client
+  # address) and the audit-chain re-check interval. These are the API defaults.
+  APP_JWT_ACCESS_MINUTES: "15"
+  APP_SESSION_CHECK_CACHE_SECONDS: "30"
+  APP_AUTH_RATE_LIMIT_PER_IP: "20"
+  APP_AUTH_RATE_LIMIT_PER_TENANT: "600"
+  APP_AUTH_RATE_LIMIT_SSO_PER_IP: "120"
+  APP_AUTH_REFUSAL_AUDIT_WINDOW_SECONDS: "60"
+  APP_AUDIT_INTEGRITY_REFRESH_MIN_SECONDS: "60"
+  # B12: sign-in with the organisation's own directory (Active Directory, Microsoft Entra ID). Before turning it on:
+  # apply k8s/optional/directory-egress.yaml with the directory's addresses (the api has no way out otherwise), and put
+  # the cluster's pod and service ranges in DENIED_CIDRS. {tenant} is the slug; Entra needs
+  # https://<slug>.<host suffix>/api/auth/sso/callback registered as a redirect URI.
+  BOARDHUB_IDENTITY_ENABLED: "false"
+  BOARDHUB_IDENTITY_PUBLIC_BASE_URL: "https://{tenant}.boardhub.example.com"
+  BOARDHUB_IDENTITY_LDAP_ALLOWED_PORTS: "636,3269,389"
+  BOARDHUB_IDENTITY_LDAP_DENIED_CIDRS: ""
+  # Wrong passwords passed on per directory account in 30 minutes; below the directory's own lockout threshold.
+  BOARDHUB_IDENTITY_WRONG_PASSWORDS: "4"
   # The default "_platform" slug cannot be a sub-domain, and the production UI sends no tenant
   # header. With this the operator signs in at platform.<host suffix>.
   BOOTSTRAP_PLATFORM_TENANT_SLUG: "platform"
-  # Role permissions on writes (authorisation step 5, waves 1–2). These six modules ENFORCE (403 code
-  # PERMISSION_DENIED); every module not listed stays SHADOW, the API default. Modes are global for
-  # the deployment (every tenant) and read once at boot. A misspelled module or value stops the boot.
-  # ROLLBACK: set the value to "SHADOW", then
+  # Role permissions on writes (authorisation step 5, waves 1–3). Every module ENFORCEs (403 code PERMISSION_DENIED):
+  # wave 1 (batch 17) AUDIT, ROLES, SETTINGS, USERS; wave 2 (batch 18) DECISIONS, TASKS; wave 3 (B9) MEETINGS, AGENDA,
+  # MINUTES, DOCUMENTS, VOTING, COMMITTEES, BOARDS, REPORTS, CIRCULARS. Modes are global for the deployment (every
+  # tenant) and read once at boot. A misspelled module or value stops the boot.
+  # ROLLBACK, per module: set its value to "SHADOW", then
   #   kubectl apply -f k8s/configmap.yaml
   #   kubectl -n boardhub rollout restart deployment/api && kubectl -n boardhub rollout status deployment/api
   # Check every pod: kubectl -n boardhub logs -l app.kubernetes.io/name=api --prefix --tail=-1 | grep AUTHZ_MODES
+  APP_AUTHZ_DEFAULT_MODE: "ENFORCE"
   APP_AUTHZ_MODULES_AUDIT: "ENFORCE"
-  APP_AUTHZ_MODULES_DECISIONS: "ENFORCE"
   APP_AUTHZ_MODULES_ROLES: "ENFORCE"
   APP_AUTHZ_MODULES_SETTINGS: "ENFORCE"
-  APP_AUTHZ_MODULES_TASKS: "ENFORCE"
   APP_AUTHZ_MODULES_USERS: "ENFORCE"
+  APP_AUTHZ_MODULES_DECISIONS: "ENFORCE"
+  APP_AUTHZ_MODULES_TASKS: "ENFORCE"
+  APP_AUTHZ_MODULES_MEETINGS: "ENFORCE"
+  APP_AUTHZ_MODULES_AGENDA: "ENFORCE"
+  APP_AUTHZ_MODULES_MINUTES: "ENFORCE"
+  APP_AUTHZ_MODULES_DOCUMENTS: "ENFORCE"
+  APP_AUTHZ_MODULES_VOTING: "ENFORCE"
+  APP_AUTHZ_MODULES_COMMITTEES: "ENFORCE"
+  APP_AUTHZ_MODULES_BOARDS: "ENFORCE"
+  APP_AUTHZ_MODULES_REPORTS: "ENFORCE"
+  APP_AUTHZ_MODULES_CIRCULARS: "ENFORCE"
 
   # ── ai-services (Python / FastAPI) ──
   MAGALES_INTERNAL_BASE_URL: "http://api:8080/api"

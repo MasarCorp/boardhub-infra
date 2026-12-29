@@ -1,0 +1,27 @@
+# B12 (D1): a throwaway Active Directory (Samba AD DC) to test directory sign-in without a real AD.
+#
+# Its own compose project, so it never touches the boardhub stack. Test data only, never a customer's.
+#   ./make-secrets.sh && docker compose up -d --build     (see README.md)
+#
+# LDAPS only, published on 127.0.0.1. BoardHub in Docker reaches it as ldaps://host.docker.internal:1636 (Docker Desktop cannot bind 636 itself).
+name: bh-identity-test
+
+services:
+  samba-ad:
+    build: ./samba
+    image: bh-identity-test/samba-ad:local
+    hostname: dc1
+    env_file: ./generated/samba.env
+    volumes:
+      - ./generated/tls:/tls:ro
+    ports:
+      - "127.0.0.1:${SAMBA_LDAPS_PORT:-1636}:636"
+    mem_limit: 512m
+    healthcheck:
+      # Green only once the seed has finished, not merely when the port answers.
+      test: ["CMD-SHELL", "test -f /run/seeded && ldapsearch -LLL -x -H ldaps://dc1.test.local -s base -b '' defaultNamingContext >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+    # No volume: every `up` after a `down` starts from the same clean directory.
+    restart: "no"
