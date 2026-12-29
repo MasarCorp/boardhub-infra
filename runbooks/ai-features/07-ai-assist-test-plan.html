@@ -7553,7 +7553,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
 
   <section>
     <div class="sec-head"><span class="sec-tag">G44</span><h2>Cancel and postpone, calendar files, Outlook and Teams sign-in</h2></div>
-    <p class="sec-note">Added 29 December 2026 (DC143, F319). Merged to develop on 29 December 2026 (boardhub #34, #35 and #36, boardhub-ui #47, #48 and #49). Migrations V99 and V100. At a release: server and web together. Outlook and Teams stay off until an organisation connects them.</p>
+    <p class="sec-note">Added 29 December 2026 (DC143, F319). Merged to develop on 29 December 2026 (boardhub #34, #35, #36 and #37, boardhub-ui #47, #48 and #49). Migrations V99 to V101. At a release: server and web together. Outlook and Teams stay off until an organisation connects them.</p>
     <article class="test" data-id="G44-1">
       <div class="test-top"><span class="tid">G44-1</span><span class="tname">Cancel and postpone with a reason</span><input class="chk" type="checkbox" aria-label="G44-1 passed"></div>
       <div class="cli">As the secretary, cancel one scheduled meeting and postpone another; then as a member</div><div class="meta">
@@ -7657,6 +7657,38 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl fail">Fails if</p><p>The consent step is missing, or Value and Secret ID can be confused.</p></div>
       </div>
       <p class="sec-note" data-result="G44-13"><b>Status 2026-12-29:</b> Outlook card: automated PASS on d50b5d0. Both languages read on screen: PENDING.</p>
+    </article>
+    <article class="test" data-id="G44-14">
+      <div class="test-top"><span class="tid">G44-14</span><span class="tname">The invitation e-mail says when, where and how to join</span><input class="chk" type="checkbox" aria-label="G44-14 passed"></div>
+      <div class="cli">Send invitations for an online meeting and for one in a room; open the mail in the test mailbox, on computer and phone, in Arabic and English</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Date, start and end time, place, a join link that can be clicked, then the agenda. A line is left out when the meeting has no value for it.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Only the title and the agenda, or a link that is cut.</p></div>
+      </div>
+      <p class="sec-note" data-result="G44-14"><b>Status 2026-12-29:</b> PASS, live on the local stack 29 Dec (API 8c2648d). Online meeting in Arabic, both sizes. In a room and in English: automated only.</p>
+    </article>
+    <article class="test" data-id="G44-15">
+      <div class="test-top"><span class="tid">G44-15</span><span class="tname">A confidential join link stays in BoardHub</span><input class="chk" type="checkbox" aria-label="G44-15 passed"></div>
+      <div class="cli">Send invitations for an online meeting of a confidential board, and of a committee under one</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The mail says the link is available inside BoardHub. The address is not in the mail, the SMS or the calendar file, also when it was typed as the place.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The address appears anywhere outside BoardHub.</p></div>
+      </div>
+      <p class="sec-note" data-result="G44-15"><b>Status 2026-12-29:</b> PASS, live on the local stack 29 Dec (API 8c2648d). E-mail and calendar file; "meeting started", own texts and a typed place: automated.</p>
+    </article>
+    <article class="test" data-id="G44-16">
+      <div class="test-top"><span class="tid">G44-16</span><span class="tname">Own invitation text stays</span><input class="chk" type="checkbox" aria-label="G44-16 passed"></div>
+      <div class="cli">An organisation that wrote its own invitation text is updated to V101</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Its text is unchanged; only the default e-mail text gets the new lines. {{meetingDetails}} can be added by hand.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>An own text is replaced.</p></div>
+      </div>
+      <p class="sec-note" data-result="G44-16"><b>Status 2026-12-29:</b> Automated PASS; V101 also tried twice on the local data and rolled back: 8 default rows changed once, no other row.</p>
+    </article>
+    <article class="test" data-id="G44-17">
+      <div class="test-top"><span class="tid">G44-17</span><span class="tname">No board under its own committee</span><input class="chk" type="checkbox" aria-label="G44-17 passed"></div>
+      <div class="cli">Put a board under one of its own committees</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Refused; a pair saved that way before can still be edited, and sending invitations does not hang.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>It is saved, or a request never ends.</p></div>
+      </div>
+      <p class="sec-note" data-result="G44-17"><b>Status 2026-12-29:</b> Automated: the rule and the walk. The page itself: PENDING.</p>
     </article>
   </section>
 
