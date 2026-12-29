@@ -1,6 +1,7 @@
-# A test Active Directory
+# A test Active Directory and a test SAML provider
 
-A Samba domain controller (`TEST.LOCAL`) to try BoardHub's directory sign-in without a real Active Directory. Test
+A Samba domain controller (`TEST.LOCAL`) to try BoardHub's directory sign-in without a real Active Directory, and a
+[Keycloak](#a-saml-20-identity-provider-keycloak) with the same people to try SAML 2.0 sign-in. Test
 people only. It has its own compose project (`bh-identity-test`), so it never touches the BoardHub stack.
 
 ## Start and stop
@@ -8,8 +9,8 @@ people only. It has its own compose project (`bh-identity-test`), so it never to
 ```bash
 cd identity-test
 ./make-secrets.sh                 # once: a test CA, the server certificate and random passwords, in generated/ (gitignored)
-docker compose up -d --build --wait
-docker compose down               # forgets everything; the next `up` starts from the same clean directory
+docker compose up -d --build --wait samba-ad
+docker compose down               # forgets everything, Keycloak included; the next `up` starts from the same clean directory
 ```
 
 About 70 MB of memory while running. LDAPS only, on `127.0.0.1:1636` (Docker Desktop cannot open 636 itself).
@@ -62,3 +63,65 @@ BoardHub passes on at most four wrong passwords per account in 30 minutes (`BOAR
 
 In the backend repo, with this directory running, copy `generated/` to `target/samba/` and run the integration test
 `SambaAdLiveIT` with `-Dbh.samba.url=ldaps://host.docker.internal:1636`. It is skipped without that property.
+
+# A SAML 2.0 identity provider (Keycloak)
+
+Keycloak 26.8.4 with one realm, `boardhub-test`, imported at each start. About 600 MB of memory while running. Plain http, on
+`http://localhost:8180` only (`KEYCLOAK_PORT` for another port).
+
+## Start and stop
+
+```bash
+cd identity-test
+./make-secrets.sh                              # adds generated/keycloak.env where an older generated/ lacks it
+docker compose up -d --wait keycloak           # about 20 seconds
+docker compose rm -sf keycloak                 # stops and forgets it; Samba goes on
+```
+
+The administrator's console is `http://localhost:8180/admin`, user `admin`, password `KC_BOOTSTRAP_ADMIN_PASSWORD` in
+`generated/keycloak.env`.
+
+## The source to configure in BoardHub
+
+Start the API with `BOARDHUB_IDENTITY_ENABLED=true` and `BOARDHUB_IDENTITY_SAML_ALLOW_HTTP_LOOPBACK_FOR_TESTS=true`: a sign-in
+address is https everywhere else. `BOARDHUB_IDENTITY_PUBLIC_BASE_URL` must be the address the browser uses, port included,
+such as `http://localhost:3000`.
+
+1. Settings, identity sources: add a SAML source.
+2. Its provider metadata: paste the output of `curl -s http://localhost:8180/realms/boardhub-test/protocol/saml/descriptor`
+   (BoardHub fetches metadata over https only).
+3. Attributes:
+
+   | Field | Value |
+   |---|---|
+   | Permanent id | persistent NameID, or the attribute `employeeId` |
+   | E-mail | `email` |
+   | English name | `displayName` |
+   | Arabic name | `displayNameAr` |
+   | Groups | `groups` |
+
+4. Save, download BoardHub's metadata for the source, and register it: `./keycloak-client.sh <the downloaded file>`. Again
+   after renewing the source's certificate, and after every start of Keycloak: it forgets its clients.
+5. Map a group by its name (`BoardHub-Members`), test, test sign-in with a person below, apply.
+
+## Who is in it
+
+The logins, groups and e-mail addresses of the table above, with the password `KEYCLOAK_USER_PASSWORD` in
+`generated/keycloak.env`. Differences:
+
+| Login | With SAML |
+|---|---|
+| `bh-nested` | Keycloak names only the group itself, `BoardHub-Members-Team`: map that one too |
+| `bh-disabled` | Keycloak refuses at its own page; BoardHub never hears of it |
+| `bh-mustchange` | Keycloak asks for a new password first |
+| `bh-dup` | the e-mail of a local user (`KEYCLOAK_DUP_MAIL`, from `SAMBA_DUP_MAIL` when running `make-secrets.sh`) |
+
+Disabling someone in Keycloak does not end their BoardHub session: SAML gives no way to ask. It ends when Keycloak's own would
+(two hours here, `ssoSessionMaxLifespan`).
+
+## The backend's own check against it
+
+In the backend repo, with Keycloak running, copy `generated/keycloak.env` to `target/keycloak/` and run the integration test
+`KeycloakSamlLiveIT` with `-Dbh.keycloak.url=http://localhost:8180`. In a container it needs Keycloak's own network
+(`--network container:bh-identity-test-keycloak-1`), because Keycloak answers to `localhost` only. It is skipped without that
+property.

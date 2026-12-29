@@ -1,0 +1,310 @@
+{
+  "realm": "boardhub-test",
+  "enabled": true,
+  "displayName": "BoardHub identity test",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": false,
+  "duplicateEmailsAllowed": false,
+  "bruteForceProtected": false,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 7200,
+  "groups": [
+    {
+      "name": "BoardHub-Admins"
+    },
+    {
+      "name": "BoardHub-Secretaries"
+    },
+    {
+      "name": "BoardHub-Members",
+      "subGroups": [
+        {
+          "name": "BoardHub-Members-Team"
+        }
+      ]
+    },
+    {
+      "name": "BoardHub-Unmapped"
+    }
+  ],
+  "clientScopes": [
+    {
+      "name": "boardhub",
+      "description": "The attributes BoardHub's defaults expect",
+      "protocol": "saml",
+      "attributes": {
+        "include.in.token.scope": "false",
+        "display.on.consent.screen": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "email",
+          "protocol": "saml",
+          "protocolMapper": "saml-user-property-mapper",
+          "consentRequired": false,
+          "config": {
+            "attribute.name": "email",
+            "attribute.nameformat": "Basic",
+            "friendly.name": "email",
+            "user.attribute": "email"
+          }
+        },
+        {
+          "name": "displayName",
+          "protocol": "saml",
+          "protocolMapper": "saml-user-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "attribute.name": "displayName",
+            "attribute.nameformat": "Basic",
+            "friendly.name": "displayName",
+            "user.attribute": "displayName"
+          }
+        },
+        {
+          "name": "displayNameAr",
+          "protocol": "saml",
+          "protocolMapper": "saml-user-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "attribute.name": "displayNameAr",
+            "attribute.nameformat": "Basic",
+            "friendly.name": "displayNameAr",
+            "user.attribute": "displayNameAr"
+          }
+        },
+        {
+          "name": "employeeId",
+          "protocol": "saml",
+          "protocolMapper": "saml-user-property-mapper",
+          "consentRequired": false,
+          "config": {
+            "attribute.name": "employeeId",
+            "attribute.nameformat": "Basic",
+            "friendly.name": "employeeId",
+            "user.attribute": "id"
+          }
+        },
+        {
+          "name": "groups",
+          "protocol": "saml",
+          "protocolMapper": "saml-group-membership-mapper",
+          "consentRequired": false,
+          "config": {
+            "attribute.name": "groups",
+            "attribute.nameformat": "Basic",
+            "friendly.name": "groups",
+            "single": "true",
+            "full.path": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "defaultDefaultClientScopes": [
+    "boardhub"
+  ],
+  "components": {
+    "org.keycloak.userprofile.UserProfileProvider": [
+      {
+        "providerId": "declarative-user-profile",
+        "config": {
+          "kc.user.profile.config": [
+            "{\"attributes\": [{\"name\": \"username\", \"displayName\": \"username\", \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\"]}, \"multivalued\": false}, {\"name\": \"email\", \"displayName\": \"email\", \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\"]}, \"multivalued\": false}, {\"name\": \"firstName\", \"displayName\": \"firstName\", \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\"]}, \"multivalued\": false}, {\"name\": \"lastName\", \"displayName\": \"lastName\", \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\"]}, \"multivalued\": false}, {\"name\": \"displayName\", \"displayName\": \"displayName\", \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\"]}, \"multivalued\": false}, {\"name\": \"displayNameAr\", \"displayName\": \"displayNameAr\", \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\"]}, \"multivalued\": false}]}"
+          ]
+        }
+      }
+    ]
+  },
+  "users": [
+    {
+      "username": "bh-admin",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Test",
+      "lastName": "Admin",
+      "email": "bh-admin@test.local",
+      "groups": [
+        "/BoardHub-Admins"
+      ],
+      "attributes": {
+        "displayName": [
+          "Test Admin"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${KEYCLOAK_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "bh-secretary",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Test",
+      "lastName": "Secretary",
+      "email": "bh-secretary@test.local",
+      "groups": [
+        "/BoardHub-Secretaries"
+      ],
+      "attributes": {
+        "displayName": [
+          "Test Secretary"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${KEYCLOAK_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "bh-member",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "عضو",
+      "lastName": "تجريبي",
+      "email": "bh-member@test.local",
+      "groups": [
+        "/BoardHub-Members"
+      ],
+      "attributes": {
+        "displayName": [
+          "Test Member"
+        ],
+        "displayNameAr": [
+          "عضو تجريبي"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${KEYCLOAK_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "bh-nested",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Test",
+      "lastName": "Nested",
+      "email": "bh-nested@test.local",
+      "groups": [
+        "/BoardHub-Members/BoardHub-Members-Team"
+      ],
+      "attributes": {
+        "displayName": [
+          "Test Nested"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${KEYCLOAK_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "bh-nogroup",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Test",
+      "lastName": "Nogroup",
+      "email": "bh-nogroup@test.local",
+      "groups": [
+        "/BoardHub-Unmapped"
+      ],
+      "attributes": {
+        "displayName": [
+          "Test Nogroup"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${KEYCLOAK_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "bh-disabled",
+      "enabled": false,
+      "emailVerified": true,
+      "firstName": "Test",
+      "lastName": "Disabled",
+      "email": "bh-disabled@test.local",
+      "groups": [
+        "/BoardHub-Members"
+      ],
+      "attributes": {
+        "displayName": [
+          "Test Disabled"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${KEYCLOAK_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "bh-mustchange",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Test",
+      "lastName": "MustChange",
+      "email": "bh-mustchange@test.local",
+      "groups": [],
+      "attributes": {
+        "displayName": [
+          "Test MustChange"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${KEYCLOAK_USER_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "requiredActions": [
+        "UPDATE_PASSWORD"
+      ]
+    },
+    {
+      "username": "bh-dup",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Test",
+      "lastName": "Duplicate",
+      "email": "${KEYCLOAK_DUP_MAIL}",
+      "groups": [
+        "/BoardHub-Members"
+      ],
+      "attributes": {
+        "displayName": [
+          "Test Duplicate"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${KEYCLOAK_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

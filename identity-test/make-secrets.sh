@@ -1,12 +1,27 @@
 #!/bin/bash
 # Generates what the test directory needs, once, into ./generated (gitignored): a test CA, the server
-# certificate, a second CA that signed nothing (for the "wrong CA" check) and random passwords.
+# certificate, a second CA that signed nothing (for the "wrong CA" check) and random passwords, Keycloak's included.
 # Run again with --force to replace everything.
 set -euo pipefail
 cd "$(dirname "$0")"
 OUT=generated
-if [ -f "$OUT/samba.env" ] && [ "${1:-}" != "--force" ]; then echo "$OUT already exists (use --force to replace it)"; exit 0; fi
 umask 077
+pw() { echo "Aa1-$(openssl rand -hex 14)"; }
+
+keycloak() { # the administrator of the test Keycloak and the one password of its test people
+  {
+    echo "KC_BOOTSTRAP_ADMIN_USERNAME=admin"
+    echo "KC_BOOTSTRAP_ADMIN_PASSWORD=$(pw)"
+    echo "KEYCLOAK_USER_PASSWORD=$(pw)"
+    echo "KEYCLOAK_DUP_MAIL=${SAMBA_DUP_MAIL:-member@example.test}"
+  } > "$OUT/keycloak.env"
+}
+
+if [ -f "$OUT/samba.env" ] && [ "${1:-}" != "--force" ]; then
+  # A directory made before Keycloak was added gets only what it lacks.
+  if [ -f "$OUT/keycloak.env" ]; then echo "$OUT already exists (use --force to replace it)"; else keycloak; echo "Added $OUT/keycloak.env"; fi
+  exit 0
+fi
 rm -rf "$OUT"; mkdir -p "$OUT/tls" "$OUT/ca"
 
 ca() { # directory, common name
@@ -23,11 +38,11 @@ openssl x509 -req -in "$OUT/server.csr" -CA "$OUT/ca/ca.pem" -CAkey "$OUT/ca/ca.
 cp "$OUT/ca/ca.pem" "$OUT/tls/ca.pem"
 rm "$OUT/server.csr"
 
-pw() { echo "Aa1-$(openssl rand -hex 14)"; }
 {
   echo "SAMBA_ADMIN_PASSWORD=$(pw)"
   echo "SAMBA_SVC_PASSWORD=$(pw)"
   echo "SAMBA_USER_PASSWORD=$(pw)"
   echo "SAMBA_DUP_MAIL=${SAMBA_DUP_MAIL:-member@example.test}"
 } > "$OUT/samba.env"
+keycloak
 echo "Generated $OUT/ (never commit it). Upload $OUT/ca/ca.pem as the source's CA certificate."
