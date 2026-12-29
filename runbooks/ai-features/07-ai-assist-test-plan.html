@@ -7553,7 +7553,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
 
   <section>
     <div class="sec-head"><span class="sec-tag">G44</span><h2>Cancel and postpone, calendar files, Outlook and Teams sign-in</h2></div>
-    <p class="sec-note">Added 29 December 2026 (DC143, F319). Merged to develop on 29 December 2026 (boardhub #34 and #35, boardhub-ui #47 and #48). Migrations V99 and V100. At a release: server and web together. Outlook and Teams stay off until an organisation connects them.</p>
+    <p class="sec-note">Added 29 December 2026 (DC143, F319). Merged to develop on 29 December 2026 (boardhub #34, #35 and #36, boardhub-ui #47, #48 and #49). Migrations V99 and V100. At a release: server and web together. Outlook and Teams stay off until an organisation connects them.</p>
     <article class="test" data-id="G44-1">
       <div class="test-top"><span class="tid">G44-1</span><span class="tname">Cancel and postpone with a reason</span><input class="chk" type="checkbox" aria-label="G44-1 passed"></div>
       <div class="cli">As the secretary, cancel one scheduled meeting and postpone another; then as a member</div><div class="meta">
@@ -7600,7 +7600,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>The card shows the connected mailbox; coming scheduled meetings appear in its calendar at the right time.</p></div>
         <div><p class="lbl fail">Fails if</p><p>A wrong hour, or a meeting that is not scheduled in the calendar.</p></div>
       </div>
-      <p class="sec-note" data-result="G44-6"><b>Status 2026-12-29:</b> PENDING: needs a real Microsoft work account. Automated tests only so far.</p>
+      <p class="sec-note" data-result="G44-6"><b>Status 2026-12-29:</b> PASS, live against real Microsoft 29 Dec. The mailbox is shown on the card and coming meetings appear at the right hour. The very first sign-in failed seconds after the consent (AADSTS65001) and the second worked; see G44-12.</p>
     </article>
     <article class="test" data-id="G44-7">
       <div class="test-top"><span class="tid">G44-7</span><span class="tname">Outlook: change, cancel, disconnect</span><input class="chk" type="checkbox" aria-label="G44-7 passed"></div>
@@ -7608,7 +7608,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>The entry moves, disappears, and coming entries are removed at the end; past ones stay.</p></div>
         <div><p class="lbl fail">Fails if</p><p>Entries left behind, or two for one meeting.</p></div>
       </div>
-      <p class="sec-note" data-result="G44-7"><b>Status 2026-12-29:</b> PENDING: needs a real Microsoft work account. Automated tests only so far.</p>
+      <p class="sec-note" data-result="G44-7"><b>Status 2026-12-29:</b> PASS for move, cancel, postpone and new date, live against real Microsoft 29 Dec. Disconnect: PENDING.</p>
     </article>
     <article class="test" data-id="G44-8">
       <div class="test-top"><span class="tid">G44-8</span><span class="tname">Teams: sign in and create the online meeting</span><input class="chk" type="checkbox" aria-label="G44-8 passed"></div>
@@ -7616,7 +7616,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>A real join link that opens in Teams.</p></div>
         <div><p class="lbl fail">Fails if</p><p>No link, or a link that does not open.</p></div>
       </div>
-      <p class="sec-note" data-result="G44-8"><b>Status 2026-12-29:</b> PENDING: needs a real Microsoft work account. Automated tests only so far.</p>
+      <p class="sec-note" data-result="G44-8"><b>Status 2026-12-29:</b> PASS, live against real Microsoft 29 Dec. The link opens a Teams page; it is deleted when the meeting is postponed and a new one is made for the new date.</p>
     </article>
     <article class="test" data-id="G44-9">
       <div class="test-top"><span class="tid">G44-9</span><span class="tname">Microsoft sign-in does not hold the database</span><input class="chk" type="checkbox" aria-label="G44-9 passed"></div>
@@ -7624,7 +7624,39 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>Other pages go on working; the new token is kept.</p></div>
         <div><p class="lbl fail">Fails if</p><p>Pages wait for Microsoft.</p></div>
       </div>
-      <p class="sec-note" data-result="G44-9"><b>Status 2026-12-29:</b> Automated on 12178ef: the freeze was reproduced, then fixed. Live: PENDING.</p>
+      <p class="sec-note" data-result="G44-9"><b>Status 2026-12-29:</b> Automated on 12178ef: the freeze was reproduced, then fixed. Sign-in works with real Microsoft; a slow answer from Microsoft was not tried live.</p>
+    </article>
+    <article class="test" data-id="G44-10">
+      <div class="test-top"><span class="tid">G44-10</span><span class="tname">No confidential title at Teams, Zoom or Webex</span><input class="chk" type="checkbox" aria-label="G44-10 passed"></div>
+      <div class="cli">Create an online meeting for a confidential board, for a committee under one, and for an ordinary board</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The first two reach the vendor only as «اجتماع مقيّد — التفاصيل في BoardHub»; the ordinary one keeps its title.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A confidential title in Teams, Zoom, Webex or Outlook.</p></div>
+      </div>
+      <p class="sec-note" data-result="G44-10"><b>Status 2026-12-29:</b> Automated PASS (c4b7cab). Outlook and the Teams calendar: seen live. The title inside the online meeting itself was not looked at live.</p>
+    </article>
+    <article class="test" data-id="G44-11">
+      <div class="test-top"><span class="tid">G44-11</span><span class="tname">The join link in the Outlook entry</span><input class="chk" type="checkbox" aria-label="G44-11 passed"></div>
+      <div class="cli">Connect Outlook and Teams; open the calendar entry of an online meeting; change the link; repeat with a restricted meeting</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The entry holds the join link and the BoardHub address; a changed link is updated; a restricted meeting has no link in the entry.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>No link, an old link, or a link in a restricted entry.</p></div>
+      </div>
+      <p class="sec-note" data-result="G44-11"><b>Status 2026-12-29:</b> Join link in the entry: PASS, live against real Microsoft 29 Dec. Changed link and restricted entry without a link: automated only.</p>
+    </article>
+    <article class="test" data-id="G44-12">
+      <div class="test-top"><span class="tid">G44-12</span><span class="tname">Sign-in right after the consent</span><input class="chk" type="checkbox" aria-label="G44-12 passed"></div>
+      <div class="cli">Connect for the first time and accept the permissions</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>BoardHub waits and tries again up to three times; if Microsoft is still not ready, a clear message says to try again shortly.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A general error a few seconds after the consent.</p></div>
+      </div>
+      <p class="sec-note" data-result="G44-12"><b>Status 2026-12-29:</b> Automated PASS. Live after the fix: PENDING, needs an organisation that has not consented yet.</p>
+    </article>
+    <article class="test" data-id="G44-13">
+      <div class="test-top"><span class="tid">G44-13</span><span class="tname">Steps for the Microsoft administrator</span><input class="chk" type="checkbox" aria-label="G44-13 passed"></div>
+      <div class="cli">Open the Outlook and the Teams card in Arabic and English</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The steps name the redirect address, the permissions, Grant admin consent, and that the secret Value is needed, not the Secret ID.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The consent step is missing, or Value and Secret ID can be confused.</p></div>
+      </div>
+      <p class="sec-note" data-result="G44-13"><b>Status 2026-12-29:</b> Outlook card: automated PASS on d50b5d0. Both languages read on screen: PENDING.</p>
     </article>
   </section>
 
