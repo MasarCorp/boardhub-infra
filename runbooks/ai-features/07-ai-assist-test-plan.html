@@ -7886,6 +7886,22 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
       </div>
       <p class="sec-note" data-result="G45-20"><b>Status 2026-12-30:</b> Automated for each step. The whole walk live: PENDING.</p>
     </article>
+    <article class="test" data-id="G45-21">
+      <div class="test-top"><span class="tid">G45-21</span><span class="tname">Files of a confidential record (not merged yet)</span><input class="chk" type="checkbox" aria-label="G45-21 passed"></div>
+      <div class="cli">Attach a file to a decision, task, vote, agenda item, meeting and minutes; open it to the whole organisation; make the record confidential; look as a member, an outsider and an administrator</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Only readers of the record, the uploader and people named on the file find and open it. Open the record again: everybody has it back.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The file is listed or opens for somebody who may not read the record.</p></div>
+      </div>
+      <p class="sec-note" data-result="G45-21"><b>Status 2026-12-30:</b> Automated: 23 kinds of file, 10 people, 3 states, 0 differences. Live: PENDING until the merge.</p>
+    </article>
+    <article class="test" data-id="G45-22">
+      <div class="test-top"><span class="tid">G45-22</span><span class="tname">Signature request on such a file (not merged yet)</span><input class="chk" type="checkbox" aria-label="G45-22 passed"></div>
+      <div class="cli">Ask for a signature on a file, make its record confidential, then try as the requester, as the signer before and after signing, and as an administrator after the owner has left</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The requester is refused. The signer reads it while asked, then keeps the signed file. The administrator sees no name and can give it only to somebody who may read the record.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The requester or the administrator gets the file.</p></div>
+      </div>
+      <p class="sec-note" data-result="G45-22"><b>Status 2026-12-30:</b> Automated. Live: PENDING until the merge.</p>
+    </article>
   </section>
 
   <footer>
