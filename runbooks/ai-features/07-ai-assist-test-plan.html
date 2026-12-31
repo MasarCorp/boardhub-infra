@@ -7912,6 +7912,203 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
     </article>
   </section>
 
+  <section class="sec">
+    <div class="sec-head"><span class="sec-tag">G46</span><h2>January batch: own files, notices, committees, meetings, results and faults</h2></div>
+    <p class="sec-note">Merged on 31 December 2026 (V105 to V110). Live checks on the demo organisation; the formation chain on the test organisation.</p>
+    <article class="test" data-id="G46-1">
+      <div class="test-top"><span class="tid">G46-1</span><span class="tname">Members' own files</span><input class="chk" type="checkbox" aria-label="G46-1 passed"></div>
+      <div class="cli">As an ordinary member add a file, rename it, find somebody outside your committees, share it; then try to delete it as the secretary</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Works for the owner; the secretary is refused.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A member cannot add, or somebody else deletes it.</p></div>
+      </div>
+      <p class="sec-note" data-result="G46-1"><b>Status 2026-12-31:</b> PASS live 31 Dec.</p>
+    </article>
+    <article class="test" data-id="G46-2">
+      <div class="test-top"><span class="tid">G46-2</span><span class="tname">Archive and old versions</span><input class="chk" type="checkbox" aria-label="G46-2 passed"></div>
+      <div class="cli">Archive a shared file and open its old link as somebody else; restore it</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Closed for everybody but the owner, then open again.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The archived file opens for others.</p></div>
+      </div>
+      <p class="sec-note" data-result="G46-2"><b>Status 2026-12-31:</b> PASS live 31 Dec.</p>
+    </article>
+    <article class="test" data-id="G46-3">
+      <div class="test-top"><span class="tid">G46-3</span><span class="tname">Download switched off for a committee</span><input class="chk" type="checkbox" aria-label="G46-3 passed"></div>
+      <div class="cli">Set MEMBERS, then ALL; read, download and print as member, secretary and owner; open the meeting pack; save the minutes</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Reading works, download follows the switch, the pack opens in the viewer.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A file can be saved, or the pack cannot be read.</p></div>
+      </div>
+      <p class="sec-note" data-result="G46-3"><b>Status 2026-12-31:</b> PASS live 31 Dec for library files. Pack, minutes and decision record on screen: PENDING.</p>
+    </article>
+    <article class="test" data-id="G46-4">
+      <div class="test-top"><span class="tid">G46-4</span><span class="tname">A vote is cast</span><input class="chk" type="checkbox" aria-label="G46-4 passed"></div>
+      <div class="cli">Cast an open vote and a secret one; look as the secretary and as another member</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Open: who voted last and how many, never the choice. Secret: nothing at once, then a count without a name.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The choice, or a name in a secret vote.</p></div>
+      </div>
+      <p class="sec-note" data-result="G46-4"><b>Status 2026-12-31:</b> PASS live 31 Dec.</p>
+    </article>
+    <article class="test" data-id="G46-5">
+      <div class="test-top"><span class="tid">G46-5</span><span class="tname">A signer declines</span><input class="chk" type="checkbox" aria-label="G46-5 passed"></div>
+      <div class="cli">Decline on an ordinary and on a confidential record</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The requester and the secretary are told; the reason only for the ordinary one; waiting signers see no name.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Nobody is told, or the reason leaves a confidential record.</p></div>
+      </div>
+      <p class="sec-note" data-result="G46-5"><b>Status 2026-12-31:</b> Automated. Live: PENDING.</p>
+    </article>
+    <article class="test" data-id="G46-6">
+      <div class="test-top"><span class="tid">G46-6</span><span class="tname">Task comments and a reminder by hand</span><input class="chk" type="checkbox" aria-label="G46-6 passed"></div>
+      <div class="cli">Comment as the assignee; remind twice</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Told without the comment's text; the second reminder is refused for a day.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The text is in the notice.</p></div>
+      </div>
+      <p class="sec-note" data-result="G46-6"><b>Status 2026-12-31:</b> PASS live 31 Dec.</p>
+    </article>
+    <article class="test" data-id="G46-7">
+      <div class="test-top"><span class="tid">G46-7</span><span class="tname">Replies update by themselves</span><input class="chk" type="checkbox" aria-label="G46-7 passed"></div>
+      <div class="cli">Keep the invitations page open while somebody answers</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The counts change within five seconds.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A reload is needed.</p></div>
+      </div>
+      <p class="sec-note" data-result="G46-7"><b>Status 2026-12-31:</b> Automated. Live: PENDING.</p>
+    </article>
+    <article class="test" data-id="G46-8">
+      <div class="test-top"><span class="tid">G46-8</span><span class="tname">Reminder of a meeting's open points</span><input class="chk" type="checkbox" aria-label="G46-8 passed"></div>
+      <div class="cli">An open preparation before, an undecided item after a meeting</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Numbers only, once before and at most twice after.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Titles of confidential items, or repeats.</p></div>
+      </div>
+      <p class="sec-note" data-result="G46-8"><b>Status 2026-12-31:</b> Automated. Live: PENDING.</p>
+    </article>
+    <article class="test" data-id="G46-9">
+      <div class="test-top"><span class="tid">G46-9</span><span class="tname">The secretary records progress</span><input class="chk" type="checkbox" aria-label="G46-9 passed"></div>
+      <div class="cli">As the secretary role and as a secretary's seat; as a member</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Allowed, refused for the member and for other committees.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A member changes it.</p></div>
+      </div>
+      <p class="sec-note" data-result="G46-9"><b>Status 2026-12-31:</b> PASS live 31 Dec for the role; the seat is automated.</p>
+    </article>
+    <article class="test" data-id="G46-10">
+      <div class="test-top"><span class="tid">G46-10</span><span class="tname">A decision shared with another committee</span><input class="chk" type="checkbox" aria-label="G46-10 passed"></div>
+      <div class="cli">Share it; read, change and cancel as the other committee; share one of a confidential committee</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>They read it, the secretary records progress and evidence, nothing else; the confidential one stays closed.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Anybody there cancels or edits it.</p></div>
+      </div>
+      <p class="sec-note" data-result="G46-10"><b>Status 2026-12-31:</b> PASS live 31 Dec for reading and refusing; the rest is automated.</p>
+    </article>
+    <article class="test" data-id="G46-11">
+      <div class="test-top"><span class="tid">G46-11</span><span class="tname">Governance staff in the discussion</span><input class="chk" type="checkbox" aria-label="G46-11 passed"></div>
+      <div class="cli">Add a person without a seat, open the committee as that person, remove them</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>They see the discussion and nothing else.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>They open the committee or its papers.</p></div>
+      </div>
+      <p class="sec-note" data-result="G46-11"><b>Status 2026-12-31:</b> PASS live 31 Dec.</p>
+    </article>
+    <article class="test" data-id="G46-12">
+      <div class="test-top"><span class="tid">G46-12</span><span class="tname">Formation decision signed first</span><input class="chk" type="checkbox" aria-label="G46-12 passed"></div>
+      <div class="cli">Request, accept with PDF and signer, try as the requester, take it back, sign</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The committee exists only after the signature; the requester neither accepts nor signs.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Approval alone creates it.</p></div>
+      </div>
+      <p class="sec-note" data-result="G46-12"><b>Status 2026-12-31:</b> PASS live 31 Dec up to the signature and the take back. The signature itself: PENDING (needs the signer's authenticator).</p>
+    </article>
+    <article class="test" data-id="G46-13">
+      <div class="test-top"><span class="tid">G46-13</span><span class="tname">Quick meeting</span><input class="chk" type="checkbox" aria-label="G46-13 passed"></div>
+      <div class="cli">"Now" on a committee with a notice period, then in nine days, sent twice</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Refused with the earliest time; then one meeting, scheduled, with its item and members invited.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Two meetings, or the notice period is skipped.</p></div>
+      </div>
+      <p class="sec-note" data-result="G46-13"><b>Status 2026-12-31:</b> PASS live 31 Dec.</p>
+    </article>
+    <article class="test" data-id="G46-14">
+      <div class="test-top"><span class="tid">G46-14</span><span class="tname">Notes on the next agenda</span><input class="chk" type="checkbox" aria-label="G46-14 passed"></div>
+      <div class="cli">Carry over a confidential item and agreed minutes; read as a guest</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The level comes along, restricted parts are replaced.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The confidential title is readable.</p></div>
+      </div>
+      <p class="sec-note" data-result="G46-14"><b>Status 2026-12-31:</b> Automated. Live: PENDING.</p>
+    </article>
+    <article class="test" data-id="G46-15">
+      <div class="test-top"><span class="tid">G46-15</span><span class="tname">Pack notes for chosen members</span><input class="chk" type="checkbox" aria-label="G46-15 passed"></div>
+      <div class="cli">Share a note with one member</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Only that member and the author see it, not the administrator.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Others see it.</p></div>
+      </div>
+      <p class="sec-note" data-result="G46-15"><b>Status 2026-12-31:</b> Automated. Live: PENDING.</p>
+    </article>
+    <article class="test" data-id="G46-16">
+      <div class="test-top"><span class="tid">G46-16</span><span class="tname">Departments of a room</span><input class="chk" type="checkbox" aria-label="G46-16 passed"></div>
+      <div class="cli">Name a department, book the room for an ordinary and a confidential committee</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Title, times and attendance list; for the confidential one the room and the time only; one e-mail.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>No list, or a confidential title.</p></div>
+      </div>
+      <p class="sec-note" data-result="G46-16"><b>Status 2026-12-31:</b> PASS live 31 Dec for the ordinary one, with the e-mail; the confidential one is automated.</p>
+    </article>
+    <article class="test" data-id="G46-17">
+      <div class="test-top"><span class="tid">G46-17</span><span class="tname">Sharing results</span><input class="chk" type="checkbox" aria-label="G46-17 passed"></div>
+      <div class="cli">Share an assessment's result with one person, open it, withdraw it; try a survey that is still open</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Opens for that person only, closed after withdrawing; the open survey is refused.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Somebody else opens it.</p></div>
+      </div>
+      <p class="sec-note" data-result="G46-17"><b>Status 2026-12-31:</b> PASS live 31 Dec.</p>
+    </article>
+    <article class="test" data-id="G46-18">
+      <div class="test-top"><span class="tid">G46-18</span><span class="tname">Assessments and surveys of a closed committee</span><input class="chk" type="checkbox" aria-label="G46-18 passed"></div>
+      <div class="cli">List them as somebody who gets "not found" on the committee</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Not listed, not opened.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Scores are readable.</p></div>
+      </div>
+      <p class="sec-note" data-result="G46-18"><b>Status 2026-12-31:</b> PASS live 31 Dec for assessments; surveys are automated.</p>
+    </article>
+    <article class="test" data-id="G46-19">
+      <div class="test-top"><span class="tid">G46-19</span><span class="tname">Add to minutes</span><input class="chk" type="checkbox" aria-label="G46-19 passed"></div>
+      <div class="cli">Add an assistant's answer to draft minutes and to minutes under review</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Added at the end, nothing lost; refused under review.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The old text is replaced.</p></div>
+      </div>
+      <p class="sec-note" data-result="G46-19"><b>Status 2026-12-31:</b> PASS live 31 Dec.</p>
+    </article>
+    <article class="test" data-id="G46-20">
+      <div class="test-top"><span class="tid">G46-20</span><span class="tname">The assistant makes an urgent task</span><input class="chk" type="checkbox" aria-label="G46-20 passed"></div>
+      <div class="cli">Ask for an urgent task with a date</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The task exists with priority Urgent.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>An error about the priority.</p></div>
+      </div>
+      <p class="sec-note" data-result="G46-20"><b>Status 2026-12-31:</b> PASS live 31 Dec.</p>
+    </article>
+    <article class="test" data-id="G46-21">
+      <div class="test-top"><span class="tid">G46-21</span><span class="tname">Decisions export</span><input class="chk" type="checkbox" aria-label="G46-21 passed"></div>
+      <div class="cli">Save the export in Arabic and English, also with "overdue"</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>A file .xlsx that opens, words instead of codes.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A .csv that does not open.</p></div>
+      </div>
+      <p class="sec-note" data-result="G46-21"><b>Status 2026-12-31:</b> Automated. Live: PENDING.</p>
+    </article>
+    <article class="test" data-id="G46-22">
+      <div class="test-top"><span class="tid">G46-22</span><span class="tname">Pay before approval</span><input class="chk" type="checkbox" aria-label="G46-22 passed"></div>
+      <div class="cli">Look at "my remuneration" while the run is a draft, rejected, approved</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Shown only once approved.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The amount is visible earlier.</p></div>
+      </div>
+      <p class="sec-note" data-result="G46-22"><b>Status 2026-12-31:</b> Automated. Live: PENDING.</p>
+    </article>
+    <article class="test" data-id="G46-23">
+      <div class="test-top"><span class="tid">G46-23</span><span class="tname">People picker in the built app</span><input class="chk" type="checkbox" aria-label="G46-23 passed"></div>
+      <div class="cli">Open New task, member dialogs and delegations in the built app</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The page opens and people can be chosen.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>"Something went wrong".</p></div>
+      </div>
+      <p class="sec-note" data-result="G46-23"><b>Status 2026-12-31:</b> PASS live 31 Dec (New task); the web tests run compiled now.</p>
+    </article>
+    <article class="test" data-id="G46-24">
+      <div class="test-top"><span class="tid">G46-24</span><span class="tname">Files of a task</span><input class="chk" type="checkbox" aria-label="G46-24 passed"></div>
+      <div class="cli">Upload a file to a task and open it</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>It opens.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>"Not found".</p></div>
+      </div>
+      <p class="sec-note" data-result="G46-24"><b>Status 2026-12-31:</b> FAIL live 31 Dec: opening gives 404 (F355).</p>
+    </article>
+  </section>
+
   <footer>
     <p>Sections <b>R</b>, <b>P</b> and <b>V</b> were added 29 August 2026; <b>D</b> and <b>X</b> on 30 August when reminder delivery closed the R9 gap; <b>K</b>, <b>W</b> and <b>Z</b> later the same day for the reminder card, the assistant's workspace and timezone handling; <b>L</b>, <b>Q</b>, <b>T</b> and <b>O</b> on 1 September for cross-lingual retrieval, precedent detection, the mid-run interrupt and the Lucide icon migration; <b>Y</b>, <b>H</b> and <b>J</b> on 4 September for the co-edited draft, reminder provenance and the date/page corrections; <b>G8</b> to <b>G11</b> on 4 September for the collected rating, the insert menu and one clock across the platform; <b>G12</b> on 5 September for standing, delegation and the Library upload, <b>G13</b> the same day for recovering from a service token the backend has stopped accepting, and <b>G14</b> on 6 September for the recording that nginx cut at sixty seconds and the transcript that was one phrase repeated; <b>G15</b> on 9 September for the substitute nomination whose screens shipped to <code>develop</code> before the endpoint behind them existed, and the enum value Postgres refused; <b>G16</b> on 12 September for fifteen migrations that had never once executed, the constraint that was holding them back, and a seed that only knew about one tenant; <b>G17</b> on 13 September for suspension that finally suspends and seats that are finally a limit; <b>G2</b>, <b>G3</b> and <b>G4</b> the same day for inline linking, agent navigation and activity disclosure; <b>G5</b> and <b>G6</b> for record-specific next actions and the activity phase every tool must have; and <b>G7</b> for the legibility round — visible links, a chip that moves, and answer affordances. <b>G21</b> was added on 2 November 2026 for the security batch that closes the holes before first exposure. <b>G22</b> was added on 8 December 2026 for one role model: role rows, custom roles, SUPER_ADMIN as a platform flag, and the Tenant Admin mode. <b>G23</b> was added the same day for <code>GET /api/me</code> and permission checks in shadow mode. <b>G24</b> was added the same day for the screens' gates in shadow, <b>G25</b> for the fixes to what the batch-16 hunter and reviewer found, and <b>G22-0</b> as the check to run before the V19 upgrade. <b>G26</b> was added the same day for step 5 wave 1 (batch 17): AUDIT, ROLES, SETTINGS and USERS in ENFORCE, V20's secretary and member codes, the chair approving minutes, self-service delegations and signatures, the localised refusal notice, rollback, the live soak script, and the fixes after its hunt and review (G26-16, G26-17); G23-2, G23-4, G23-6, G23-9 and the G23, G24 and G25 notes were updated to match. <b>G27</b> was added on 9 December 2026 for step 5 wave 2 (batch 18): DECISIONS and TASKS in ENFORCE with record rules for assignees, owners, participants and extension reviewers, the resigned-member clause, the 503 when a check cannot decide (F123), the secretary's board and committee status with structural changes kept for the tenant admin (F125), the ended chair term (F127), private sign delegations (F128), the removed convert stub (F129), and the New meeting and Delegations gates (F130), plus the fixes after its hunt and review (G27-22 to G27-25: working only on your own task, moving a task, the 503 from URL rules and service checks, and <code>BAD_SORT</code>); the G24, G25 and G26 notes and G26-1, G26-2, G26-9, G26-12, G26-13 and G26-14 were updated to match. <b>G28</b> was added on 9 December 2026 for batch 19: the assistant acts as the person who asked through a short-lived delegated token (F46), confined to the assistant's own calls, audited with <code>via=assistant</code> and the run id, refused for a deactivated user, and never logged; ai-services refuses a request with no person behind it and lets only a run's owner answer it; minutes are found by board; the service account is the role-less <code>ai-service</code>; and an <code>ADMIN_ONLY</code> tenant admin may feed the knowledge base and nothing more (F120, narrowed after the hunt: the upload takes <code>documents.upload</code> or <code>settings.edit</code>). G28-16 to G28-21 were added the same day for the hunt and review fixes: the proxy refuses a body it cannot stamp, the audit row names the created record, a resumed run uses the fresh token, the allowlist takes UUIDs only, service accounts are refused in every mode, and a deactivated user's delegated token stops at once. The R, H, G17, G21 and G27 notes and G22-11, G23-12, G27-1, G27-13, G27-20, G28-2, G28-14 and G28-15 were updated to match. <b>G29</b> was added on 9 December 2026 as the owner's local acceptance run for batches 18–19. <b>G30</b> was added on 10 December 2026 for batch 20: the <code>missing_features</code> merge and the four defects fixed before tender screenshots. G30-13 to G30-31 were added on 11 December 2026 for the fixes after the batch's hunt and review (lifecycle, nominations, governance documents, surveys, remuneration and appointments decided in every mode; ShedLock on every sweep; the conference link check allow-list; task export scoping; board pack filtering and download; MFA codes and challenges used once and sessions ended on activation; unique token ids; reminder bounds; Nafath scoping; LDAP not offered; quality-eval removed; external transactions behind <code>tasks.create</code>; no meetings on a dissolved or suspended committee; V28 and V29), and G30-32 to G30-40 for the UI polish (dates, labels, names, the drawer, integrations status, the committee profile and edit page, editable reminder offsets, the survey results toggle and the MFA re-login). G30-1, G30-2, G30-3, G30-5, G30-6, G30-7, G30-9, G30-10, G30-11 and G30-12 were updated to match: test3 can no longer submit a lifecycle request in SHADOW, MFA checks use probe users, a TOTP code works once, board packs carry only approved minutes, and the seeded settings audit names come from the API (F82). <b>G29-9</b> to <b>G29-12</b> were added the same day for the owner's batch-20 run. <b>G31</b> was added on 11 December 2026 for batch 21: secret ballots that stay secret (V32, sealed receipts, <code>/participants</code>), results hidden until visible, votes that close themselves (VS-2026-003) and refuse a late cast, eligibility, circular resolutions on a board, one vote per agenda item, <code>/me/meetings</code>, <code>/me/votes/pending</code> and <code>/me/signatures/pending</code>, the briefing's quorum flags and substitute, dual dates on the web, <code>/users</code> behind <code>users.view</code> and the picker directory (F142), coded and translated errors, committee discussions (V34), and the assistant's stream timeout and keepalives (F140), resumable picker (F141), tenant dates and <code>DATE_IN_PAST</code> (F139), reply language (F143) and directory lookup (G31-D1 to G31-D7). <b>G29-13</b> to <b>G29-15</b> were added the same day for the owner's batch-21 run; <b>G32</b> was added the same day for the standing Tender Compliance Check: G32-0 checks that a run is complete and stamped, and G32-1 to G32-3 re-prove the lines run 1 moved to «نعم» (committee discussion, secret ballot, attendance report); <b>G33</b> was added the same day for the product name: «BoardHub» in every language, never «مجالس»; G29-8 (F139 fixed) and G28-3 (the pick resumes the run) were updated to match. <b>G34</b> was added on 13 December 2026 for batch R (React migration): build, the UI lint rules, the Vitest suite, the route sweep, RTL, deep links, the R5 route gates, the assistant panel and the recording card; the same day O2, O3, O4, O6, G6-2, G8-11, G10-2, G15-8, G21-21, G24-5, G26-5, G27-7, G27-21, G31-17 and G31-18 were rewritten for the React app (same intent; their Angular wording is in git history). <b>G34-10</b> to <b>G34-16</b> were added the same day for recording every participant: three capture modes (online meeting in this browser with tab audio by default, in-room with echo cancellation, noise suppression and gain control off, desktop app with system audio on Windows and a clear macOS note), the blocking warning for a cancelled or silent share, the two level meters and the 30-second silent-participants warning; G34-11 to G34-16 are manual owner checks with a second participant. G34-9 and V3 were updated to match. V4 still records a deliberate gap, so read it before filing a bug. <b>G37-143</b> to <b>G37-155</b> were added on 26 December 2026 for HRDF wave 5 (survey Excel/PDF, the per-meeting edit grant, the agenda in invitations, weighted voting, minutes-ready notices, default alerts, comment to task, item classification, the disclosure form, assessments report, honest phone/SMS channels), with dated re-runs of G37-8, 124, 126, 132 and 138 on the wave-5 stack. <b>G39</b> was added on 26 December 2026 for security batch S1. <b>G37-156</b> to <b>G37-176</b> cover B9 to B11; B9, B10 and B11 were merged to develop on 28 December 2026 (boardhub #29, boardhub-ui #40, boardhub-infra #33). <b>G40</b> was added on 28 December 2026 for the Personal AI Agent (F301). <b>G41</b> was added the same day for directory sign-in (B12) and the authenticator reset. <b>G35</b> was added on 14 December 2026 for the Integrations page (batch R, integrations): per-tenant Microsoft Teams, Zoom and Webex credentials encrypted at rest with the environment as fallback, the Webex provider (run live end to end with a 12-hour personal token), the organiser's platform choice, and electronic-signature providers (simple approval, the built-in PAdES organisation seal, a REST adapter for a licensed trust service provider) with the signed-document panel; G35-11 to G35-13 and G35-21 are owner checks that need vendor accounts. Baseline for sections A–I captured 28 August 2026 from the <code>boardhub</code> stack. The scheduled decision-escalation job adds a follow-up agenda item when a decision passes 7 days overdue, so the <span class="num">15</span> may drift upward on its own — re-read the count from the Agenda Items page before treating a mismatch as a bug.</p>
   </footer>
