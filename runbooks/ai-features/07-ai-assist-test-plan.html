@@ -8399,6 +8399,123 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
     </article>
   </section>
 
+  <section id="g49" class="sec">
+    <div class="sec-head"><span class="sec-tag">G49</span><h2>Design batch: numbers, cards, colours, unsaved work, signing</h2></div>
+    <p class="sec-note">Merged on 1 January 2027, no database change (F388, decisions DC185 and DC186).</p>
+    <article class="test" data-id="G49-1">
+      <div class="test-top"><span class="tid">G49-1</span><span class="tname">Cards set the filter</span><input class="chk" type="checkbox" aria-label="G49-1 passed"></div>
+      <div class="cli">On tasks, signatures, meetings, minutes and voting press a number card, then press it again</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The list shows exactly as many rows as the card says; the second press shows all.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The number and the rows differ.</p></div>
+      </div>
+      <p class="sec-note" data-result="G49-1"><b>Status 2027-01-01:</b> PASS live 1 Jan.</p>
+    </article>
+    <article class="test" data-id="G49-2">
+      <div class="test-top"><span class="tid">G49-2</span><span class="tname">Numbers open what they count</span><input class="chk" type="checkbox" aria-label="G49-2 passed"></div>
+      <div class="cli">On the home page and the control panel press each number</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The list opens with that filter; the filter is still there after opening a record and going back.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The whole list opens.</p></div>
+      </div>
+      <p class="sec-note" data-result="G49-2"><b>Status 2027-01-01:</b> PASS live 1 Jan as amal, latifa and fares. "Replies pending" has no matching list (F395).</p>
+    </article>
+    <article class="test" data-id="G49-3">
+      <div class="test-top"><span class="tid">G49-3</span><span class="tname">A vote is not shown as complete</span><input class="chk" type="checkbox" aria-label="G49-3 passed"></div>
+      <div class="cli">Look at an open vote in the list while members are missing</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Votes of eligible voters, for example 4 of 7, the same as on its page; no result of a secret vote.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A full bar while members are missing.</p></div>
+      </div>
+      <p class="sec-note" data-result="G49-3"><b>Status 2027-01-01:</b> PASS live 1 Jan: list and page agree for every vote of five people.</p>
+    </article>
+    <article class="test" data-id="G49-4">
+      <div class="test-top"><span class="tid">G49-4</span><span class="tname">An empty filter</span><input class="chk" type="checkbox" aria-label="G49-4 passed"></div>
+      <div class="cli">Choose a filter without records</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>"No results for this filter", with a button to show all.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The page says there is nothing at all.</p></div>
+      </div>
+      <p class="sec-note" data-result="G49-4"><b>Status 2027-01-01:</b> PASS live 1 Jan.</p>
+    </article>
+    <article class="test" data-id="G49-5">
+      <div class="test-top"><span class="tid">G49-5</span><span class="tname">One meaning per colour</span><input class="chk" type="checkbox" aria-label="G49-5 passed"></div>
+      <div class="cli">Compare one status in lists, details, calendar and rings, light and dark</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Grey draft, closed, cancelled; blue planned, sent, open; amber in progress, waiting; green done; red rejected, late. The word is always there.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The same status has two colours.</p></div>
+      </div>
+      <p class="sec-note" data-result="G49-5"><b>Status 2027-01-01:</b> PASS live 1 Jan.</p>
+    </article>
+    <article class="test" data-id="G49-6">
+      <div class="test-top"><span class="tid">G49-6</span><span class="tname">Leaving with unsaved work</span><input class="chk" type="checkbox" aria-label="G49-6 passed"></div>
+      <div class="cli">Type in any form, then use the menu, Back, or close the tab; do the same in a window with Escape and X</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>One question; "stay" keeps the text, "leave" goes on. Nothing is asked after a save or when nothing changed.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Text is lost without a question, or it asks without a reason.</p></div>
+      </div>
+      <p class="sec-note" data-result="G49-6"><b>Status 2027-01-01:</b> PASS live 1 Jan.</p>
+    </article>
+    <article class="test" data-id="G49-7">
+      <div class="test-top"><span class="tid">G49-7</span><span class="tname">Clicking away while it saves</span><input class="chk" type="checkbox" aria-label="G49-7 passed"></div>
+      <div class="cli">With a slow connection press Save and then a menu entry</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The question closes by itself and the record opens; it exists once.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The record exists twice, or the form hangs.</p></div>
+      </div>
+      <p class="sec-note" data-result="G49-7"><b>Status 2027-01-01:</b> PASS 1 Jan in the browser, with imitated answers of the server.</p>
+    </article>
+    <article class="test" data-id="G49-8">
+      <div class="test-top"><span class="tid">G49-8</span><span class="tname">Back pressed twice</span><input class="chk" type="checkbox" aria-label="G49-8 passed"></div>
+      <div class="cli">Change a form, press Back twice quickly, choose "stay"</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The form and its own address.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The address of another page.</p></div>
+      </div>
+      <p class="sec-note" data-result="G49-8"><b>Status 2027-01-01:</b> PASS 1 Jan in the browser, with imitated answers of the server.</p>
+    </article>
+    <article class="test" data-id="G49-9">
+      <div class="test-top"><span class="tid">G49-9</span><span class="tname">Draft of minutes without a change</span><input class="chk" type="checkbox" aria-label="G49-9 passed"></div>
+      <div class="cli">Open a draft that ends with a list, type a letter, delete it, leave</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>No question.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>It asks.</p></div>
+      </div>
+      <p class="sec-note" data-result="G49-9"><b>Status 2027-01-01:</b> Automated.</p>
+    </article>
+    <article class="test" data-id="G49-10">
+      <div class="test-top"><span class="tid">G49-10</span><span class="tname">Far-reaching buttons ask first</span><input class="chk" type="checkbox" aria-label="G49-10 passed"></div>
+      <div class="cli">Suspend a committee, archive a pack or circular, approve the yearly plan, remind everybody of a disclosure; press "no"</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>One sentence on the effect; nothing happens after "no".</p></div>
+        <div><p class="lbl fail">Fails if</p><p>It acts on the first press.</p></div>
+      </div>
+      <p class="sec-note" data-result="G49-10"><b>Status 2027-01-01:</b> Automated. Live: PENDING.</p>
+    </article>
+    <article class="test" data-id="G49-11">
+      <div class="test-top"><span class="tid">G49-11</span><span class="tname">Who sees sign and decline</span><input class="chk" type="checkbox" aria-label="G49-11 passed"></div>
+      <div class="cli">Open a request as a signer, a signer who has answered, a delegate, and somebody not asked</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Signer: both; delegate: sign; the others: neither.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Somebody who is not asked sees them, or a signer does not.</p></div>
+      </div>
+      <p class="sec-note" data-result="G49-11"><b>Status 2027-01-01:</b> PASS 1 Jan in the browser, with imitated answers of the server.</p>
+    </article>
+    <article class="test" data-id="G49-12">
+      <div class="test-top"><span class="tid">G49-12</span><span class="tname">Signing for a member</span><input class="chk" type="checkbox" aria-label="G49-12 passed"></div>
+      <div class="cli">Allow it in the committee rules; open a request on its minutes as its secretary and as another secretary</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Only the secretary of that committee and an organisation administrator are offered it.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Somebody fills in everything and is refused.</p></div>
+      </div>
+      <p class="sec-note" data-result="G49-12"><b>Status 2027-01-01:</b> PASS live 1 Jan for the secretary and a member.</p>
+    </article>
+    <article class="test" data-id="G49-13">
+      <div class="test-top"><span class="tid">G49-13</span><span class="tname">Dates and forms in Arabic</span><input class="chk" type="checkbox" aria-label="G49-13 passed"></div>
+      <div class="cli">Open a date field in Arabic, also at 390 wide</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>30 ديسمبر 2026 (21 رجب), whole and in this order.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The order is mixed or the text is cut.</p></div>
+      </div>
+      <p class="sec-note" data-result="G49-13"><b>Status 2027-01-01:</b> PASS live 1 Jan.</p>
+    </article>
+    <article class="test" data-id="G49-14">
+      <div class="test-top"><span class="tid">G49-14</span><span class="tname">Menu on a tablet</span><input class="chk" type="checkbox" aria-label="G49-14 passed"></div>
+      <div class="cli">Open BoardHub at 1024 wide for the first time; open the menu; reload</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>It starts closed; the choice is kept.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>It covers the table, or forgets the choice.</p></div>
+      </div>
+      <p class="sec-note" data-result="G49-14"><b>Status 2027-01-01:</b> PASS live 1 Jan.</p>
+    </article>
+  </section>
+
   <footer>
     <p>Sections <b>R</b>, <b>P</b> and <b>V</b> were added 29 August 2026; <b>D</b> and <b>X</b> on 30 August when reminder delivery closed the R9 gap; <b>K</b>, <b>W</b> and <b>Z</b> later the same day for the reminder card, the assistant's workspace and timezone handling; <b>L</b>, <b>Q</b>, <b>T</b> and <b>O</b> on 1 September for cross-lingual retrieval, precedent detection, the mid-run interrupt and the Lucide icon migration; <b>Y</b>, <b>H</b> and <b>J</b> on 4 September for the co-edited draft, reminder provenance and the date/page corrections; <b>G8</b> to <b>G11</b> on 4 September for the collected rating, the insert menu and one clock across the platform; <b>G12</b> on 5 September for standing, delegation and the Library upload, <b>G13</b> the same day for recovering from a service token the backend has stopped accepting, and <b>G14</b> on 6 September for the recording that nginx cut at sixty seconds and the transcript that was one phrase repeated; <b>G15</b> on 9 September for the substitute nomination whose screens shipped to <code>develop</code> before the endpoint behind them existed, and the enum value Postgres refused; <b>G16</b> on 12 September for fifteen migrations that had never once executed, the constraint that was holding them back, and a seed that only knew about one tenant; <b>G17</b> on 13 September for suspension that finally suspends and seats that are finally a limit; <b>G2</b>, <b>G3</b> and <b>G4</b> the same day for inline linking, agent navigation and activity disclosure; <b>G5</b> and <b>G6</b> for record-specific next actions and the activity phase every tool must have; and <b>G7</b> for the legibility round — visible links, a chip that moves, and answer affordances. <b>G21</b> was added on 2 November 2026 for the security batch that closes the holes before first exposure. <b>G22</b> was added on 8 December 2026 for one role model: role rows, custom roles, SUPER_ADMIN as a platform flag, and the Tenant Admin mode. <b>G23</b> was added the same day for <code>GET /api/me</code> and permission checks in shadow mode. <b>G24</b> was added the same day for the screens' gates in shadow, <b>G25</b> for the fixes to what the batch-16 hunter and reviewer found, and <b>G22-0</b> as the check to run before the V19 upgrade. <b>G26</b> was added the same day for step 5 wave 1 (batch 17): AUDIT, ROLES, SETTINGS and USERS in ENFORCE, V20's secretary and member codes, the chair approving minutes, self-service delegations and signatures, the localised refusal notice, rollback, the live soak script, and the fixes after its hunt and review (G26-16, G26-17); G23-2, G23-4, G23-6, G23-9 and the G23, G24 and G25 notes were updated to match. <b>G27</b> was added on 9 December 2026 for step 5 wave 2 (batch 18): DECISIONS and TASKS in ENFORCE with record rules for assignees, owners, participants and extension reviewers, the resigned-member clause, the 503 when a check cannot decide (F123), the secretary's board and committee status with structural changes kept for the tenant admin (F125), the ended chair term (F127), private sign delegations (F128), the removed convert stub (F129), and the New meeting and Delegations gates (F130), plus the fixes after its hunt and review (G27-22 to G27-25: working only on your own task, moving a task, the 503 from URL rules and service checks, and <code>BAD_SORT</code>); the G24, G25 and G26 notes and G26-1, G26-2, G26-9, G26-12, G26-13 and G26-14 were updated to match. <b>G28</b> was added on 9 December 2026 for batch 19: the assistant acts as the person who asked through a short-lived delegated token (F46), confined to the assistant's own calls, audited with <code>via=assistant</code> and the run id, refused for a deactivated user, and never logged; ai-services refuses a request with no person behind it and lets only a run's owner answer it; minutes are found by board; the service account is the role-less <code>ai-service</code>; and an <code>ADMIN_ONLY</code> tenant admin may feed the knowledge base and nothing more (F120, narrowed after the hunt: the upload takes <code>documents.upload</code> or <code>settings.edit</code>). G28-16 to G28-21 were added the same day for the hunt and review fixes: the proxy refuses a body it cannot stamp, the audit row names the created record, a resumed run uses the fresh token, the allowlist takes UUIDs only, service accounts are refused in every mode, and a deactivated user's delegated token stops at once. The R, H, G17, G21 and G27 notes and G22-11, G23-12, G27-1, G27-13, G27-20, G28-2, G28-14 and G28-15 were updated to match. <b>G29</b> was added on 9 December 2026 as the owner's local acceptance run for batches 18–19. <b>G30</b> was added on 10 December 2026 for batch 20: the <code>missing_features</code> merge and the four defects fixed before tender screenshots. G30-13 to G30-31 were added on 11 December 2026 for the fixes after the batch's hunt and review (lifecycle, nominations, governance documents, surveys, remuneration and appointments decided in every mode; ShedLock on every sweep; the conference link check allow-list; task export scoping; board pack filtering and download; MFA codes and challenges used once and sessions ended on activation; unique token ids; reminder bounds; Nafath scoping; LDAP not offered; quality-eval removed; external transactions behind <code>tasks.create</code>; no meetings on a dissolved or suspended committee; V28 and V29), and G30-32 to G30-40 for the UI polish (dates, labels, names, the drawer, integrations status, the committee profile and edit page, editable reminder offsets, the survey results toggle and the MFA re-login). G30-1, G30-2, G30-3, G30-5, G30-6, G30-7, G30-9, G30-10, G30-11 and G30-12 were updated to match: test3 can no longer submit a lifecycle request in SHADOW, MFA checks use probe users, a TOTP code works once, board packs carry only approved minutes, and the seeded settings audit names come from the API (F82). <b>G29-9</b> to <b>G29-12</b> were added the same day for the owner's batch-20 run. <b>G31</b> was added on 11 December 2026 for batch 21: secret ballots that stay secret (V32, sealed receipts, <code>/participants</code>), results hidden until visible, votes that close themselves (VS-2026-003) and refuse a late cast, eligibility, circular resolutions on a board, one vote per agenda item, <code>/me/meetings</code>, <code>/me/votes/pending</code> and <code>/me/signatures/pending</code>, the briefing's quorum flags and substitute, dual dates on the web, <code>/users</code> behind <code>users.view</code> and the picker directory (F142), coded and translated errors, committee discussions (V34), and the assistant's stream timeout and keepalives (F140), resumable picker (F141), tenant dates and <code>DATE_IN_PAST</code> (F139), reply language (F143) and directory lookup (G31-D1 to G31-D7). <b>G29-13</b> to <b>G29-15</b> were added the same day for the owner's batch-21 run; <b>G32</b> was added the same day for the standing Tender Compliance Check: G32-0 checks that a run is complete and stamped, and G32-1 to G32-3 re-prove the lines run 1 moved to «نعم» (committee discussion, secret ballot, attendance report); <b>G33</b> was added the same day for the product name: «BoardHub» in every language, never «مجالس»; G29-8 (F139 fixed) and G28-3 (the pick resumes the run) were updated to match. <b>G34</b> was added on 13 December 2026 for batch R (React migration): build, the UI lint rules, the Vitest suite, the route sweep, RTL, deep links, the R5 route gates, the assistant panel and the recording card; the same day O2, O3, O4, O6, G6-2, G8-11, G10-2, G15-8, G21-21, G24-5, G26-5, G27-7, G27-21, G31-17 and G31-18 were rewritten for the React app (same intent; their Angular wording is in git history). <b>G34-10</b> to <b>G34-16</b> were added the same day for recording every participant: three capture modes (online meeting in this browser with tab audio by default, in-room with echo cancellation, noise suppression and gain control off, desktop app with system audio on Windows and a clear macOS note), the blocking warning for a cancelled or silent share, the two level meters and the 30-second silent-participants warning; G34-11 to G34-16 are manual owner checks with a second participant. G34-9 and V3 were updated to match. V4 still records a deliberate gap, so read it before filing a bug. <b>G37-143</b> to <b>G37-155</b> were added on 26 December 2026 for HRDF wave 5 (survey Excel/PDF, the per-meeting edit grant, the agenda in invitations, weighted voting, minutes-ready notices, default alerts, comment to task, item classification, the disclosure form, assessments report, honest phone/SMS channels), with dated re-runs of G37-8, 124, 126, 132 and 138 on the wave-5 stack. <b>G39</b> was added on 26 December 2026 for security batch S1. <b>G37-156</b> to <b>G37-176</b> cover B9 to B11; B9, B10 and B11 were merged to develop on 28 December 2026 (boardhub #29, boardhub-ui #40, boardhub-infra #33). <b>G40</b> was added on 28 December 2026 for the Personal AI Agent (F301). <b>G41</b> was added the same day for directory sign-in (B12) and the authenticator reset. <b>G35</b> was added on 14 December 2026 for the Integrations page (batch R, integrations): per-tenant Microsoft Teams, Zoom and Webex credentials encrypted at rest with the environment as fallback, the Webex provider (run live end to end with a 12-hour personal token), the organiser's platform choice, and electronic-signature providers (simple approval, the built-in PAdES organisation seal, a REST adapter for a licensed trust service provider) with the signed-document panel; G35-11 to G35-13 and G35-21 are owner checks that need vendor accounts. Baseline for sections A–I captured 28 August 2026 from the <code>boardhub</code> stack. The scheduled decision-escalation job adds a follow-up agenda item when a decision passes 7 days overdue, so the <span class="num">15</span> may drift upward on its own — re-read the count from the Agenda Items page before treating a mismatch as a bug.</p>
   </footer>
