@@ -7696,8 +7696,8 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
     <div class="sec-head"><span class="sec-tag">IN</span><h2>Sign-in for testing, and changing the provider</h2></div>
     <p>Passwords and keys are not written here. Each line says where to find them; the files stay on this Mac.</p>
     <h3>Where to open BoardHub</h3>
-    <table><thead><tr><th>What</th><th>Where</th><th>Organisation</th></tr></thead><tbody><tr><td>Web</td><td>http://localhost:3000</td><td>demo</td></tr><tr><td>Web, test organisation</td><td>http://acme.localhost:3000</td><td>acme</td></tr><tr><td>iPhone</td><td>DeviceHub window, iPhone 17 Pro, app "BoardHub"</td><td>demo, server http://localhost:8080/api</td></tr><tr><td>Android</td><td>emulator window bh_pixel, app "BoardHub", screen lock 1234</td><td>demo, server http://10.0.2.2:8080/api</td></tr><tr><td>Server</td><td>http://localhost:8080/api</td><td>all</td></tr><tr><td>E-mails that BoardHub sends</td><td>http://localhost:8025</td><td>all</td></tr><tr><td>Test provider for SAML (Keycloak)</td><td>http://localhost:8180, realm boardhub-test</td><td></td></tr><tr><td>Test Active Directory (Samba)</td><td>ldaps://localhost:1636</td><td></td></tr></tbody></table>
-    <p>The web and the server are the merged version of 31 December. The apps in the two windows are the newest merged ones (30 December); they do not have the January functions yet.</p>
+    <table><thead><tr><th>What</th><th>Where</th><th>Organisation</th></tr></thead><tbody><tr><td>Web</td><td>http://localhost:3000</td><td>demo</td></tr><tr><td>Web, test organisation</td><td>http://localhost:3001</td><td>acme</td></tr><tr><td>iPhone</td><td>DeviceHub window, iPhone 17 Pro, app "BoardHub"</td><td>demo, server http://localhost:8080/api</td></tr><tr><td>Android</td><td>emulator window bh_pixel, app "BoardHub", screen lock 1234</td><td>demo, server http://10.0.2.2:8080/api</td></tr><tr><td>Server</td><td>http://localhost:8080/api</td><td>all</td></tr><tr><td>E-mails that BoardHub sends</td><td>http://localhost:8025</td><td>all</td></tr><tr><td>Test provider for SAML (Keycloak)</td><td>http://localhost:8180, realm boardhub-test</td><td></td></tr><tr><td>Test Active Directory (Samba)</td><td>ldaps://localhost:1636</td><td></td></tr></tbody></table>
+    <p>The web and the server are the merged version of 1 January. The apps in the two windows are still those of 30 December; the newest apps add the forgotten and the changed password. They do not have the other January and February functions yet.</p>
     <h3>BoardHub accounts (password)</h3>
     <table><thead><tr><th>Organisation</th><th>User</th><th>Role</th><th>Notes</th></tr></thead><tbody><tr><td>demo</td><td>amal</td><td>secretary</td><td></td></tr><tr><td>demo</td><td>sulaiman</td><td>chair</td><td></td></tr><tr><td>demo</td><td>bandar, yasser, latifa</td><td>members</td><td>bandar chairs two committees</td></tr><tr><td>demo</td><td>munira</td><td>member</td><td>has an authenticator, set up on 31 December; its code is not in the files</td></tr><tr><td>demo</td><td>helen</td><td>member, English</td><td></td></tr><tr><td>demo</td><td>abeer</td><td>auditor</td><td>reads only</td></tr><tr><td>demo</td><td>hala</td><td>member</td><td>has an authenticator</td></tr><tr><td>demo</td><td>fares</td><td>administrator</td><td>has an authenticator; emergency administrator; administration only, cannot approve committee requests</td></tr><tr><td>acme</td><td>admin, test8</td><td>administrators</td><td></td></tr><tr><td>acme</td><td>test1 to test5, test10</td><td>members</td><td></td></tr><tr><td>acme</td><td>test6, test9</td><td>secretaries</td><td></td></tr><tr><td>acme</td><td>test11 / test7</td><td>auditor / guest</td><td></td></tr></tbody></table>
     <p>demo password: <code>grep DEMO_PASSWORD the demo data script</code></p>
@@ -8105,7 +8105,148 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl pass">Expect</p><p>It opens.</p></div>
         <div><p class="lbl fail">Fails if</p><p>"Not found".</p></div>
       </div>
-      <p class="sec-note" data-result="G46-24"><b>Status 2026-12-31:</b> FAIL live 31 Dec: opening gives 404 (F355).</p>
+      <p class="sec-note" data-result="G46-24"><b>Status 2027-01-01:</b> PASS live 1 Jan. It failed on 31 December (F355, closed).</p>
+    </article>
+  </section>
+
+  <section id="g47" class="sec">
+    <div class="sec-head"><span class="sec-tag">G47</span><h2>February batch: passwords, files of tasks, marked PDFs, confidential items and privacy</h2></div>
+    <p class="sec-note">Merged on 1 January 2027 (V111 to V113). Live checks on the demo organisation with test users that were deleted afterwards. Never use a real person's account for the password checks.</p>
+    <article class="test" data-id="G47-1">
+      <div class="test-top"><span class="tid">G47-1</span><span class="tname">Forgotten password</span><input class="chk" type="checkbox" aria-label="G47-1 passed"></div>
+      <div class="cli">Sign-in page, "Forgot password?"; ask for a known and an unknown name; open the e-mail at localhost:8025; set the password; use the link again</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The same answer for both; the link works once, for 30 minutes; an older link is refused.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The page tells whether the account exists, or a link works twice.</p></div>
+      </div>
+      <p class="sec-note" data-result="G47-1"><b>Status 2027-01-01:</b> PASS live 1 Jan.</p>
+    </article>
+    <article class="test" data-id="G47-2">
+      <div class="test-top"><span class="tid">G47-2</span><span class="tname">What a reset ends</span><input class="chk" type="checkbox" aria-label="G47-2 passed"></div>
+      <div class="cli">Keep a second session open and reset the password</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The other session ends and the person is told by e-mail; the authenticator is still asked.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>An old session goes on.</p></div>
+      </div>
+      <p class="sec-note" data-result="G47-2"><b>Status 2027-01-01:</b> PASS live 1 Jan for the sessions and the e-mail. With an authenticator: automated.</p>
+    </article>
+    <article class="test" data-id="G47-3">
+      <div class="test-top"><span class="tid">G47-3</span><span class="tname">Change my password</span><input class="chk" type="checkbox" aria-label="G47-3 passed"></div>
+      <div class="cli">Security settings: wrong current password, then the right one</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Refused, then changed; this session stays, the others end.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The other sessions go on.</p></div>
+      </div>
+      <p class="sec-note" data-result="G47-3"><b>Status 2027-01-01:</b> PASS live 1 Jan.</p>
+    </article>
+    <article class="test" data-id="G47-4">
+      <div class="test-top"><span class="tid">G47-4</span><span class="tname">Message for work accounts</span><input class="chk" type="checkbox" aria-label="G47-4 passed"></div>
+      <div class="cli">Open "Forgot password?" in the test organisation (localhost:3001) and in demo</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>acme: the box and the button of the work account. demo: no box, because it has BoardHub passwords only.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>No box in acme, or a box that names a way that is switched off.</p></div>
+      </div>
+      <p class="sec-note" data-result="G47-4"><b>Status 2027-01-01:</b> PASS live 1 Jan.</p>
+    </article>
+    <article class="test" data-id="G47-5">
+      <div class="test-top"><span class="tid">G47-5</span><span class="tname">Taking over an account</span><input class="chk" type="checkbox" aria-label="G47-5 passed"></div>
+      <div class="cli">As an administrator change a test user's e-mail address, then press "Send a password link" and use "Forgot password?"</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The old address is told at once; no link for 24 hours and the page says until when; the audit log has both addresses.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A link reaches the new address.</p></div>
+      </div>
+      <p class="sec-note" data-result="G47-5"><b>Status 2027-01-01:</b> PASS live 1 Jan.</p>
+    </article>
+    <article class="test" data-id="G47-6">
+      <div class="test-top"><span class="tid">G47-6</span><span class="tname">National ID set by an administrator</span><input class="chk" type="checkbox" aria-label="G47-6 passed"></div>
+      <div class="cli">Add a first national ID for a person and sign with Nafath the same day</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Signing in works; Nafath confirms no signature for 24 hours and the dialog says from when.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>It confirms at once.</p></div>
+      </div>
+      <p class="sec-note" data-result="G47-6"><b>Status 2027-01-01:</b> Automated, with the Nafath simulator. Live: PENDING.</p>
+    </article>
+    <article class="test" data-id="G47-7">
+      <div class="test-top"><span class="tid">G47-7</span><span class="tname">Security notices stay on</span><input class="chk" type="checkbox" aria-label="G47-7 passed"></div>
+      <div class="cli">Notification settings: try to switch off "password changed"</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>It says "Always on".</p></div>
+        <div><p class="lbl fail">Fails if</p><p>It can be switched off.</p></div>
+      </div>
+      <p class="sec-note" data-result="G47-7"><b>Status 2027-01-01:</b> Automated. Live: PENDING.</p>
+    </article>
+    <article class="test" data-id="G47-8">
+      <div class="test-top"><span class="tid">G47-8</span><span class="tname">Files of a task</span><input class="chk" type="checkbox" aria-label="G47-8 passed"></div>
+      <div class="cli">Upload a PDF; open and download it as the assignee; try as somebody who cannot read the task</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Opens for readers only, with name and time on every page.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>"Not found" for the assignee, or it opens for others.</p></div>
+      </div>
+      <p class="sec-note" data-result="G47-8"><b>Status 2027-01-01:</b> PASS live 1 Jan, for seven people.</p>
+    </article>
+    <article class="test" data-id="G47-9">
+      <div class="test-top"><span class="tid">G47-9</span><span class="tname">Subtasks follow their task</span><input class="chk" type="checkbox" aria-label="G47-9 passed"></div>
+      <div class="cli">Add a subtask to a committee's task; make the task private</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The subtask takes the committee and becomes private; people on the task read it.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A subtask of a confidential committee is readable by others.</p></div>
+      </div>
+      <p class="sec-note" data-result="G47-9"><b>Status 2027-01-01:</b> PASS live 1 Jan.</p>
+    </article>
+    <article class="test" data-id="G47-10">
+      <div class="test-top"><span class="tid">G47-10</span><span class="tname">Moving a task out of a confidential committee</span><input class="chk" type="checkbox" aria-label="G47-10 passed"></div>
+      <div class="cli">As an assignee without a seat there, change the committee of the task</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Refused.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The task or its subtasks open to everybody.</p></div>
+      </div>
+      <p class="sec-note" data-result="G47-10"><b>Status 2027-01-01:</b> Automated. Live: PENDING.</p>
+    </article>
+    <article class="test" data-id="G47-11">
+      <div class="test-top"><span class="tid">G47-11</span><span class="tname">Mark on PDFs</span><input class="chk" type="checkbox" aria-label="G47-11 passed"></div>
+      <div class="cli">Save a meeting pack, minutes, a decision record and a report; print a paper</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Name and time, diagonal, on every page; a signed document unchanged and still valid.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A page without the mark, or a broken signature.</p></div>
+      </div>
+      <p class="sec-note" data-result="G47-11"><b>Status 2027-01-01:</b> PASS live 1 Jan for a task file; the others are automated. Printing: seen in a built app. On a signed file: PENDING live.</p>
+    </article>
+    <article class="test" data-id="G47-12">
+      <div class="test-top"><span class="tid">G47-12</span><span class="tname">Library</span><input class="chk" type="checkbox" aria-label="G47-12 passed"></div>
+      <div class="cli">Look at "Task files" and "Meeting files" as two people</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Each sees only what they may read, minutes included; the totals agree.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A title somebody may not read.</p></div>
+      </div>
+      <p class="sec-note" data-result="G47-12"><b>Status 2027-01-01:</b> PASS live 1 Jan for task files; minutes are automated.</p>
+    </article>
+    <article class="test" data-id="G47-13">
+      <div class="test-top"><span class="tid">G47-13</span><span class="tname">Make item confidential</span><input class="chk" type="checkbox" aria-label="G47-13 passed"></div>
+      <div class="cli">On a scheduled meeting make an item confidential that was carried to the next agenda</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The copy follows; it cannot be made public again here; the confirmation says what stays readable.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The copy stays open.</p></div>
+      </div>
+      <p class="sec-note" data-result="G47-13"><b>Status 2027-01-01:</b> PASS live 1 Jan.</p>
+    </article>
+    <article class="test" data-id="G47-14">
+      <div class="test-top"><span class="tid">G47-14</span><span class="tname">Meeting packs of a confidential item</span><input class="chk" type="checkbox" aria-label="G47-14 passed"></div>
+      <div class="cli">Do the same with a published and an archived pack</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Published: taken back, open to nobody until made again. Archived: the file is kept and opens only for who may read everything in it.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A file is deleted, or opens for others.</p></div>
+      </div>
+      <p class="sec-note" data-result="G47-14"><b>Status 2027-01-01:</b> PASS live 1 Jan; the refusal to an invited guest is automated.</p>
+    </article>
+    <article class="test" data-id="G47-15">
+      <div class="test-top"><span class="tid">G47-15</span><span class="tname">Anonymous survey</span><input class="chk" type="checkbox" aria-label="G47-15 passed"></div>
+      <div class="cli">Five people answer a survey with a written question; look at the results before and after closing</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Before: no figures. After: figures and the written answers without names. With four answers: too few.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A name, a time, or figures while it is open.</p></div>
+      </div>
+      <p class="sec-note" data-result="G47-15"><b>Status 2027-01-01:</b> PASS live 1 Jan for five answers; four are automated.</p>
+    </article>
+    <article class="test" data-id="G47-16">
+      <div class="test-top"><span class="tid">G47-16</span><span class="tname">Disclosures by a committee's secretary</span><input class="chk" type="checkbox" aria-label="G47-16 passed"></div>
+      <div class="cli">With a secretary's seat only, send the form to the own committee and try another committee</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Works for the own one, refused for the other.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The other committee's answers are readable.</p></div>
+      </div>
+      <p class="sec-note" data-result="G47-16"><b>Status 2027-01-01:</b> Automated. Live: PENDING.</p>
+    </article>
+    <article class="test" data-id="G47-17">
+      <div class="test-top"><span class="tid">G47-17</span><span class="tname">Passwords in the apps</span><input class="chk" type="checkbox" aria-label="G47-17 passed"></div>
+      <div class="cli">iPhone and Android: "Forgot password?" and change my password; change it on the web meanwhile</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The neutral page; this phone stays signed in; after a change elsewhere the sign-in page with a clear sentence.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>An error loop, or the password is visible in the app switcher.</p></div>
+      </div>
+      <p class="sec-note" data-result="G47-17"><b>Status 2027-01-01:</b> PASS live 1 Jan on an iPhone simulator and an Android emulator, e-mail included. An account with an authenticator, and the app switcher: PENDING.</p>
     </article>
   </section>
 
