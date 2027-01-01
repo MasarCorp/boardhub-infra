@@ -7697,7 +7697,7 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
     <p>Passwords and keys are not written here. Each line says where to find them; the files stay on this Mac.</p>
     <h3>Where to open BoardHub</h3>
     <table><thead><tr><th>What</th><th>Where</th><th>Organisation</th></tr></thead><tbody><tr><td>Web</td><td>http://localhost:3000</td><td>demo</td></tr><tr><td>Web, test organisation</td><td>http://localhost:3001</td><td>acme</td></tr><tr><td>iPhone</td><td>DeviceHub window, iPhone 17 Pro, app "BoardHub"</td><td>demo, server http://localhost:8080/api</td></tr><tr><td>Android</td><td>emulator window bh_pixel, app "BoardHub", screen lock 1234</td><td>demo, server http://10.0.2.2:8080/api</td></tr><tr><td>Server</td><td>http://localhost:8080/api</td><td>all</td></tr><tr><td>E-mails that BoardHub sends</td><td>http://localhost:8025</td><td>all</td></tr><tr><td>Test provider for SAML (Keycloak)</td><td>http://localhost:8180, realm boardhub-test</td><td></td></tr><tr><td>Test Active Directory (Samba)</td><td>ldaps://localhost:1636</td><td></td></tr></tbody></table>
-    <p>The web and the server are the merged version of 1 January. The apps in the two windows are still those of 30 December; the newest apps add the forgotten and the changed password. They do not have the other January and February functions yet.</p>
+    <p>The web and the server are the merged version of 1 January. The apps in the two windows are the newest merged ones (1 January), with the forgotten and the changed password. They do not have the other functions of January to March yet.</p>
     <h3>BoardHub accounts (password)</h3>
     <table><thead><tr><th>Organisation</th><th>User</th><th>Role</th><th>Notes</th></tr></thead><tbody><tr><td>demo</td><td>amal</td><td>secretary</td><td></td></tr><tr><td>demo</td><td>sulaiman</td><td>chair</td><td></td></tr><tr><td>demo</td><td>bandar, yasser, latifa</td><td>members</td><td>bandar chairs two committees</td></tr><tr><td>demo</td><td>munira</td><td>member</td><td>has an authenticator, set up on 31 December; its code is not in the files</td></tr><tr><td>demo</td><td>helen</td><td>member, English</td><td></td></tr><tr><td>demo</td><td>abeer</td><td>auditor</td><td>reads only</td></tr><tr><td>demo</td><td>hala</td><td>member</td><td>has an authenticator</td></tr><tr><td>demo</td><td>fares</td><td>administrator</td><td>has an authenticator; emergency administrator; administration only, cannot approve committee requests</td></tr><tr><td>acme</td><td>admin, test8</td><td>administrators</td><td></td></tr><tr><td>acme</td><td>test1 to test5, test10</td><td>members</td><td></td></tr><tr><td>acme</td><td>test6, test9</td><td>secretaries</td><td></td></tr><tr><td>acme</td><td>test11 / test7</td><td>auditor / guest</td><td></td></tr></tbody></table>
     <p>demo password: <code>grep DEMO_PASSWORD the demo data script</code></p>
@@ -8247,6 +8247,155 @@ pdftotext "financial/Financial Proposal 375037 - Global Drive.pdf" - | grep -o -
         <div><p class="lbl fail">Fails if</p><p>An error loop, or the password is visible in the app switcher.</p></div>
       </div>
       <p class="sec-note" data-result="G47-17"><b>Status 2027-01-01:</b> PASS live 1 Jan on an iPhone simulator and an Android emulator, e-mail included. An account with an authenticator, and the app switcher: PENDING.</p>
+    </article>
+  </section>
+
+  <section id="g48" class="sec">
+    <div class="sec-head"><span class="sec-tag">G48</span><h2>March batch: attendance, minutes, chat and tasks, confirmation of the AI Agent, protected audit log</h2></div>
+    <p class="sec-note">Merged on 1 January 2027 (V115 to V118). Server, assistant and web go out together. While old and new run side by side the AI Agent answers but cannot save. No meeting starts without the chair or a deputy: a committee without both appoints one first. Only a platform administrator creates the assistant's service account.</p>
+    <article class="test" data-id="G48-1">
+      <div class="test-top"><span class="tid">G48-1</span><span class="tname">Delete and rename your own file</span><input class="chk" type="checkbox" aria-label="G48-1 passed"></div>
+      <div class="cli">As the assignee add a file to an open task, rename it, delete it; try the same as somebody else</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Only the person who added it can rename it; both work while the task is open.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Somebody else can rename it, or the file of a finished task disappears.</p></div>
+      </div>
+      <p class="sec-note" data-result="G48-1"><b>Status 2027-01-01:</b> PASS live 1 Jan.</p>
+    </article>
+    <article class="test" data-id="G48-2">
+      <div class="test-top"><span class="tid">G48-2</span><span class="tname">The AI Agent asks before it saves</span><input class="chk" type="checkbox" aria-label="G48-2 passed"></div>
+      <div class="cli">Ask for a task; look at the card; press confirm, then again</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Nothing is saved before the press; one task after it; a second press changes nothing; another person cannot open the card.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A task exists before the press, or twice.</p></div>
+      </div>
+      <p class="sec-note" data-result="G48-2"><b>Status 2027-01-01:</b> PASS live 1 Jan.</p>
+    </article>
+    <article class="test" data-id="G48-3">
+      <div class="test-top"><span class="tid">G48-3</span><span class="tname">Cancel on the card</span><input class="chk" type="checkbox" aria-label="G48-3 passed"></div>
+      <div class="cli">Ask for a task and press cancel</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Nothing is saved.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A task appears.</p></div>
+      </div>
+      <p class="sec-note" data-result="G48-3"><b>Status 2027-01-01:</b> Automated. Live with a real model: PENDING, the credit had run out.</p>
+    </article>
+    <article class="test" data-id="G48-4">
+      <div class="test-top"><span class="tid">G48-4</span><span class="tname">Start of a meeting</span><input class="chk" type="checkbox" aria-label="G48-4 passed"></div>
+      <div class="cli">Start with nobody confirmed; without the chair; after the chair confirmed</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Refused with the reason on the page, twice; then it starts.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>It starts without the chair or a deputy.</p></div>
+      </div>
+      <p class="sec-note" data-result="G48-4"><b>Status 2027-01-01:</b> PASS live 1 Jan.</p>
+    </article>
+    <article class="test" data-id="G48-5">
+      <div class="test-top"><span class="tid">G48-5</span><span class="tname">Who came</span><input class="chk" type="checkbox" aria-label="G48-5 passed"></div>
+      <div class="cli">Enter the room as one member, open the join link as another; end the meeting; correct one person</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The proposal names where each sign comes from; after the end each person is present, remote or absent; the correction is kept.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The list only repeats the replies.</p></div>
+      </div>
+      <p class="sec-note" data-result="G48-5"><b>Status 2027-01-01:</b> PASS live 1 Jan.</p>
+    </article>
+    <article class="test" data-id="G48-6">
+      <div class="test-top"><span class="tid">G48-6</span><span class="tname">Stopping a recording</span><input class="chk" type="checkbox" aria-label="G48-6 passed"></div>
+      <div class="cli">Record in the meeting page and press stop</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The recording is kept and the meeting goes on.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The meeting ends.</p></div>
+      </div>
+      <p class="sec-note" data-result="G48-6"><b>Status 2027-01-01:</b> Automated. Live: PENDING.</p>
+    </article>
+    <article class="test" data-id="G48-7">
+      <div class="test-top"><span class="tid">G48-7</span><span class="tname">One substitute, one member</span><input class="chk" type="checkbox" aria-label="G48-7 passed"></div>
+      <div class="cli">Two members name the same person; raise the limit to 2 in Settings, Policies; lower it again</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The second is refused, then accepted; after lowering one fewer counts and the card says why; nothing is deleted.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Both count with the limit at 1.</p></div>
+      </div>
+      <p class="sec-note" data-result="G48-7"><b>Status 2027-01-01:</b> PASS live 1 Jan.</p>
+    </article>
+    <article class="test" data-id="G48-8">
+      <div class="test-top"><span class="tid">G48-8</span><span class="tname">Votes for others</span><input class="chk" type="checkbox" aria-label="G48-8 passed"></div>
+      <div class="cli">Set the limit to 1 and let two members name the same person in one vote</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The second is refused, in a secret vote without any number. With "no limit" both work.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>An accepted one is lost when the limit is lowered.</p></div>
+      </div>
+      <p class="sec-note" data-result="G48-8"><b>Status 2027-01-01:</b> Automated. Live: PENDING.</p>
+    </article>
+    <article class="test" data-id="G48-9">
+      <div class="test-top"><span class="tid">G48-9</span><span class="tname">Reminders by themselves</span><input class="chk" type="checkbox" aria-label="G48-9 passed"></div>
+      <div class="cli">Approve a meeting nine days ahead; change its reminders</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>7 days, 48 hours and 3 hours before are set; the change holds for this meeting only.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>No reminder, or the change is lost at approval.</p></div>
+      </div>
+      <p class="sec-note" data-result="G48-9"><b>Status 2027-01-01:</b> PASS live 1 Jan.</p>
+    </article>
+    <article class="test" data-id="G48-10">
+      <div class="test-top"><span class="tid">G48-10</span><span class="tname">Minutes changed under review</span><input class="chk" type="checkbox" aria-label="G48-10 passed"></div>
+      <div class="cli">Send minutes for review, comment as a member, change text and summary as the secretary</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Members are told; the version before stays with its summary; an older open page cannot overwrite it; the chair cannot approve the old version.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A comment or the old text is lost.</p></div>
+      </div>
+      <p class="sec-note" data-result="G48-10"><b>Status 2027-01-01:</b> PASS live 1 Jan.</p>
+    </article>
+    <article class="test" data-id="G48-11">
+      <div class="test-top"><span class="tid">G48-11</span><span class="tname">Old summaries and confidential items</span><input class="chk" type="checkbox" aria-label="G48-11 passed"></div>
+      <div class="cli">Minutes with a confidential item; change the summary; read the earlier version as an observer</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The old summary is not shown to the observer, in both languages, also when an item is called like the heading.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The old summary can be read.</p></div>
+      </div>
+      <p class="sec-note" data-result="G48-11"><b>Status 2027-01-01:</b> Automated. Live: PENDING.</p>
+    </article>
+    <article class="test" data-id="G48-12">
+      <div class="test-top"><span class="tid">G48-12</span><span class="tname">Live chat</span><input class="chk" type="checkbox" aria-label="G48-12 passed"></div>
+      <div class="cli">Open a conversation in one browser and write from another</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The message appears by itself within a second or two.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>It appears only after opening the page again.</p></div>
+      </div>
+      <p class="sec-note" data-result="G48-12"><b>Status 2027-01-01:</b> PASS live 1 Jan.</p>
+    </article>
+    <article class="test" data-id="G48-13">
+      <div class="test-top"><span class="tid">G48-13</span><span class="tname">Search and export of tasks</span><input class="chk" type="checkbox" aria-label="G48-13 passed"></div>
+      <div class="cli">Search on the tasks page; save "my tasks" as PDF and CSV</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Only tasks the person may read; the name of the reader on each PDF page; Arabic is readable in Excel.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Tasks of others are in the file.</p></div>
+      </div>
+      <p class="sec-note" data-result="G48-13"><b>Status 2027-01-01:</b> PASS live 1 Jan.</p>
+    </article>
+    <article class="test" data-id="G48-14">
+      <div class="test-top"><span class="tid">G48-14</span><span class="tname">Comment to somebody outside</span><input class="chk" type="checkbox" aria-label="G48-14 passed"></div>
+      <div class="cli">Write a comment on a task of an outside person; use both buttons</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>"Save for the team" sends nothing; the other button shows name and address; confidential work asks once more.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>A mail leaves after "save for the team".</p></div>
+      </div>
+      <p class="sec-note" data-result="G48-14"><b>Status 2027-01-01:</b> A wrong address: PASS live 1 Jan. The rest automated.</p>
+    </article>
+    <article class="test" data-id="G48-15">
+      <div class="test-top"><span class="tid">G48-15</span><span class="tname">Second factor for everybody</span><input class="chk" type="checkbox" aria-label="G48-15 passed"></div>
+      <div class="cli">Turn it on as an administrator with an authenticator; sign in as somebody without one; turn it off</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>Who has none is asked to set one up; turning off needs a code.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>It can be turned on by somebody without an authenticator, or off without a code.</p></div>
+      </div>
+      <p class="sec-note" data-result="G48-15"><b>Status 2027-01-01:</b> PASS live 1 Jan.</p>
+    </article>
+    <article class="test" data-id="G48-16">
+      <div class="test-top"><span class="tid">G48-16</span><span class="tname">The audit log cannot be changed</span><input class="chk" type="checkbox" aria-label="G48-16 passed"></div>
+      <div class="cli">Try to change and delete one entry in the database; open Administration, Audit log</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The database refuses both; the check says the entries are whole and protected, also on older data.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>An entry changes, or a false alarm.</p></div>
+      </div>
+      <p class="sec-note" data-result="G48-16"><b>Status 2027-01-01:</b> PASS live 1 Jan.</p>
+    </article>
+    <article class="test" data-id="G48-17">
+      <div class="test-top"><span class="tid">G48-17</span><span class="tname">AI key and search index</span><input class="chk" type="checkbox" aria-label="G48-17 passed"></div>
+      <div class="cli">Save an AI provider key; rebuild the index of one organisation</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>The key is stored encrypted; the other organisations keep their results during and after the rebuild.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>The key can be read in the database, or a search of another organisation is empty.</p></div>
+      </div>
+      <p class="sec-note" data-result="G48-17"><b>Status 2027-01-01:</b> Automated. Live: PENDING.</p>
+    </article>
+    <article class="test" data-id="G48-18">
+      <div class="test-top"><span class="tid">G48-18</span><span class="tname">The calmer meeting page</span><input class="chk" type="checkbox" aria-label="G48-18 passed"></div>
+      <div class="cli">Open a draft, a scheduled, a running and a finished meeting, in Arabic and English, large and on a phone</div><div class="meta">
+        <div><p class="lbl pass">Expect</p><p>One main button for each stage, the rest under "More"; actions inside the yellow notice; nothing wider than the screen.</p></div>
+        <div><p class="lbl fail">Fails if</p><p>Two rows of equal buttons, or a text that sends you to a menu.</p></div>
+      </div>
+      <p class="sec-note" data-result="G48-18"><b>Status 2027-01-01:</b> PASS live 1 Jan.</p>
     </article>
   </section>
 
